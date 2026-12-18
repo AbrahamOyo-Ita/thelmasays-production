@@ -148,3 +148,9 @@ are not under test. Before `pnpm typecheck`, delete `.next/dev/types` if a dev s
 - Task file ticked, CHANGELOG entry, decisions recorded.
 - Commit: `feat(CLN-004): quotation builder` style, one requirement group per commit, body explains why.
 - Never commit `.env*`, `.claude/`, or secrets. Never weaken a test to make it pass: fix the code or record why.
+
+## Taking payment (bank transfer, D-034)
+
+- Any flow that ends in "pay" issues an invoice, then a pay link: `issuePayLink` in `src/domain/fin/bank-transfers.ts` returns `/pay/INV-...?t=...`. Show it in the confirmation and email it. Never build a second payment screen.
+- Money only exists after staff approve: read `fin.payment_allocations` / `fin.invoice_balance`, never `fin.bank_transfers`, to decide whether something is paid (for example to confirm a booking).
+- Files go through `getFileStore()` in `src/lib/storage.ts` (private bucket, signed URLs) and a route handler, never a server action body. Check content with `sniffReceipt`-style magic bytes.

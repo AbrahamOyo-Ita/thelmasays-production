@@ -16,6 +16,11 @@ Do this once the project exists (OPEN-QUESTIONS Q2). Everything in code is ready
 
 Apply migrations: `supabase db push` (or paste `supabase/migrations/*.sql` in order). Do not apply `supabase/tests/_shim`.
 
+## Storage
+
+Create one **private** bucket named `private-files` (Storage, New bucket, Public off). Receipts are saved under
+`receipts/` with the service role key and shown to staff through 5 minute signed links. Uploads are capped at 4 MB.
+
 ## Authentication settings
 
 - **Sign-ups:** keep email sign-up on (invited staff create their account through `/admin/invite`). Turn off every provider we do not use.

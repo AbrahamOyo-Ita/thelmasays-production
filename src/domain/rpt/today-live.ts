@@ -148,6 +148,18 @@ async function needs(tx: Tx, money: boolean): Promise<TodayNeedsYou[]> {
         href: "/admin/finance",
       });
     }
+    // D-034: bank transfer receipts waiting for someone to check the bank. Amount entry happens on the review page.
+    const transfers = await tx.query<{ id: string; number: string; unit: string; amount: string }>(
+      `select t.id, i.number, u.name as unit, coalesce(t.claimed_amount_kobo, t.expected_amount_kobo)::text as amount
+       from fin.bank_transfers t join fin.invoices i on i.id = t.invoice_id join core.business_units u on u.id = t.business_unit_id
+       where t.status = 'submitted' order by t.created_at limit 5`,
+    );
+    for (const t of transfers.rows) {
+      items.push({
+        id: `transfer:${t.id}`, kind: "Transfer to confirm", unit: t.unit, title: `${t.number} · receipt uploaded`, amountKobo: t.amount,
+        status: { tone: "warning", label: "Check your bank" }, approvable: false, effect: "", href: `/admin/finance/transfers/${t.id}`,
+      });
+    }
     const exceptions = await tx.query<{ id: string; kind: string; unit: string | null; reference: string | null; received: string | null }>(
       `select x.id, x.kind, u.name as unit, coalesce(pi.reference, t.reference) as reference, x.received_amount_kobo::text as received
        from fin.payment_exceptions x
