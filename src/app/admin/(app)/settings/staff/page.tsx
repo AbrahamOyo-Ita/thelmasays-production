@@ -16,7 +16,7 @@ export default async function StaffPage() {
   const myId = session.mode === "live" ? session.actor.userId : null;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
+    <div className="mx-auto w-full max-w-5xl pt-3 pb-6 md:pt-5">
       <Link href="/admin/settings" className="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-burgundy-700">
         <span aria-hidden="true">←</span> Settings
       </Link>
@@ -24,10 +24,10 @@ export default async function StaffPage() {
       <p className="mt-1 text-small text-grey-700">Staff join by invitation only. Each person gets a role for one business, or for every business.</p>
 
       {session.mode === "demo" && (
-        <p className="mt-6 rounded-card bg-porcelain p-5 text-grey-700">Inviting staff opens once sign-in and the database are connected. See docs/SUPABASE-SETUP.md.</p>
+        <p className="mt-6 rounded-panel bg-white shadow-panel p-5 text-grey-700">Inviting staff opens once sign-in and the database are connected. See docs/SUPABASE-SETUP.md.</p>
       )}
       {data && !data.canInvite && !data.canManage && data.invites.length === 0 && (
-        <p className="mt-6 rounded-card bg-porcelain p-5 text-grey-700">Your role cannot invite or manage staff. Ask Thelma or a general manager.</p>
+        <p className="mt-6 rounded-panel bg-white shadow-panel p-5 text-grey-700">Your role cannot invite or manage staff. Ask Thelma or a general manager.</p>
       )}
 
       {data?.canInvite && (
@@ -51,7 +51,7 @@ export default async function StaffPage() {
             Pending invitations
           </h2>
           {data.invites.length ? (
-            <ul className="mt-4 divide-y divide-grey-200 rounded-card bg-porcelain px-5">
+            <ul className="mt-4 divide-y divide-grey-200 rounded-panel bg-white shadow-panel px-5">
               {data.invites.map((i) => (
                 <li key={i.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 text-small">
@@ -76,7 +76,7 @@ export default async function StaffPage() {
             Current staff
           </h2>
           {data.staff.length ? (
-            <ul className="mt-4 divide-y divide-grey-200 rounded-card bg-porcelain px-5">
+            <ul className="mt-4 divide-y divide-grey-200 rounded-panel bg-white shadow-panel px-5">
               {data.staff.map((s) => (
                 <li key={s.id} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-small">

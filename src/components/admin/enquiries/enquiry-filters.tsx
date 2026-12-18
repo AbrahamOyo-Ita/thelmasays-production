@@ -29,8 +29,8 @@ export function EnquiryFilters({
         <label htmlFor="enq-q" className="sr-only">
           Search by reference or name
         </label>
-        <Input id="enq-q" name="q" type="search" defaultValue={q} placeholder="Reference or name" autoComplete="off" className="min-h-11" />
-        <button type="submit" className={buttonClass("secondary", "md", "shrink-0")}>
+        <Input id="enq-q" name="q" type="search" defaultValue={q} placeholder="Reference or name" autoComplete="off" className="min-h-11 rounded-pill!" />
+        <button type="submit" className={buttonClass("secondary", "md", "shrink-0 rounded-pill!")}>
           Search
         </button>
       </div>

@@ -24,9 +24,9 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   const s = sections[section];
   if (!s) notFound();
   return (
-    <div className="mx-auto max-w-xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
+    <div className="mx-auto max-w-xl pt-3 pb-6 md:pt-5">
       <h1 className="font-display text-[2rem] leading-tight tracking-[-0.02em]">{s.title}</h1>
-      <div className="mt-8 rounded-card bg-porcelain p-8 text-center">
+      <div className="mt-8 rounded-panel bg-white shadow-panel p-8 text-center">
         <p className="font-semibold">Arrives in {s.when}</p>
         <p className="mt-2 text-small text-grey-700">{s.body}</p>
         <Link href="/admin" className={buttonClass("secondary", "md", "mt-6")}>

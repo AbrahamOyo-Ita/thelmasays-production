@@ -34,7 +34,7 @@ function detailValue(v: unknown): string {
 function Card({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   const id = `card-${title.toLowerCase().replace(/\W+/g, "-")}`;
   return (
-    <section aria-labelledby={id} className={cn("rounded-card bg-porcelain p-5", className)}>
+    <section aria-labelledby={id} className={cn("rounded-panel bg-white shadow-panel p-5 md:p-6", className)}>
       <h2 id={id} className="text-small font-semibold text-grey-700">
         {title}
       </h2>
@@ -89,7 +89,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
   const phone = e.customer?.phone ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
+    <div className="w-full pt-3 pb-6 md:pt-5">
       <div className="flex items-center justify-between gap-3">
         <Link href="/admin/enquiries" className="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-burgundy-700">
           <span aria-hidden="true">←</span> Enquiries

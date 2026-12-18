@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/staff";
-import { demoActivity, demoCollections, demoNeedsYou, demoNextUp } from "@/content/admin-demo";
+import { demoActivity, demoCollections, demoKpis, demoNeedsYou, demoNextUp, demoTrend, demoUnits } from "@/content/admin-demo";
 import { DeviceSetup } from "@/components/admin/device-setup";
 import { NeedsYou } from "@/components/admin/needs-you";
+import { AdminIcon } from "@/components/admin/icons";
+import { Delta, IconChip, Panel, PanelTitle } from "@/components/admin/dashboard/panel";
+import { TrendChart } from "@/components/admin/dashboard/trend-chart";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";
 import { formatNaira } from "@/lib/money";
 import { formatDate, TZ } from "@/lib/time";
+import { cn } from "@/lib/cn";
 
 export const dynamic = "force-dynamic";
 
@@ -14,104 +18,246 @@ function greeting(now: Date) {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
+const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-pill px-5 text-small font-semibold transition-[transform,background-color] duration-[200ms] active:scale-[0.98]";
+
 export default async function TodayPage() {
-  await requireStaff();
+  const session = await requireStaff();
   const now = new Date();
+  const firstName = session.mode === "live" ? session.name.split(/\s+/)[0] : "Thelma";
   const c = demoCollections;
+  const month = Number(new Intl.DateTimeFormat("en-GB", { month: "numeric", timeZone: TZ }).format(now)) - 1;
+
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
-      {/* Header */}
-      <header className="flex items-start justify-between gap-4">
+    <div className="pt-3 md:pt-5">
+      {/* Greeting + search */}
+      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-small text-grey-500">{formatDate(now)}</p>
-          <h1 className="mt-1 font-display text-[1.75rem] leading-tight tracking-[-0.02em] md:text-[2rem]">
-            {greeting(now)}, <em className="serif-em">Thelma</em>
+          <h1 className="font-display text-[2rem] leading-[1.05] tracking-[-0.025em] md:text-[2.5rem]">
+            {greeting(now)}, <em className="serif-em text-burgundy-700">{firstName}</em>
           </h1>
+          <p className="mt-2 text-small text-grey-500">
+            {formatDate(now)} · Stay on top of requests, payments and today&apos;s work.
+          </p>
         </div>
-        <label className="relative mt-2">
-          <span className="sr-only">Filter by business</span>
-          <select className="min-h-11 appearance-none rounded-pill bg-grey-100 py-2 pr-9 pl-4 text-small font-semibold text-grey-950" defaultValue="all">
-            <option value="all">All units</option>
-            <option>Crystal Clean</option>
-            <option>Coaching</option>
-            <option>Speaking</option>
-            <option>Compere</option>
-            <option>Productions</option>
-          </select>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2">
-            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </label>
+        <div className="flex items-center gap-2">
+          <form action="/admin/enquiries" role="search" className="relative flex-1 md:w-72 md:flex-none">
+            <label htmlFor="home-search" className="sr-only">
+              Search enquiries
+            </label>
+            <AdminIcon name="search" size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-grey-500" />
+            <input
+              id="home-search"
+              name="q"
+              type="search"
+              placeholder="Search enquiries"
+              className="min-h-11 w-full rounded-pill bg-white pr-4 pl-11 text-small shadow-panel placeholder:text-grey-500"
+            />
+          </form>
+          <DemoLabel className="shrink-0" />
+        </div>
       </header>
 
-      <div className="mt-3">
-        <DemoLabel />
-      </div>
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
+        {/* Main column */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            {/* Collections: the wallet moment */}
+            <Panel aria-labelledby="collect-title">
+              <PanelTitle
+                id="collect-title"
+                sub="Verified today, by payment date"
+                action={
+                  <Link href="/admin/finance" className={cn(pill, "min-h-9 bg-pink-300 px-3.5 text-micro text-burgundy-900 hover:bg-pink-100")}>
+                    Finance <AdminIcon name="arrowUpRight" size={14} />
+                  </Link>
+                }
+              >
+                Collections
+              </PanelTitle>
+              <p className="tabular mt-5 flex items-baseline gap-2 text-[2.5rem] leading-none font-semibold tracking-[-0.03em]">
+                {formatNaira(c.todayKobo)}
+                <span className="text-small font-semibold tracking-normal text-grey-500">NGN</span>
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-micro text-grey-500">
+                <Delta pct={c.deltaPct} /> on the same day last week
+              </p>
+              <ul className="mt-5 grid grid-cols-3 gap-2.5">
+                {demoUnits.slice(0, 3).map((u) => (
+                  <li key={u.slug}>
+                    <Link
+                      href={`/admin/enquiries?unit=${u.slug}`}
+                      className="flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-tile border border-grey-200 px-2 text-center text-micro font-semibold text-grey-700 transition-colors duration-[200ms] hover:border-pink-300 hover:bg-pink-50"
+                    >
+                      <AdminIcon name={u.icon} size={20} className="text-pink-500" />
+                      {u.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="flex flex-col gap-6">
-          {/* Collections: the banking-app moment */}
-          <Link href="/admin/finance" className="on-dark group block overflow-hidden rounded-card bg-burgundy-900 p-6 text-white transition-[transform] duration-[200ms] active:scale-[0.99]">
-            <div className="flex items-center justify-between">
-              <p className="text-small text-pink-100">Verified today</p>
-              <span className="text-micro text-pink-100 group-hover:text-white">Open Finance →</span>
-            </div>
-            <p className="tabular mt-2 text-[2.75rem] leading-none font-semibold tracking-[-0.02em]">{formatNaira(c.todayKobo)}</p>
-            <p className="mt-2 text-small text-pink-100">
-              <span className="text-pink-300">+{c.deltaPct}%</span> on the same day last week · by payment date
-            </p>
-            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-4">
-              <div>
-                <dt className="text-micro text-pink-100">This week</dt>
-                <dd className="tabular mt-1 text-lg font-semibold">{formatNaira(c.weekKobo)}</dd>
-              </div>
-              <div>
-                <dt className="text-micro text-pink-100">Outstanding receivables</dt>
-                <dd className="tabular mt-1 text-lg font-semibold">{formatNaira(c.outstandingKobo)}</dd>
-              </div>
-            </dl>
-          </Link>
-
-          <section aria-labelledby="needs-title">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 id="needs-title" className="font-sans text-base font-semibold">
-                Needs you <span className="tabular ml-1 rounded-pill bg-pink-100 px-2 py-0.5 text-micro text-burgundy-700">{demoNeedsYou.length}</span>
-              </h2>
-              <span className="text-micro text-grey-500 lg:hidden">Swipe right to approve</span>
-            </div>
-            <NeedsYou items={demoNeedsYou.map((i) => ({ ...i, amountKobo: i.amountKobo?.toString() }))} />
-          </section>
-
-          <section aria-labelledby="next-title">
-            <h2 id="next-title" className="mb-3 font-sans text-base font-semibold">
-              Next up
-            </h2>
-            <ul className="divide-y divide-grey-200 rounded-card border border-grey-200">
-              {demoNextUp.map((n) => (
-                <li key={n.meta}>
-                  <a href="#" className="flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-porcelain">
-                    <span className="tabular w-[4.5rem] shrink-0 text-small font-semibold text-burgundy-700">{n.time}</span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{n.title}</span>
-                      <span className="block truncate text-small text-grey-500">{n.meta}</span>
+            {/* KPI cards */}
+            <ul className="grid grid-cols-2 gap-5" aria-label="Key numbers">
+              {demoKpis.map((k) => (
+                <li key={k.key}>
+                  <Link
+                    href={k.href}
+                    className="group flex h-full min-h-[8.5rem] flex-col justify-between rounded-panel bg-white p-4 shadow-panel transition-transform duration-[200ms] hover:-translate-y-0.5 md:p-5"
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <IconChip icon={k.icon} tone={k.tone} />
+                      <AdminIcon name="arrowUpRight" size={16} className="text-grey-300 transition-colors group-hover:text-grey-950" />
                     </span>
-                  </a>
+                    <span className="mt-3 text-small font-semibold text-grey-700">{k.label}</span>
+                    <span className="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
+                      <span className="tabular text-[1.375rem] leading-none font-semibold tracking-[-0.02em] md:text-[1.5rem]">
+                        {"valueKobo" in k ? formatNaira(k.valueKobo) : k.value}
+                      </span>
+                      <Delta pct={k.deltaPct} goodWhenDown={k.key === "overdue" || k.key === "outstanding"} />
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
-          </section>
+          </div>
+
+          <Panel aria-label="Performance chart">
+            <TrendChart
+              months={demoTrend.months}
+              initialIndex={month}
+              series={[
+                { key: "collections", label: "Collections", kind: "naira", values: demoTrend.collections.map(String) },
+                { key: "bookings", label: "Bookings", kind: "count", values: demoTrend.bookings.map(String) },
+                { key: "enquiries", label: "Enquiries", kind: "count", values: demoTrend.enquiries.map(String) },
+              ]}
+            />
+          </Panel>
+
+          <Panel aria-labelledby="needs-title">
+            <PanelTitle
+              id="needs-title"
+              sub="Approvals, conflicts and payment exceptions"
+              action={<span className="tabular rounded-pill bg-pink-100 px-2.5 py-1 text-micro font-bold text-burgundy-700">{demoNeedsYou.length}</span>}
+            >
+              Needs you
+            </PanelTitle>
+            <p className="mt-1 text-micro text-grey-500 lg:hidden">Swipe right to approve.</p>
+            <div className="mt-4">
+              <NeedsYou items={demoNeedsYou.map((i) => ({ ...i, amountKobo: i.amountKobo?.toString() }))} />
+            </div>
+          </Panel>
         </div>
 
-        <div className="flex flex-col gap-6">
+        {/* Side column */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <Panel aria-labelledby="units-title">
+            <PanelTitle id="units-title" sub="Open a business's enquiries">
+              Your businesses
+            </PanelTitle>
+            <ul className="mt-4 flex items-center gap-2.5">
+              {demoUnits.map((u, i) => (
+                <li key={u.slug}>
+                  <Link
+                    href={`/admin/enquiries?unit=${u.slug}`}
+                    title={u.name}
+                    className={cn(
+                      "grid size-11 place-items-center rounded-full text-micro font-bold ring-2 ring-white transition-transform duration-[200ms] hover:-translate-y-0.5",
+                      i === 0 ? "bg-pink-300 text-burgundy-900 outline-2 outline-offset-2 outline-pink-300" : i % 2 ? "bg-pink-100 text-burgundy-700" : "bg-grey-100 text-grey-700",
+                    )}
+                  >
+                    <span aria-hidden="true">{u.short}</span>
+                    <span className="sr-only">{u.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          {/* The dark card */}
+          <Panel aria-labelledby="week-title" className="p-3 md:p-3">
+            <Link
+              href="/admin/finance"
+              className="on-dark relative block overflow-hidden rounded-card bg-burgundy-900 p-5 text-white transition-transform duration-[200ms] active:scale-[0.99]"
+            >
+              <span aria-hidden="true" className="absolute -top-16 -right-10 size-48 rounded-full bg-pink-500/35 blur-3xl" />
+              <span aria-hidden="true" className="absolute -bottom-20 -left-10 size-44 rounded-full bg-burgundy-500/60 blur-3xl" />
+              <span className="relative flex items-center justify-between">
+                <AdminIcon name="wallet" size={22} className="text-pink-300" />
+                <span className="text-micro font-semibold tracking-[0.08em] text-pink-100 uppercase">ThelmaSays</span>
+              </span>
+              <span id="week-title" className="relative mt-6 block text-micro text-pink-100">
+                Verified this week
+              </span>
+              <span className="tabular relative mt-1 block text-[1.75rem] leading-none font-semibold tracking-[-0.02em]">{formatNaira(c.weekKobo)}</span>
+              <span className="relative mt-5 flex items-end justify-between text-micro">
+                <span>
+                  <span className="block text-pink-100">Outstanding</span>
+                  <span className="tabular mt-0.5 block text-small font-semibold">{formatNaira(c.outstandingKobo)}</span>
+                </span>
+                <span className="text-right">
+                  <span className="block text-pink-100">Week ending</span>
+                  <span className="mt-0.5 block text-small font-semibold">{formatDate(now)}</span>
+                </span>
+              </span>
+            </Link>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/admin/finance" className={cn(pill, "bg-pink-300 text-burgundy-900 hover:bg-pink-100")}>
+                Payments
+              </Link>
+              <Link href="/admin/finance" className={cn(pill, "bg-grey-100 text-grey-950 hover:bg-grey-200")}>
+                Invoices
+              </Link>
+            </div>
+          </Panel>
+
+          <Panel aria-labelledby="quick-title">
+            <PanelTitle id="quick-title">Quick actions</PanelTitle>
+            <ul className="mt-4 grid grid-cols-3 gap-2.5">
+              {(
+                [
+                  { label: "Enquiries", href: "/admin/enquiries", icon: "enquiries" },
+                  { label: "Invite staff", href: "/admin/settings/staff", icon: "userPlus" },
+                  { label: "More", href: "/admin/more", icon: "more" },
+                ] as const
+              ).map((a) => (
+                <li key={a.href}>
+                  <Link
+                    href={a.href}
+                    className="flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 rounded-tile border border-grey-200 text-micro font-semibold text-grey-700 transition-colors duration-[200ms] hover:bg-grey-100 hover:text-grey-950"
+                  >
+                    <AdminIcon name={a.icon} size={20} />
+                    {a.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          <Panel aria-labelledby="next-title">
+            <PanelTitle id="next-title" sub="Today, Africa/Lagos">
+              Next up
+            </PanelTitle>
+            <ul className="mt-3 space-y-1">
+              {demoNextUp.map((n) => (
+                <li key={n.meta} className="flex min-h-14 items-center gap-3 rounded-tile px-1 py-2">
+                  <span className="tabular shrink-0 rounded-pill bg-pink-50 px-2.5 py-1 text-micro font-bold text-burgundy-700">{n.time}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-small font-semibold">{n.title}</span>
+                    <span className="block truncate text-micro text-grey-500">{n.meta}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
           <DeviceSetup />
-          <section aria-labelledby="activity-title">
-            <h2 id="activity-title" className="mb-3 font-sans text-base font-semibold">
-              Activity
-            </h2>
-            <ol className="rounded-card border border-grey-200">
-              {demoActivity.map((a, i) => (
-                <li key={i} className="flex items-start gap-3 border-b border-grey-200 px-4 py-3 last:border-b-0">
-                  <span className="tabular w-[4.5rem] shrink-0 pt-0.5 text-micro text-grey-500">{a.at}</span>
+
+          <Panel aria-labelledby="activity-title">
+            <PanelTitle id="activity-title">Activity</PanelTitle>
+            <ol className="mt-3">
+              {demoActivity.slice(0, 6).map((a, i) => (
+                <li key={i} className="flex items-start gap-3 border-b border-grey-100 py-3 last:border-b-0">
+                  <span className="tabular w-16 shrink-0 pt-0.5 text-micro text-grey-500">{a.at}</span>
                   <span className="min-w-0 flex-1 text-small">
                     <span className="block">{a.text}</span>
                     <span className="mt-1 inline-flex">
@@ -121,7 +267,7 @@ export default async function TodayPage() {
                 </li>
               ))}
             </ol>
-          </section>
+          </Panel>
         </div>
       </div>
     </div>

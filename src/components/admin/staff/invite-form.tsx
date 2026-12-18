@@ -19,7 +19,7 @@ export function InviteForm({ roles, units, canManage }: { roles: { key: string; 
   }
   const f = state?.fields ?? {};
   return (
-    <form key={formKey} action={action} noValidate className="mt-5 grid gap-4 rounded-card bg-porcelain p-5 sm:grid-cols-2">
+    <form key={formKey} action={action} noValidate className="mt-5 grid gap-4 rounded-panel bg-white shadow-panel p-5 sm:grid-cols-2">
       <Field id="invite-email" label="Email" error={f.email} className="sm:col-span-2">
         <Input id="invite-email" name="email" type="email" autoComplete="off" required placeholder="name@example.com" {...err("invite-email", f.email)} />
       </Field>

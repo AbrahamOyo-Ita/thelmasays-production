@@ -119,7 +119,7 @@ export function DeviceSetup() {
   const installed = standalone;
 
   return (
-    <section aria-labelledby="setup-title" className="rounded-card border border-grey-200 p-5">
+    <section aria-labelledby="setup-title" className="rounded-panel bg-white p-5 shadow-panel md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="setup-title" className="font-sans text-base font-semibold">

@@ -12,9 +12,9 @@ export default async function MorePage() {
   const inTabs = new Set<string>(adminTabs.map((t) => t.href));
   const items = adminSidebar.filter((i) => !inTabs.has(i.href));
   return (
-    <div className="mx-auto max-w-xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
+    <div className="mx-auto max-w-xl pt-3 pb-6 md:pt-5">
       <h1 className="font-display text-[2rem] leading-tight tracking-[-0.02em]">More</h1>
-      <ul className="mt-6 divide-y divide-grey-200 rounded-card bg-porcelain">
+      <ul className="mt-6 divide-y divide-grey-100 rounded-panel bg-white shadow-panel px-2">
         {items.map((i) => (
           <li key={i.href}>
             <Link href={i.href} className="flex min-h-14 items-center justify-between px-5 font-semibold transition-colors duration-[200ms] hover:text-burgundy-700">

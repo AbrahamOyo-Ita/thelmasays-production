@@ -54,7 +54,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
   const filtered = Boolean(filters.unit || filters.overdue || filters.mine || filters.q);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
+    <div className="w-full pt-3 pb-6 md:pt-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[1.75rem] leading-tight tracking-[-0.02em] md:text-[2rem]">Enquiries</h1>
@@ -73,8 +73,9 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
         {repo.mode === "demo" && <DemoLabel />}
       </header>
 
-      <nav aria-label="Enquiry status" className="-mx-4 mt-6 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <ul className="flex min-w-max gap-1 border-b border-grey-200">
+      <div className="mt-6 rounded-panel bg-white shadow-panel p-4 md:p-5">
+      <nav aria-label="Enquiry status" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+        <ul className="flex min-w-max gap-1 rounded-pill bg-grey-100 p-1 md:inline-flex">
           {VIEWS.map(({ view, label }) => {
             const active = filters.view === view;
             const n = view === "open" ? page.counts.open : view === "all" ? page.counts.all : page.counts[view];
@@ -84,12 +85,12 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                   href={href({ view, cursor: undefined })}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "-mb-px flex min-h-11 items-center gap-2 border-b-2 px-3 text-small font-semibold transition-colors duration-[200ms]",
-                    active ? "border-burgundy-700 text-burgundy-700" : "border-transparent text-grey-700 hover:text-grey-950",
+                    "flex min-h-10 items-center gap-2 rounded-pill px-3.5 text-small font-semibold transition-colors duration-[200ms]",
+                    active ? "bg-grey-950 text-white" : "text-grey-700 hover:bg-white hover:text-grey-950",
                   )}
                 >
                   {label}
-                  <span className={cn("tabular rounded-pill px-1.5 text-micro", active ? "bg-pink-100" : "bg-grey-100")}>{n}</span>
+                  <span className={cn("tabular rounded-pill px-1.5 text-micro", active ? "bg-pink-300 text-burgundy-900" : "bg-white")}>{n}</span>
                 </Link>
               </li>
             );
@@ -100,9 +101,10 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       <div className="mt-4">
         <EnquiryFilters view={filters.view} q={filters.q ?? ""} unit={filters.unit ?? ""} overdue={Boolean(filters.overdue)} mine={Boolean(filters.mine)} units={units} />
       </div>
+      </div>
 
       {page.items.length === 0 ? (
-        <div className="mt-8 rounded-card bg-porcelain px-6 py-12 text-center">
+        <div className="mt-5 rounded-panel bg-white shadow-panel px-6 py-12 text-center">
           <p className="font-semibold">
             {filters.overdue && !filters.q ? "Nothing overdue. Every enquiry has had a reply in time." : filtered ? "No enquiries match these filters." : `No ${filters.view === "all" ? "" : `${filters.view === "open" ? "open" : ENQUIRY_STATUS_LABEL[filters.view].toLowerCase()} `}enquiries.`}
           </p>
@@ -117,7 +119,8 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
         </div>
       ) : (
         <>
-          <div className="mt-6 hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8rem_minmax(0,1.3fr)_minmax(0,1.3fr)_7rem] gap-4 border-b border-grey-200 px-4 pb-2 text-micro font-semibold tracking-[0.04em] text-grey-500 uppercase lg:grid" aria-hidden="true">
+          <div className="mt-5 lg:rounded-panel lg:bg-white lg:px-2 lg:pt-3 lg:pb-2 lg:shadow-panel">
+          <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8rem_minmax(0,1.3fr)_minmax(0,1.3fr)_7rem] gap-4 border-b border-grey-200 px-4 pb-2 text-micro font-semibold tracking-[0.04em] text-grey-500 uppercase lg:grid" aria-hidden="true">
             <span>Enquiry</span>
             <span>Business</span>
             <span>Status</span>
@@ -129,7 +132,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
             {page.items.map((e) => {
               const sla = slaLabel(e, now);
               return (
-                <li key={e.id} className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 rounded-card bg-porcelain p-4 transition-colors duration-[200ms] hover:bg-pink-50 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8rem_minmax(0,1.3fr)_minmax(0,1.3fr)_7rem] lg:items-center lg:rounded-none lg:bg-transparent lg:py-3.5">
+                <li key={e.id} className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 rounded-panel bg-white shadow-panel p-4 transition-colors duration-[200ms] hover:bg-pink-50 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8rem_minmax(0,1.3fr)_minmax(0,1.3fr)_7rem] lg:items-center lg:rounded-none lg:bg-transparent lg:shadow-none lg:py-3.5">
                   <div className="min-w-0">
                     <Link href={`/admin/enquiries/${e.id}`} className="block truncate font-semibold after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-card focus-visible:after:outline-2 focus-visible:after:outline-burgundy-700">
                       {e.customerName}
@@ -161,6 +164,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
               );
             })}
           </ul>
+          </div>
           {page.nextCursor && (
             <div className="mt-6 text-center">
               <Link href={href({ cursor: page.nextCursor })} className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">

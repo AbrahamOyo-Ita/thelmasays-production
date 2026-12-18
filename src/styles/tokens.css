@@ -80,6 +80,8 @@
   --radius-input: 6px;
   --radius-card: 12px;
   --radius-media: 24px;
+  --radius-panel: 20px; /* D-032: dashboard panels */
+  --radius-tile: 14px; /* D-032: icon tiles and rail items */
   --radius-pill: 999px;
 
   /* Breakpoints */
@@ -96,8 +98,16 @@
   --duration-standard: 450ms;
   --duration-reveal: 800ms;
   --duration-intro: 1200ms;
+  --animate-bar-grow: bar-grow 800ms cubic-bezier(0.22, 1, 0.36, 1) both; /* D-032 chart bars */
 
-  /* Elevation: one level, menus and dialogs only */
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* Elevation: panels (dashboards) and overlays (menus, dialogs) */
+  --shadow-panel: 0 1px 2px rgb(17 17 19 / 0.04), 0 8px 24px -12px rgb(17 17 19 / 0.08); /* D-032 */
   --shadow-overlay: 0 1px 2px rgb(17 17 19 / 0.06), 0 12px 32px -8px rgb(63 11 28 / 0.18);
 }
 

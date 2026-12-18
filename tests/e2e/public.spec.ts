@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+// Third-party video scripts can hang on slow networks and hold back the load event. Our pages, not YouTube, are under test.
+const blockVideo = (ctx: import("@playwright/test").BrowserContext) =>
+  ctx.route(/youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/, (route) => route.abort());
+test.beforeEach(async ({ context }) => {
+  await blockVideo(context);
+});
+
 const publicPages = ["/", "/about", "/work-with-thelma", "/services", "/services/crystal-clean", "/services/crystal-clean/request", "/contact", "/herhaven", "/design"];
 
 for (const path of publicPages) {
@@ -20,6 +27,7 @@ for (const path of publicPages) {
 
 test("hero headline is in server HTML and visible without JavaScript", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
+  await blockVideo(ctx);
   const page = await ctx.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -77,6 +85,7 @@ test("guest status page requires the token", async ({ request }) => {
 for (const [w, h] of [[360, 640], [390, 844], [1280, 720], [1440, 900], [1920, 1080]] as const) {
   test(`hero fits the first viewport at ${w}x${h}: text, buttons and portrait visible without scrolling`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    await blockVideo(ctx);
     const page = await ctx.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

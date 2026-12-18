@@ -1,5 +1,12 @@
 # Changelog
 
+## Dashboard redesign (18 Dec 2026)
+
+- D-032: new admin look. Grey canvas, white panels, floating icon rail with tooltips, pill tabs, round header buttons, floating phone tab bar.
+- Today: greeting with search, Collections card with business tiles, four KPI cards, interactive 12 month chart (Collections, Bookings, Enquiries; hover or arrow keys), dark weekly card, quick actions, businesses row, Needs you, Next up, Activity. All demo data labelled.
+- Enquiries, Settings, Staff, More and placeholders moved onto panels.
+- Public e2e no longer waits on YouTube scripts (they hung the load event on slow networks).
+
 ## Guest status links (18 Dec 2026)
 
 - FND-ID-02: every Crystal Clean request gets a private 90 day tracking link. /r/CC-XXXXX needs its token; the reference alone, a wrong token, an expired or revoked link all return 404 (D-031).
