@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { authConfigured } from "@/lib/supabase/config";
+import { demoAllowed } from "@/lib/demo";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getActor, type UserActor } from "./actor";
 import { decideAdminAccess, type GateResult } from "./gate";
@@ -21,7 +22,9 @@ async function currentPath(): Promise<string> {
 
 /** One evaluation per request (React cache). Pages, layouts and repositories all call it. */
 export const getStaffSession = cache(async (): Promise<StaffSession> => {
-  if (!authConfigured()) return { mode: "demo" };
+  if (!authConfigured()) {
+    return demoAllowed() ? { mode: "demo" } : { mode: "unavailable", reason: "Sign-in is not connected on this live site." };
+  }
   if (!databaseConfigured()) return { mode: "unavailable", reason: "The database is not connected yet." };
   const path = await currentPath();
   const actor = await getActor();

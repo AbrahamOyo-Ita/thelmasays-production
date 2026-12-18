@@ -1,5 +1,12 @@
 # Changelog
 
+## Today view on real data (18 Dec 2026)
+
+- D-033: once connected, the admin home shows only real records: collections, outstanding, new enquiries, overdue replies, won this week, 12 month trend, refunds and payment exceptions to act on, overdue enquiries, enquiries to reply to next, and recent activity. Each staff member sees only their businesses; money only with finance access.
+- Refunds can be approved from Needs you (re-auth after 10 minutes). Review buttons now open the record.
+- `LIVE_SITE=1` switches off every demo fallback on the live deployment.
+- pg queries inside one transaction now run one at a time (parallel calls were deprecated).
+
 ## Dashboard redesign (18 Dec 2026)
 
 - D-032: new admin look. Grey canvas, white panels, floating icon rail with tooltips, pill tabs, round header buttons, floating phone tab bar.

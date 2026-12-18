@@ -153,21 +153,20 @@ export function liveEnquiryRepo(actor: Extract<Actor, { kind: "user" }>): Enquir
         const r = base.rows[0];
         if (!r) return null;
         const unitId = r.business_unit_id;
-        const [perms, history, notes] = await Promise.all([
-          t.query<{ write: boolean; note: boolean }>(
-            "select core.auth_has_permission('crm.enquiry.write', $1) as write, core.auth_has_permission('crm.note.write', $1) as note",
-            [unitId],
-          ),
-          t.query<{ id: string; from_status: string | null; to_status: string; reason: string | null; actor_id: string | null; created_at: Date }>(
-            "select id, from_status::text, to_status::text, reason, actor_id, created_at from crm.enquiry_status_history where enquiry_id = $1",
-            [id],
-          ),
-          t.query<{ id: string; body: string; author_id: string; created_at: Date }>(
-            `select n.id, n.body, n.author_id, n.created_at from crm.notes n
-             where n.business_unit_id = $2 and (n.enquiry_id = $1 or (n.enquiry_id is null and n.customer_id = $3))`,
-            [id, unitId, r.c_id ?? null],
-          ),
-        ]);
+        // Sequential: a pg client runs one query at a time (parallel calls are deprecated in pg 8, removed in 9).
+        const perms = await t.query<{ write: boolean; note: boolean }>(
+          "select core.auth_has_permission('crm.enquiry.write', $1) as write, core.auth_has_permission('crm.note.write', $1) as note",
+          [unitId],
+        );
+        const history = await t.query<{ id: string; from_status: string | null; to_status: string; reason: string | null; actor_id: string | null; created_at: Date }>(
+          "select id, from_status::text, to_status::text, reason, actor_id, created_at from crm.enquiry_status_history where enquiry_id = $1",
+          [id],
+        );
+        const notes = await t.query<{ id: string; body: string; author_id: string; created_at: Date }>(
+          `select n.id, n.body, n.author_id, n.created_at from crm.notes n
+           where n.business_unit_id = $2 and (n.enquiry_id = $1 or (n.enquiry_id is null and n.customer_id = $3))`,
+          [id, unitId, r.c_id ?? null],
+        );
         const { write, note } = perms.rows[0]!;
         const assignable = write
           ? (await t.query<{ id: string; full_name: string }>("select * from crm.fn_assignable_staff($1)", [unitId])).rows.map((s) => ({ id: s.id, name: s.full_name }))

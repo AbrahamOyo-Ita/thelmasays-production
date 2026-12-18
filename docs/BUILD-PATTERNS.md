@@ -60,6 +60,10 @@ Capture IDs as the superuser before switching to a role that RLS hides them from
 
 - `src/lib/db/server.ts`: `withTx(actor, fn)` runs one transaction as `authenticated` (with the user's JWT claims),
   `anon` or `service_role`, so RLS applies (D-021). Never use the service actor for a staff action.
+- Inside one `withTx`, run queries one after another (`await` each). Never `Promise.all` over the same `tx`:
+  pg runs one query per client at a time, warns now and throws in pg 9.
+- Demo data appears only when `demoAllowed()` (`src/lib/demo.ts`) is true and nothing is connected. The live site
+  sets `LIVE_SITE=1`, so a missing connection shows an error, never fake numbers (D-033).
 - `src/lib/db/errors.ts`: throw `DomainError(code, message, fields?)`; convert unknown errors with `fromDatabaseError`.
 - `src/lib/auth/staff.ts`: `requireStaff()` at the top of every admin page; `getStaffSession()` in services and
   actions. Modes: `demo` (auth not connected), `live`, `unavailable`, `blocked`.
