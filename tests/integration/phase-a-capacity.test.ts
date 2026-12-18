@@ -17,7 +17,7 @@ async function booking(email: string) {
 }
 
 describe("Phase A concurrent capacity and payment", () => {
-  it("lets exactly one of two managers assign a cleaner to overlapping bookings", async () => {
+  it("lets exactly one of 50 overlapping requests from two managers assign a cleaner", async () => {
     const managerA = await createUser("unit_manager", "crystal-clean", "Manager A");
     const managerB = await createUser("unit_manager", "crystal-clean", "Manager B");
     const cleaner = await createUser("field_staff", "crystal-clean", "Clean Staff");
@@ -31,13 +31,14 @@ describe("Phase A concurrent capacity and payment", () => {
       "select ops.fn_assign_staff($1, $2, '2027-01-20 09:00+01', '2027-01-20 13:00+01', $3)",
       [id, cleaner.id, randomUUID()],
     ));
-    const results = await Promise.allSettled([assign(userActor(managerA), first.id), assign(userActor(managerB), second.id)]);
+    const results = await Promise.allSettled(Array.from({ length: 50 }, (_, i) =>
+      assign(userActor(i % 2 ? managerA : managerB), i % 2 ? first.id : second.id)));
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(49);
     expect(await count("select 1 from ops.booking_assignments where staff_id = $1 and cancelled_at is null", [cleaner.id])).toBe(1);
   });
 
-  it("confirms once when the same deposit settlement is replayed in parallel", async () => {
+  it("confirms once when the same deposit settlement is replayed 50 ways", async () => {
     const provider = new FakeProvider();
     const b = await booking(`${randomUUID()}@example.test`);
     const { hash } = newGuestToken();
@@ -57,7 +58,7 @@ describe("Phase A concurrent capacity and payment", () => {
     const checkout = await startCheckout({ actor: { kind: "service" }, provider, invoiceId,
       idempotencyKey: randomUUID(), callbackUrl: "https://example.test/r/return" });
     provider.pay(checkout.reference);
-    await Promise.allSettled([settleByReference(provider, checkout.reference), settleByReference(provider, checkout.reference)]);
+    await Promise.allSettled(Array.from({ length: 50 }, () => settleByReference(provider, checkout.reference)));
     expect((await adminDb().query("select status from ops.bookings where id = $1", [b.id])).rows[0]?.status).toBe("confirmed");
     expect(await count("select 1 from core.domain_events where type = 'booking.confirmed' and aggregate_id = $1", [b.id])).toBe(1);
   });
