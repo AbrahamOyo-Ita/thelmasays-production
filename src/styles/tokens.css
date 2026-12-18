@@ -1,0 +1,111 @@
+/*
+ * ThelmaSays design tokens. Single source of truth.
+ * Tailwind reads @theme; scripts/check-contrast.mjs parses the --color-* values below.
+ * Default Tailwind palette is reset so one-off colours cannot be used by accident.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Neutrals: about 80% of every page */
+  --color-white: #ffffff;
+  --color-porcelain: #faf8f9;
+  --color-grey-100: #f3f3f5;
+  --color-grey-200: #e6e6ea;
+  --color-grey-300: #c9c9cf;
+  --color-grey-500: #6e6e75;
+  --color-grey-700: #3a3a3f;
+  --color-grey-950: #111113;
+
+  /* Pink: the spice, about 5% */
+  --color-pink-50: #fff4f7;
+  --color-pink-100: #fbe3eb;
+  --color-pink-300: #f2a7c0;
+  --color-pink-500: #e05a8a;
+
+  /* Burgundy: about 15% */
+  --color-burgundy-500: #8e2a47;
+  --color-burgundy-700: #6d1a33;
+  --color-burgundy-900: #3f0b1c;
+
+  /* Semantic status (admin). Always paired with a label. */
+  --color-success-700: #1f7a4d;
+  --color-success-50: #e9f5ee;
+  --color-warning-700: #8a5300;
+  --color-warning-50: #fdf3e3;
+  --color-danger-700: #b42318;
+  --color-danger-50: #fdeceb;
+  --color-info-700: #2f5d8a;
+  --color-info-50: #eaf1f8;
+  --color-neutral-700: #5e5a63;
+  --color-neutral-50: #f2f1f3;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Type */
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-hero: clamp(3.5rem, 1.6rem + 8.4vw, 10rem);
+  --text-hero--line-height: 0.92;
+  --text-hero--letter-spacing: -0.035em;
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 6.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2.5rem, 1.7rem + 3.4vw, 5rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h2: clamp(2rem, 1.5rem + 2.2vw, 3.75rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1.0625rem; /* 17 px public */
+  --text-body--line-height: 1.65;
+  --text-ui: 1rem; /* 16 px admin */
+  --text-ui--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.35;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.16em;
+
+  /* Radius */
+  --radius-input: 6px;
+  --radius-card: 12px;
+  --radius-media: 24px;
+  --radius-pill: 999px;
+
+  /* Breakpoints */
+  --breakpoint-sm: 22.5rem; /* 360 */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 80rem; /* 1280 */
+  --breakpoint-2xl: 96rem; /* 1536 */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-scrub: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-micro: 200ms;
+  --duration-standard: 450ms;
+  --duration-reveal: 800ms;
+  --duration-intro: 1200ms;
+
+  /* Elevation: one level, menus and dialogs only */
+  --shadow-overlay: 0 1px 2px rgb(17 17 19 / 0.06), 0 12px 32px -8px rgb(63 11 28 / 0.18);
+}
+
+:root {
+  /* Layout tokens (not Tailwind theme keys) */
+  --container-max: 80rem; /* 1280 */
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
+  --section-y: clamp(4.5rem, 2.4rem + 7vw, 10rem); /* 72 mobile to about 150 at 1536 */
+  --section-y-lg: clamp(6rem, 2rem + 10vw, 12.5rem); /* 96 to 200 */
+  --header-h: 4.5rem;
+  --focus-ring: 2px solid var(--color-burgundy-700);
+}
