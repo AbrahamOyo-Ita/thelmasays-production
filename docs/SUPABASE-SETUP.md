@@ -10,6 +10,8 @@ Do this once the project exists (OPEN-QUESTIONS Q2). Everything in code is ready
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project settings, API keys (publishable) | Public |
 | `DATABASE_URL` | Connect, Transaction pooler (port 6543) | Server only. Role `postgres` so `SET LOCAL ROLE authenticated` works (D-021) |
 | `SUPABASE_SERVICE_ROLE_KEY` | API keys (secret) | Server only. Not used by sign-in |
+| `RESEND_API_KEY` | resend.com, API keys | Server only. Sends staff invitations |
+| `EMAIL_FROM` | A verified Resend sender, like `ThelmaSays <team@yourdomain>` | Server only |
 
 Apply migrations: `supabase db push` (or paste `supabase/migrations/*.sql` in order). Do not apply `supabase/tests/_shim`.
 

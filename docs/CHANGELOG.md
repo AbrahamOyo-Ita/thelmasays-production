@@ -1,5 +1,12 @@
 # Changelog
 
+## Staff invitations and real Crystal Clean intake (18 Dec 2026)
+
+- FND-ID-04: /admin/settings/staff. Invite by role and business, resend, cancel, remove access with a confirm step. Email sent only after the invite commits; failed email cancels it. Link points at the site you are on.
+- Migrations 0900 and 1000: safe invite rules, invitable roles from one column, fn_revoke_invite, one live invite per person and role, last owner cannot be removed (D-028, D-029). pgTAP 007, 008.
+- CLN-001/002: the request form now creates a real enquiry through crm.fn_intake_enquiry. Without a database it shows a labelled demo reference (D-030). Failures log the error code only.
+- Gate: 80 unit, 177 pgTAP, 28 integration, 86 Playwright. Typecheck, lint and secret scan clean.
+
 ## Staff sign-in (18 Dec 2026)
 
 - FND-ID-01/04/05/06: sign in, two-step code, two-step setup with QR, forgot and new password, invitation acceptance, no-access screen, sign out.

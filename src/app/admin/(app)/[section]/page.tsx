@@ -11,7 +11,6 @@ const sections: Record<string, { title: string; when: string; body: string }> = 
   customers: { title: "Customers", when: "Week 1", body: "One record per person across every business." },
   operations: { title: "Operations", when: "Week 2", body: "Crystal Clean board, coaching, engagements and productions." },
   content: { title: "Content", when: "Week 2", body: "Pages, services, articles and media, with review before publish." },
-  settings: { title: "Settings", when: "Week 1", body: "Staff, roles, notification preferences, devices and the audit log." },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {

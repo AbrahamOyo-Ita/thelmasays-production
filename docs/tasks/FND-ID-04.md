@@ -23,13 +23,13 @@
 - Only users with staff.invite permission
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: invite insert denied without staff.invite
-- [ ] Integration: accept after 72h fails
-- [ ] Audit row on accept
+- [x] pgTAP: invite insert denied without staff.invite (001, 007, 008)
+- [x] pgTAP: accept after 72h fails, preview says expired (006)
+- [x] Audit row on invite, cancel and accept
 
 ## Done when
 - [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
 
 ## Week 1 result
@@ -37,3 +37,9 @@
 
 ## Staff sign-in result
 - Screens: /admin/invite (preview via core.fn_invite_preview, create account or accept when signed in, email must match). Creating invites from Settings comes with the staff screen.
+
+## Staff screen result (18 Dec 2026)
+- /admin/settings/staff: invite form (roles from core.fn_invitable_roles), pending invitations with Resend and Cancel, current staff with two-step Remove access.
+- Invite is committed before the email is sent; a failed email cancels it. Link uses the inviter's own site origin.
+- Migration 0900 (safe invites) and 1000 (invitable-role column, fn_revoke_invite, one live invite per email and role, last-owner guard). pgTAP 007, 008. Integration: tests/integration/staff-invites.test.ts.
+- Live email waits for Supabase and Resend keys (Q2).
