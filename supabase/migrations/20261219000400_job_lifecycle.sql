@@ -192,6 +192,7 @@ returns uuid language plpgsql security definer set search_path = '' as $$
 declare
   b ops.bookings;
   v_id uuid;
+  v_existing ops.booking_change_requests;
 begin
   select * into b from ops.bookings where reference = upper(p_reference) for update;
   if b.id is null or not exists (select 1 from core.guest_tokens t where t.record_type = 'enquiry'
@@ -207,8 +208,14 @@ begin
   if p_kind = 'reschedule' and (p_start is null or p_end <= p_start or p_start < now()) then
     perform core.raise_error('VALIDATION_FAILED', 'Choose a future time.');
   end if;
-  select id into v_id from ops.booking_change_requests where idempotency_key = p_key;
-  if v_id is not null then return v_id; end if;
+  select * into v_existing from ops.booking_change_requests where idempotency_key = p_key;
+  if v_existing.id is not null then
+    if v_existing.booking_id <> b.id or v_existing.kind <> p_kind or v_existing.reason <> trim(p_reason)
+      or v_existing.requested_start_at is distinct from p_start or v_existing.requested_end_at is distinct from p_end then
+      perform core.raise_error('IDEMPOTENCY_CONFLICT', 'This key belongs to another change request.');
+    end if;
+    return v_existing.id;
+  end if;
   insert into ops.booking_change_requests (booking_id, business_unit_id, kind, reason, requested_start_at, requested_end_at, idempotency_key)
   values (b.id, b.business_unit_id, p_kind, trim(p_reason), p_start, p_end, p_key) returning id into v_id;
   perform core.fn_emit_event('booking.change_requested', 'booking', b.id, b.business_unit_id,
