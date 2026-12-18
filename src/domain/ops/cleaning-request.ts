@@ -45,14 +45,14 @@ export const stepSpace = z.object({
 export const stepContact = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(80),
   phone,
-  email: z.string().trim().toLowerCase().email("Enter a valid email, or leave it empty.").optional().or(z.literal("")),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email, or leave it empty.")).optional().or(z.literal("")),
   consent: z.literal(true, { error: "Tick the box so we can contact you about this request." }),
 });
 
 export const cleaningRequestSchema = stepService
   .and(stepSpace)
   .and(stepContact)
-  .and(z.object({ idempotencyKey: z.string().uuid("Missing request key. Reload the page and try again.") }));
+  .and(z.object({ idempotencyKey: z.uuid("Missing request key. Reload the page and try again.") }));
 
 export type CleaningRequestInput = z.input<typeof cleaningRequestSchema>;
 export type CleaningRequest = z.output<typeof cleaningRequestSchema>;

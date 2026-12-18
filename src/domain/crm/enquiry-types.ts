@@ -81,6 +81,7 @@ export function decodeCursor(cursor: string | undefined): { at: Date; id: string
 }
 
 export function humanise(key: string): string {
-  const s = key.replace(/[_-]+/g, " ").trim();
+  // snake_case, kebab-case and camelCase keys all read as words: "accessNotes" → "Access notes".
+  const s = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim().toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { CLEANING_SERVICES, PROPERTY_TYPES, SERVICE_AREAS, TIME_WINDOWS, AREA_OTHER } from "@/domain/ops/cleaning-options";
 import { submitCleaningRequest, type CleaningResult } from "@/app/(public)/actions";
-import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, RadioCard, Select, Textarea } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import { whatsappLink } from "@/lib/site";
@@ -89,7 +89,6 @@ export function CleaningRequestForm() {
   const [initialDraft] = useState(loadDraft);
   const [step, setStep] = useState(initialDraft?.step ?? 0);
   const [v, setV] = useState<Values>(() => initialDraft?.values ?? empty());
-  const [photos, setPhotos] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [restored, setRestored] = useState(initialDraft !== null);
   const [minDate] = useState(tomorrowInLagos);
@@ -128,7 +127,7 @@ export function CleaningRequestForm() {
   async function validate(s: number): Promise<Record<string, string>> {
     const mod = await loadSchema();
     const schema = [mod.stepService, mod.stepSpace, mod.stepContact][s]!;
-    const payload = { ...v, photoCount: photos.length, email: v.email || undefined, accessNotes: v.accessNotes || undefined };
+    const payload = { ...v, photoCount: 0, email: v.email || undefined, accessNotes: v.accessNotes || undefined };
     const r = schema.safeParse(payload);
     if (r.success) return {};
     const out: Record<string, string> = {};
@@ -174,7 +173,7 @@ export function CleaningRequestForm() {
           ...v,
           email: v.email || undefined,
           accessNotes: v.accessNotes || undefined,
-          photoCount: photos.length,
+          photoCount: 0,
         });
         if (res.ok) {
           setResult(res);
@@ -183,6 +182,10 @@ export function CleaningRequestForm() {
           } catch {}
           window.scrollTo({ top: 0 });
         } else {
+          if (res.code === "SERVICE_UNAVAILABLE") {
+            setServerError(res.message);
+            return;
+          }
           showErrors(res.fields);
           const k = Object.keys(res.fields)[0] ?? "";
           if (["service"].includes(k)) setStep(0);
@@ -201,7 +204,6 @@ export function CleaningRequestForm() {
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
     setV(empty());
-    setPhotos([]);
     setStep(0);
     setErrors({});
     setRestored(false);
@@ -337,22 +339,6 @@ export function CleaningRequestForm() {
             <Field id="accessNotes" label="Access notes" optional hint="Gate codes, parking, pets, anything the team should know." error={errors.accessNotes} className="sm:col-span-2">
               <Textarea id="accessNotes" value={v.accessNotes} onChange={(e) => set("accessNotes", e.target.value)} aria-describedby={errors.accessNotes ? "accessNotes-error" : "accessNotes-hint"} />
             </Field>
-            <Field id="photos" label="Photos of the space" optional hint={photos.length ? `${photos.length} of 6 photos chosen.` : "Up to 6 photos help us quote accurately. JPG, PNG or WEBP, up to 8 MB each."} className="sm:col-span-2">
-              <input
-                id="photos"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                aria-describedby="photos-hint"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? [])
-                    .filter((f) => f.size <= 8 * 1024 * 1024)
-                    .slice(0, 6);
-                  setPhotos(files);
-                }}
-                className="block w-full rounded-input bg-grey-100 p-3 text-small text-grey-700 file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-input file:border-0 file:bg-white file:px-4 file:font-semibold file:text-burgundy-700"
-              />
-            </Field>
           </div>
         )}
 
@@ -436,7 +422,7 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
             <p className="text-small text-grey-700">Your reference</p>
             <p className="tabular font-display text-[2.5rem] leading-none tracking-wide text-burgundy-700">{result.reference}</p>
           </div>
-          <DemoLabel className="ml-auto" />
+          {result.demo && <DemoLabel className="ml-auto" />}
         </div>
         {result.outOfArea && (
           <p className="mt-6 rounded-card bg-white p-4 text-small text-grey-950">
@@ -461,12 +447,9 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
             Message us on WhatsApp
           </a>
-          <ButtonLink href={result.statusPath} variant="secondary" size="lg">
-            Track my request
-          </ButtonLink>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Save your reference. Your tracking link works for 90 days. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
+          Save your reference so our team can find your request. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
         </p>
       </div>
     </div>
