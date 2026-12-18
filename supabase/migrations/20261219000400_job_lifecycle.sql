@@ -270,7 +270,7 @@ begin
       perform ops.fn_booking_transition(b.id, 'cancelled', r.reason);
     end if;
   end if;
-  update ops.booking_change_requests set status = case when p_approve then 'approved' else 'denied' end,
+  update ops.booking_change_requests set status = (case when p_approve then 'approved' else 'denied' end)::ops.change_status,
     decision_reason = nullif(trim(p_reason), ''), decided_by = auth.uid(), decided_at = now() where id = r.id;
   perform core.fn_emit_event('booking.change_decided', 'booking', b.id, b.business_unit_id,
     jsonb_build_object('reference', b.reference, 'request_id', r.id, 'approved', p_approve));
