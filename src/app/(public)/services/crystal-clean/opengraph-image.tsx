@@ -1,0 +1,9 @@
+import { brandOg } from "@/lib/og";
+
+export const alt = "Crystal Clean cleaning services in Calabar";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+export default function Image() {
+  return brandOg({ eyebrow: "Crystal Clean · Calabar", title: "Walk in.", em: "Breathe out." });
+}

@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { primaryNav } from "@/lib/site";
+import { businesses } from "@/content/demo";
+import { SignOff } from "./sign-off";
+import { Wordmark } from "./wordmark";
+
+export function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className="on-dark relative overflow-hidden bg-burgundy-900 text-pink-100">
+      <div className="container-x section-y">
+        <SignOff />
+        <div className="mt-20 grid gap-12 border-t border-white/10 pt-12 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <Wordmark tone="light" className="text-[2rem]" />
+            <p className="mt-4 max-w-xs text-small text-pink-100">One home for Thelma Benson&apos;s businesses, her stage and her community.</p>
+          </div>
+          <nav aria-label="Footer" className="md:col-span-3">
+            <h2 className="eyebrow mb-4 font-sans text-pink-300">Explore</h2>
+            <ul className="space-y-1">
+              {primaryNav.map((n) => (
+                <li key={n.href}>
+                  <Link className="inline-block py-1.5 text-white transition-colors hover:text-pink-300" href={n.href}>
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="md:col-span-3">
+            <h2 className="eyebrow mb-4 font-sans text-pink-300">Contacts by business</h2>
+            <ul className="space-y-2 text-small">
+              {businesses.slice(0, 4).map((b) => (
+                <li key={b.slug} className="flex justify-between gap-4">
+                  <span className="text-white">{b.name}</span>
+                  <span className="text-pink-100">Coming soon</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="md:col-span-2">
+            <h2 className="eyebrow mb-4 font-sans text-pink-300">Policies</h2>
+            <ul className="space-y-2 text-small text-pink-100">
+              <li>Privacy</li>
+              <li>Terms</li>
+              <li>Booking and refunds</li>
+              <li className="text-pink-300">In legal review</li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-16 flex flex-col justify-between gap-3 text-micro text-pink-100 md:flex-row">
+          <p>© {year} ThelmaSays. All rights reserved.</p>
+          <p>Calabar, Nigeria</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
