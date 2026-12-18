@@ -1,0 +1,28 @@
+# Open questions
+
+Copied from PRD section 25, plus questions raised during build. Close an item by moving its answer to `docs/DECISIONS.md`.
+
+## From PRD section 25
+
+| # | Decision | Needed by | Blocks | Status |
+| --- | --- | --- | --- | --- |
+| D1 | Do all units run through one legal entity and one Paystack account? | Day 1 | Live payments | Open |
+| D2 | Who owns Recruitment Academy: Productions, HerHaven or standalone? | Day 3 | Navigation, reporting | Open |
+| D3 | Approved prices or deposit rules per R1 service | Day 8 | Fixed-price checkout. Quote flow works without it | Open |
+| D4 | Crystal Clean service areas in Calabar and beyond | Day 8 | Out-of-area flag | Open. Staging uses a demo list of Calabar areas |
+| D5 | Coaching session types, durations, fees and cancellation policy | Day 10 | Public coaching booking | Open |
+| D6 | Who pays for recruitment: employers only, or candidates too? | Day 11 | Recruitment payments | Open |
+| D7 | Candidate data retention period | Day 11 | Retention job | Open |
+| D8 | Next HerHaven Conference date, venue, ticket types and prices | Day 16 | Public ticket sales | Open |
+| D9 | Initial staff list and roles | Day 5 | Production permissions | Open |
+| D10 | Brand colours, fonts and logos | Day 6 | Final visual polish | Proposed in D-002. Needs Thelma's sign-off |
+
+## Raised during build
+
+| # | Question | Needed by | Blocks |
+| --- | --- | --- | --- |
+| Q1 | Today is 18 Dec 2026. Week 1 would cross 25 Dec, 26 Dec and 1 Jan. Start Week 1 on 5 Jan 2027, or add 3 days as the PRD suggests? | Before Week 1 | Calendar only |
+| Q2 | Which Vercel and Supabase accounts host staging? The PRD says Thelma owns production accounts. Sprint 0 staging is on the developer's Vercel account until hers exists. | Week 1, day 1 | Production setup |
+| Q3 | Portrait files for `/public/images/thelma/` (hero.jpg, about-1.jpg, about-2.jpg, press-1.jpg). Until they arrive, the site shows labelled placeholders. | Day 8 | Final visual polish |
+| Q4 | Which media logos may appear in the proof marquee? Staging shows neutral "Media name" placeholders. | Day 8 | Proof strip |
+| Q5 | Thelma's public tagline. Staging uses draft copy marked for review. | Day 8 | Hero copy |
