@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { withTx } from "@/lib/db/server";
 import { FakeProvider } from "@/domain/fin/providers/fake";
-import { settleByReference, startCheckout } from "@/domain/fin/payments";
+import { settleByReference } from "@/domain/fin/payments";
+import { startGuestCheckout } from "@/domain/ops/guest-payment";
 import { newGuestToken } from "@/lib/guest-token";
 import { adminDb, count, createUser, userActor } from "./helpers";
 
@@ -39,10 +40,11 @@ describe("Phase A Crystal Clean acceptance", () => {
     expect(invoices.rows).toEqual([{ kind: "deposit", amount_kobo: "6000000" }, { kind: "balance", amount_kobo: "6000000" }]);
     expect((await adminDb().query("select status from ops.bookings where id = $1", [setup.bookingId])).rows[0]?.status).toBe("awaiting_payment");
 
-    const checkout = await startCheckout({
-      actor: { kind: "service" }, provider, invoiceId: accepted.deposit_invoice_id, idempotencyKey: randomUUID(),
-      callbackUrl: "https://example.test/r/return",
-    });
+    await expect(startGuestCheckout({ reference: setup.reference, token: "wrong", invoiceId: accepted.deposit_invoice_id,
+      idempotencyKey: randomUUID(), origin: "https://example.test", provider })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const checkout = await startGuestCheckout({ reference: setup.reference, token, invoiceId: accepted.deposit_invoice_id,
+      idempotencyKey: randomUUID(), origin: "https://example.test", provider });
+    expect(provider.initialized.get(checkout.reference)?.amountKobo).toBe(6_000_000n);
     provider.pay(checkout.reference);
     await settleByReference(provider, checkout.reference);
     expect((await adminDb().query("select status from ops.bookings where id = $1", [setup.bookingId])).rows[0]?.status).toBe("confirmed");
