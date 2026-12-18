@@ -36,11 +36,8 @@
     font-weight: 400;
     text-wrap: balance;
   }
-  p {
-    text-wrap: pretty;
-  }
   em.serif-em {
-    font-family: var(--font-display);
+    font-family: var(--font-fraunces-italic), var(--font-display);
     font-style: italic;
     font-weight: 300;
     color: var(--color-burgundy-700);
@@ -243,13 +240,12 @@
     transform: none;
   }
 }
+/* Transform only: above-the-fold copy is never hidden, so it can be the LCP element at first paint. */
 @keyframes fade-up {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   100% {
-    opacity: 1;
     transform: none;
   }
 }
@@ -262,13 +258,88 @@
   }
 }
 
+/* Inner page intro copy: settles on load, painted in the first frame. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .intro-rise {
+    animation: fade-up var(--duration-reveal) var(--ease-out) 120ms both;
+  }
+}
+
+/* ------------------------------------------ scroll-driven effects (no JS, D-016) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax {
+      animation: parallax-y linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 900px;
+    }
+    .sign-off {
+      transform-origin: left bottom;
+      animation: sign-off-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes parallax-y {
+  to {
+    transform: translate3d(0, 8%, 0);
+  }
+}
+@keyframes sign-off-in {
+  from {
+    transform: scale(0.86) translate3d(0, 12%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Route wipe fallback for browsers without the View Transitions API. */
+.wipe-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--color-burgundy-900);
+  transform-origin: top;
+  animation: wipe-lift 600ms var(--ease-scrub) forwards;
+  pointer-events: none;
+}
+@keyframes wipe-lift {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
 /* --------------------------------------------------------------- marquee */
 .marquee {
   --marquee-duration: 40s;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  position: relative;
+}
+/* Edge fades as overlays, not mask-image, so the moving track stays on the compositor. */
+.marquee::before,
+.marquee::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 8%;
+  z-index: 1;
+  pointer-events: none;
+}
+.marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--color-white), transparent);
+}
+.marquee::after {
+  right: 0;
+  background: linear-gradient(-90deg, var(--color-white), transparent);
 }
 .marquee-track {
   display: flex;
+  will-change: transform;
   width: max-content;
   gap: clamp(2.5rem, 5vw, 5rem);
   padding-right: clamp(2.5rem, 5vw, 5rem);
@@ -284,8 +355,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee {
-    mask-image: none;
+  .marquee::before,
+  .marquee::after {
+    display: none;
   }
   .marquee-track {
     flex-wrap: wrap;

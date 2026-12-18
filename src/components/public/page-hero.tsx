@@ -11,7 +11,7 @@ export function PageHero({ index, label, title, intro, children }: { index: stri
         <SectionLabel index={index}>{label}</SectionLabel>
         <SplitWords as="h1" mode="intro" className="mt-8 max-w-[18ch] text-display text-grey-950" parts={title} />
         {intro && (
-          <p className="mt-8 max-w-[38rem] text-lead text-grey-700" data-reveal>
+          <p className="intro-rise mt-8 max-w-[38rem] text-lead text-grey-700">
             {intro}
           </p>
         )}

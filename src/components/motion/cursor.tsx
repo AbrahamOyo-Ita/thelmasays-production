@@ -1,39 +1,37 @@
 "use client";
 
-import { m, useMotionValue, useSpring } from "motion/react";
-import { useEffect, useState } from "react";
-import { FINE_POINTER_MOTION, useMediaQuery } from "@/hooks/use-media-query";
+import { useEffect, useRef } from "react";
 
-/** Small custom cursor. Desktop with a fine pointer only. Grows over links and buttons. Native cursor stays visible. */
+/** Small custom cursor, desktop fine pointer only. Grows over links and buttons. Vanilla rAF (D-016). */
 export function Cursor() {
-  const on = useMediaQuery(FINE_POINTER_MOTION);
-  const [big, setBig] = useState(false);
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 500, damping: 40, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 500, damping: 40, mass: 0.4 });
-
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!on) return;
+    const el = ref.current;
+    if (!el || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    el.style.display = "block";
+    let tx = -100, ty = -100, x = -100, y = -100, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.25;
+      y += (ty - y) * 0.25;
+      el.style.transform = `translate3d(${x - 18}px, ${y - 18}px, 0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.2 ? requestAnimationFrame(tick) : 0;
+    };
     const move = (e: PointerEvent) => {
-      x.set(e.clientX);
-      y.set(e.clientY);
+      tx = e.clientX;
+      ty = e.clientY;
       const t = e.target as Element | null;
-      setBig(!!t?.closest("a,button,[role=button],label,summary"));
+      el.dataset.big = t?.closest("a,button,[role=button],label,summary") ? "1" : "";
+      raf ||= requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
-  }, [on, x, y]);
-
-  if (!on) return null;
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", move);
+    };
+  }, []);
   return (
-    <m.div
-      aria-hidden="true"
-      className="cursor-dot pointer-events-none fixed top-0 left-0 z-[90] rounded-full bg-pink-500 mix-blend-multiply"
-      style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%", width: 36, height: 36 }}
-      initial={false}
-      animate={{ scale: big ? 1.6 : 0.28, opacity: big ? 0.35 : 0.9 }}
-      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-    />
+    <div ref={ref} aria-hidden="true" className="cursor-dot pointer-events-none fixed top-0 left-0 z-[90] hidden size-9" style={{ display: "none" }}>
+      <span className="block size-full scale-[0.28] rounded-full bg-pink-500 opacity-90 mix-blend-multiply transition-[transform,opacity] duration-[200ms] ease-out [[data-big='1']>&]:scale-[1.6] [[data-big='1']>&]:opacity-35" />
+    </div>
   );
 }

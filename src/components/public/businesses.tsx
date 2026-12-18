@@ -1,7 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { PinnedRail } from "./pinned-rail";
 import { businesses, type Tint } from "@/content/demo";
 import { cn } from "@/lib/cn";
 import { SectionLabel } from "@/components/ui/labels";
@@ -20,53 +18,12 @@ const cardBg: Record<Tint, string> = {
 const variants = ["arch", "orb", "bands"] as const;
 
 /**
- * Desktop (1024+, motion allowed): pinned horizontal scroll driven by GSAP ScrollTrigger, loaded lazily.
- * Mobile: native snap carousel. Reduced motion on desktop: a plain grid.
+ * Desktop (1024+, motion allowed): pinned horizontal scroll via GSAP ScrollTrigger, loaded lazily by PinnedRail.
+ * Mobile: native snap carousel. Reduced motion on desktop: a plain grid. Server-rendered: no hydration cost.
  */
 export function Businesses() {
-  const section = useRef<HTMLElement>(null);
-  const track = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
-    if (!mq.matches || !section.current || !track.current) return;
-    let cleanup = () => {};
-    let cancelled = false;
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
-      if (cancelled || !section.current || !track.current) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const el = track.current;
-      el.dataset.pinned = "";
-      const distance = () => el.scrollWidth - el.clientWidth;
-      const ctx = gsap.context(() => {
-        gsap.to(el, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: section.current,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-          },
-        });
-      }, section);
-      cleanup = () => {
-        ctx.revert();
-        delete el.dataset.pinned;
-      };
-    })();
-    return () => {
-      cancelled = true;
-      cleanup();
-    };
-  }, []);
-
   return (
-    <section ref={section} id="businesses" aria-labelledby="biz-title" className="relative overflow-hidden bg-white py-[var(--section-y)] lg:flex lg:min-h-svh lg:flex-col lg:justify-center">
+    <section id="businesses" aria-labelledby="biz-title" className="relative overflow-hidden bg-white py-[var(--section-y)] lg:flex lg:min-h-svh lg:flex-col lg:justify-center">
       <div className="container-x mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <SectionLabel index="01">Businesses</SectionLabel>
@@ -78,7 +35,7 @@ export function Businesses() {
       </div>
 
       <ul
-        ref={track}
+        id="businesses-track"
         className={cn(
           "rail flex gap-4 overflow-x-auto px-[var(--gutter)] pb-4 md:gap-6",
           "lg:overflow-visible lg:data-[pinned]:will-change-transform",
@@ -127,6 +84,7 @@ export function Businesses() {
           );
         })}
       </ul>
+      <PinnedRail sectionId="businesses" trackId="businesses-track" />
     </section>
   );
 }

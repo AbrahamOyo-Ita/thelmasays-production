@@ -1,37 +1,44 @@
 "use client";
 
-import { m, useMotionValue, useSpring } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
-/** Magnetic pull toward the pointer. Fine pointers only; inert on touch and reduced motion. */
+/** Magnetic pull toward the pointer. Vanilla (no animation library on public pages, D-016). Fine pointers only. */
 export function Magnetic({ children, strength = 0.28 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 220, damping: 18, mass: 0.5 });
-  const sy = useSpring(y, { stiffness: 220, damping: 18, mass: 0.5 });
-
-  const allowed = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
-
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.18;
+      y += (ty - y) * 0.18;
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) raf = requestAnimationFrame(tick);
+      else raf = 0;
+    };
+    const kick = () => (raf ||= requestAnimationFrame(tick));
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      tx = (e.clientX - (r.left + r.width / 2)) * strength;
+      ty = (e.clientY - (r.top + r.height / 2)) * strength;
+      kick();
+    };
+    const leave = () => {
+      tx = 0;
+      ty = 0;
+      kick();
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [strength]);
   return (
-    <m.span
-      ref={ref}
-      className="inline-block"
-      style={{ x: sx, y: sy }}
-      onPointerMove={(e) => {
-        if (!allowed() || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        x.set((e.clientX - (r.left + r.width / 2)) * strength);
-        y.set((e.clientY - (r.top + r.height / 2)) * strength);
-      }}
-      onPointerLeave={() => {
-        x.set(0);
-        y.set(0);
-      }}
-    >
+    <span ref={ref} className="inline-block will-change-transform">
       {children}
-    </m.span>
+    </span>
   );
 }

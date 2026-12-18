@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export default function OfflinePage() {
   return (
     <div className="mx-auto flex min-h-[70svh] max-w-md flex-col items-center justify-center px-6 text-center">
-      <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-pink-100 font-display text-2xl text-burgundy-700 italic">
+      <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-pink-100 font-display-italic text-2xl text-burgundy-700 italic">
         T
       </span>
       <h1 className="mt-6 font-display text-[2rem] leading-tight">You are offline</h1>

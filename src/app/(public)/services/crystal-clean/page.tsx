@@ -3,7 +3,7 @@ import { AbstractArt } from "@/components/public/art";
 import { JsonLd } from "@/components/public/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { SectionLabel } from "@/components/ui/labels";
-import { CLEANING_SERVICES } from "@/domain/ops/cleaning-request";
+import { CLEANING_SERVICES } from "@/domain/ops/cleaning-options";
 import { demoServiceAreas } from "@/content/demo";
 import { ld, pageMetadata } from "@/lib/seo";
 

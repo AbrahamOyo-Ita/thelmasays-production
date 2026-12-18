@@ -1,39 +1,46 @@
 "use client";
 
-import { animate, useInView } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /**
- * Counts up once when in view. Server HTML holds the final number, so no-JS and crawlers see the real value.
- * Under reduced motion it never animates.
+ * Counts up once when in view. Server HTML holds the final number, so no-JS and crawlers see it.
+ * Writes to the DOM directly (no re-renders), never animates under reduced motion.
  */
 export function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
-  const [display, setDisplay] = useState(value);
-  const armed = useRef(false);
-
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = ref.current;
-    if (reduce || !el) return;
-    const r = el.getBoundingClientRect();
-    if (r.top > window.innerHeight) {
-      armed.current = true;
-      setDisplay(0);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!inView || !armed.current) return;
-    const controls = animate(0, value, { duration: 1.6, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setDisplay(Math.round(v)) });
-    return () => controls.stop();
-  }, [inView, value]);
-
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // already visible: leave the real value
+    const fmt = (n: number) => `${n.toLocaleString("en-NG")}${suffix}`;
+    el.textContent = fmt(0);
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const dur = 1600;
+        const step = (t: number) => {
+          const p = Math.min(1, (t - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 4);
+          el.textContent = fmt(Math.round(value * eased));
+          if (p < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      },
+      { rootMargin: "0px 0px -15% 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [value, suffix]);
   return (
-    <span ref={ref} className="tabular">
-      <span aria-hidden="true">
-        {display.toLocaleString("en-NG")}
+    <span className="tabular">
+      <span ref={ref} aria-hidden="true">
+        {value.toLocaleString("en-NG")}
         {suffix}
       </span>
       <span className="sr-only">

@@ -2,16 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import {
-  CLEANING_SERVICES,
-  PROPERTY_TYPES,
-  SERVICE_AREAS,
-  TIME_WINDOWS,
-  AREA_OTHER,
-  stepContact,
-  stepService,
-  stepSpace,
-} from "@/domain/ops/cleaning-request";
+import { CLEANING_SERVICES, PROPERTY_TYPES, SERVICE_AREAS, TIME_WINDOWS, AREA_OTHER } from "@/domain/ops/cleaning-options";
 import { submitCleaningRequest, type CleaningResult } from "@/app/(public)/actions";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
 import { Field, Input, RadioCard, Select, Textarea } from "@/components/ui/field";
@@ -121,8 +112,22 @@ export function CleaningRequestForm() {
     if (errors[k]) setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)));
   };
 
-  function validate(s: number): Record<string, string> {
-    const schema = [stepService, stepSpace, stepContact][s]!;
+  // The Zod schema loads on first use, keeping it out of the initial bundle on the page customers land on.
+  const schemaRef = useRef<typeof import("@/domain/ops/cleaning-request") | null>(null);
+  async function loadSchema() {
+    schemaRef.current ??= await import("@/domain/ops/cleaning-request");
+    return schemaRef.current;
+  }
+  useEffect(() => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const kick = () => void loadSchema();
+    if (idle) idle(kick);
+    else setTimeout(kick, 1500);
+  }, []);
+
+  async function validate(s: number): Promise<Record<string, string>> {
+    const mod = await loadSchema();
+    const schema = [mod.stepService, mod.stepSpace, mod.stepContact][s]!;
     const payload = { ...v, photoCount: photos.length, email: v.email || undefined, accessNotes: v.accessNotes || undefined };
     const r = schema.safeParse(payload);
     if (r.success) return {};
@@ -139,8 +144,8 @@ export function CleaningRequestForm() {
     requestAnimationFrame(() => summaryRef.current?.focus());
   }
 
-  function next() {
-    const errs = validate(step);
+  async function next() {
+    const errs = await validate(step);
     if (Object.keys(errs).length) return showErrors(errs);
     setErrors({});
     setStep((s) => s + 1);
@@ -153,12 +158,15 @@ export function CleaningRequestForm() {
     requestAnimationFrame(() => headingRef.current?.focus());
   }
 
-  function submit() {
+  async function submit() {
     // CLN-002: one request per key, and the button ignores double taps while in flight.
     if (submitting.current) return;
-    const errs = validate(2);
-    if (Object.keys(errs).length) return showErrors(errs);
     submitting.current = true;
+    const errs = await validate(2);
+    if (Object.keys(errs).length) {
+      submitting.current = false;
+      return showErrors(errs);
+    }
     setServerError(null);
     startTransition(async () => {
       try {
@@ -178,7 +186,7 @@ export function CleaningRequestForm() {
           showErrors(res.fields);
           const k = Object.keys(res.fields)[0] ?? "";
           if (["service"].includes(k)) setStep(0);
-          else if (k in stepSpace.shape) setStep(1);
+          else if (schemaRef.current && k in schemaRef.current.stepSpace.shape) setStep(1);
         }
       } catch {
         setServerError("We could not send your request. Check your connection and tap the button again. You will not be charged and nothing is duplicated.");
@@ -248,8 +256,8 @@ export function CleaningRequestForm() {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (step < 2) next();
-          else submit();
+          if (step < 2) void next();
+          else void submit();
         }}
       >
         <h2 ref={headingRef} tabIndex={-1} className="mb-8 text-h2 outline-none">

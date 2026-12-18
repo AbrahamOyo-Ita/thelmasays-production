@@ -5,14 +5,13 @@ import { Button } from "@/components/ui/button";
 import { SplitWords } from "@/components/motion/split-words";
 import { CountUp } from "@/components/motion/count-up";
 import { Magnetic } from "@/components/motion/magnetic";
-import { MotionProvider } from "@/components/motion/motion-provider";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { AbstractArt } from "@/components/public/abstract-art";
 
 export function DesignDemos() {
   const [k, setK] = useState(0);
   return (
-    <MotionProvider>
+    <>
       <div className="mt-8 flex items-center gap-3">
         <Button variant="secondary" onClick={() => setK((x) => x + 1)}>
           Replay demos
@@ -42,6 +41,6 @@ export function DesignDemos() {
         </div>
       </div>
       <RevealObserver />
-    </MotionProvider>
+    </>
   );
 }

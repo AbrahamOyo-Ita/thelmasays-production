@@ -1,7 +1,4 @@
-"use client";
-
-import { m, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
+import { StackController } from "./stack-controller";
 import { personalServices, type Tint } from "@/content/demo";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -17,23 +14,19 @@ const bg: Record<Tint, string> = {
 };
 const isDark = (t: Tint) => t === "burgundy" || t === "wine";
 
-/** Services stack and slide over each other on scroll (CSS sticky + Motion scale). A plain list under reduced motion. */
+/** Services stack and slide over each other on scroll (CSS sticky + a tiny scale controller). A plain list under reduced motion. */
 export function StackedServices() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const n = personalServices.length;
   return (
-    <div ref={ref} className="container-x flex flex-col gap-6 pb-[var(--section-y)] md:gap-10">
+    <div id="service-stack" className="container-x flex flex-col gap-6 pb-[var(--section-y)] md:gap-10">
       {personalServices.map((s, i) => (
-        <Card key={s.id} i={i} n={n} progress={scrollYProgress} reduce={!!reduce} service={s} />
+        <Card key={s.id} i={i} service={s} />
       ))}
+      <StackController containerId="service-stack" />
     </div>
   );
 }
 
-function Card({ i, n, progress, reduce, service: s }: { i: number; n: number; progress: MotionValue<number>; reduce: boolean; service: (typeof personalServices)[number] }) {
-  const scale = useTransform(progress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.045]);
+function Card({ i, service: s }: { i: number; service: (typeof personalServices)[number] }) {
   const dark = isDark(s.tint);
   return (
     <section
@@ -42,7 +35,7 @@ function Card({ i, n, progress, reduce, service: s }: { i: number; n: number; pr
       className="sticky scroll-mt-24 motion-reduce:static"
       style={{ top: `calc(var(--header-h) + ${i * 28}px)` }}
     >
-      <m.div style={reduce ? undefined : { scale, transformOrigin: "top center" }} className={cn("grid overflow-hidden rounded-media md:min-h-[34rem] md:grid-cols-12", bg[s.tint])}>
+      <div data-stack-card className={cn("grid origin-top overflow-hidden rounded-media md:min-h-[34rem] md:grid-cols-12", bg[s.tint])}>
         <div className="flex flex-col justify-between gap-10 p-8 md:col-span-7 md:p-14">
           <div className="flex items-center justify-between">
             <span className={cn("tabular font-display text-[1.25rem]", dark ? "text-pink-300" : "text-burgundy-700")}>{s.index}</span>
@@ -71,7 +64,7 @@ function Card({ i, n, progress, reduce, service: s }: { i: number; n: number; pr
         <div className="relative hidden md:col-span-5 md:block">
           <AbstractArt tint={s.tint} variant={(["arch", "orb", "bands", "arch"] as const)[i] ?? "arch"} />
         </div>
-      </m.div>
+      </div>
     </section>
   );
 }
