@@ -416,6 +416,7 @@
 /* ---------------------------------------------------- business rail */
 .rail {
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
