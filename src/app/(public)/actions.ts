@@ -4,6 +4,7 @@ import { z } from "zod";
 import { cleaningRequestSchema, isOutOfArea } from "@/domain/ops/cleaning-request";
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { makeReference } from "@/lib/reference";
+import { guestStatusPath, newGuestToken } from "@/lib/guest-token";
 
 export type SubscribeState = { status: "idle" } | { status: "success" } | { status: "error"; message: string };
 
@@ -15,7 +16,7 @@ export async function subscribeAction(_prev: SubscribeState, form: FormData): Pr
 }
 
 export type CleaningResult =
-  | { ok: true; reference: string; outOfArea: boolean; replay: boolean; demo: boolean }
+  | { ok: true; reference: string; outOfArea: boolean; replay: boolean; demo: boolean; statusPath: string }
   | { ok: false; code: "VALIDATION_FAILED" | "SERVICE_UNAVAILABLE"; message: string; fields: Record<string, string> };
 
 const demoSeen = new Map<string, string>();
@@ -41,22 +42,29 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
       demoSeen.set(data.idempotencyKey, reference);
       if (demoSeen.size > 5000) demoSeen.delete(demoSeen.keys().next().value as string);
     }
-    return { ok: true, reference, outOfArea: isOutOfArea(data.area), replay: Boolean(prior), demo: true };
+    return { ok: true, reference, outOfArea: isOutOfArea(data.area), replay: Boolean(prior), demo: true, statusPath: guestStatusPath(reference, "demo") };
   }
 
   try {
     const result = await withTx({ kind: "service" }, async (tx) => {
-      const { rows } = await tx.query<{ reference: string; created: boolean }>(
-        "select reference, created from crm.fn_intake_enquiry($1, $2, $3::crm.enquiry_source, $4, $5, $6, $7::jsonb, $8::jsonb, $9::uuid)",
+      const { rows } = await tx.query<{ enquiry_id: string; reference: string; created: boolean }>(
+        "select enquiry_id, reference, created from crm.fn_intake_enquiry($1, $2, $3::crm.enquiry_source, $4, $5, $6, $7::jsonb, $8::jsonb, $9::uuid)",
         ["crystal-clean", data.service, "web_form", data.name, data.email || null, data.phone,
           JSON.stringify({ propertyType: data.propertyType, rooms: data.rooms, preferredDate: data.preferredDate,
             timeWindow: data.timeWindow, area: data.area, address: data.address, landmark: data.landmark,
             accessNotes: data.accessNotes || null }), "{}", data.idempotencyKey],
       );
-      return rows[0];
+      const row = rows[0];
+      if (!row) throw new Error("No enquiry returned");
+      // FND-ID-02: a fresh status link each time (a replay cannot recover the old token, which is stored hashed).
+      const { token, hash } = newGuestToken();
+      await tx.query("select core.fn_issue_guest_token('enquiry', $1, $2)", [row.enquiry_id, hash]);
+      return { ...row, token };
     });
-    if (!result) throw new Error("No enquiry returned");
-    return { ok: true, reference: result.reference, outOfArea: isOutOfArea(data.area), replay: !result.created, demo: false };
+    return {
+      ok: true, reference: result.reference, outOfArea: isOutOfArea(data.area), replay: !result.created, demo: false,
+      statusPath: guestStatusPath(result.reference, result.token),
+    };
   } catch (error) {
     // Log the code only: the request holds personal details.
     console.error("cleaning request intake failed", (error as { code?: string }).code ?? "unknown");

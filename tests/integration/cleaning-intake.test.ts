@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
 import { submitCleaningRequest } from "@/app/(public)/actions";
 import { SERVICE_AREAS, PROPERTY_TYPES } from "@/domain/ops/cleaning-request";
+import { getGuestEnquiryStatus } from "@/domain/crm/guest-status";
 import { adminDb, closeAdmin } from "./helpers";
 
 afterAll(closeAdmin);
@@ -51,5 +52,20 @@ describe("Crystal Clean intake (CLN-001/002)", () => {
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(Object.keys(r.fields).sort()).toEqual(["consent", "phone"]);
+  });
+
+  it("FND-ID-02: the confirmation link opens the status; the reference alone or another token does not", async () => {
+    const a = await submitCleaningRequest(request());
+    const b = await submitCleaningRequest(request());
+    if (!a.ok || !b.ok) throw new Error("intake failed");
+    const tokenOf = (p: string) => new URL(p, "https://x.test").searchParams.get("t")!;
+    expect(a.statusPath).toMatch(/^\/r\/CC-[0-9A-Z]{5}\?t=[\w-]{43}$/);
+    const status = await getGuestEnquiryStatus(a.reference, tokenOf(a.statusPath));
+    expect(status).toMatchObject({ reference: a.reference, status: "new", serviceKey: "deep", unitName: "Crystal Clean" });
+    expect(JSON.stringify(status)).not.toMatch(/Ada|0803|Admiralty|ada@/);
+    expect(await getGuestEnquiryStatus(a.reference, undefined)).toBeNull();
+    expect(await getGuestEnquiryStatus(a.reference, tokenOf(b.statusPath))).toBeNull();
+    await adminDb().query("update core.guest_tokens set revoked_at = now() where token_hash = sha256($1::text::bytea)", [tokenOf(a.statusPath)]);
+    expect(await getGuestEnquiryStatus(a.reference, tokenOf(a.statusPath))).toBeNull();
   });
 });

@@ -71,6 +71,7 @@ test("JSON-LD: Person on about, Service on hub, LocalBusiness on Crystal Clean",
 test("guest status page requires the token", async ({ request }) => {
   expect((await request.get("/r/CC-7K3Q9")).status()).toBe(404);
   expect((await request.get("/r/CC-7K3Q9?t=demo")).status()).toBe(200);
+  expect((await request.get(`/r/CC-7K3Q9?t=${"a".repeat(43)}`)).status()).toBe(404);
 });
 
 for (const [w, h] of [[360, 640], [390, 844], [1280, 720], [1440, 900], [1920, 1080]] as const) {

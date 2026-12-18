@@ -28,6 +28,12 @@ test("CLN flow: guest submits an office request and gets a CC- reference", async
   await expect(page.getByText("Your reference", { exact: true })).toBeVisible();
   await expect(page.getByText(/^CC-[2-9A-HJKMNP-TV-Z]{5}$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Message us on WhatsApp" })).toHaveAttribute("href", /CC-/);
+  // FND-ID-02: the private tracking link opens the status (demo without a database, and labelled so).
+  const reference = (await page.getByText(/^CC-[2-9A-HJKMNP-TV-Z]{5}$/).textContent())!;
+  await page.getByRole("link", { name: "Track my request" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: reference })).toBeVisible();
+  await expect(page.getByText("Demo content")).toBeVisible();
+  await expect(page.getByText("Received").first()).toBeVisible();
 });
 
 test("validation: error summary lists missing fields and links to them", async ({ page }) => {

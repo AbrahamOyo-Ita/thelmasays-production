@@ -444,12 +444,15 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           </div>
         </dl>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
+          <Link href={result.statusPath} className={buttonClass("primary", "lg")}>
+            Track my request
+          </Link>
+          <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "lg")}>
             Message us on WhatsApp
           </a>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Save your reference so our team can find your request. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
+          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
         </p>
       </div>
     </div>

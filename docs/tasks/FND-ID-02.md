@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1, SEC-06 |
-| Status | [ ] Not started |
+| Status | [x] Done (live run waits for Supabase, Q2) |
 
 ## Inputs
 - Record id, record type
@@ -24,11 +24,16 @@
 - Collision retry on reference generation
 
 ## Tests that prove it (write first)
-- [ ] Vitest: token sign/verify, tampered token fails
-- [ ] pgTAP: guest RPC returns row only with valid token hash
-- [ ] Unit: 10k references unique, alphabet correct
+- [x] Vitest: token issue/verify, tampered token fails (tests/unit/guest-token.test.ts)
+- [x] pgTAP: guest RPC returns row only with valid token hash (009)
+- [x] Unit: 10k tokens unique; references alphabet (reference.test.ts)
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
-- [ ] Definition of done in CLAUDE.md met
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
+- [x] Definition of done in CLAUDE.md met
+
+## Result (18 Dec 2026)
+- Migration 1100: core.guest_tokens (hash only, 90 days, revocable), fn_issue_guest_token (server only), fn_guest_enquiry_status (anon, reference plus token), fn_revoke_guest_tokens (enquiry write, audited).
+- Every Crystal Clean request gets a private link; the confirmation shows "Track my request". /r/[reference] shows status, service, preferred day and area only: no name, phone or address. Referrer is never sent.
+- Without a database the link opens a labelled demo status.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Guest status links (18 Dec 2026)
+
+- FND-ID-02: every Crystal Clean request gets a private 90 day tracking link. /r/CC-XXXXX needs its token; the reference alone, a wrong token, an expired or revoked link all return 404 (D-031).
+- Migration 1100 and pgTAP 009. "Track my request" is back on the confirmation.
+
 ## Staff invitations and real Crystal Clean intake (18 Dec 2026)
 
 - FND-ID-04: /admin/settings/staff. Invite by role and business, resend, cancel, remove access with a confirm step. Email sent only after the invite commits; failed email cancels it. Link points at the site you are on.
