@@ -67,3 +67,22 @@ test("guest status page requires the token", async ({ request }) => {
   expect((await request.get("/r/CC-7K3Q9")).status()).toBe(404);
   expect((await request.get("/r/CC-7K3Q9?t=demo")).status()).toBe(200);
 });
+
+for (const [w, h] of [[360, 640], [390, 844], [1280, 720], [1440, 900], [1920, 1080]] as const) {
+  test(`hero fits the first viewport at ${w}x${h}: text, buttons and portrait visible without scrolling`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const r = await page.evaluate(() => {
+      const b = (el: Element) => el.getBoundingClientRect();
+      const links = [...document.querySelectorAll(".hero a")].map((a) => b(a).bottom);
+      const media = b(document.querySelector(".hero-portrait")!);
+      return { vh: innerHeight, btn: Math.max(...links), mediaTop: media.top, mediaBottom: media.bottom, mediaH: media.height, h1Lines: Math.round(b(document.querySelector("#hero-title")!).height) };
+    });
+    expect(r.btn).toBeLessThanOrEqual(r.vh);
+    expect(r.mediaBottom).toBeLessThanOrEqual(r.vh + 1);
+    expect(r.mediaH).toBeGreaterThanOrEqual(100);
+    await ctx.close();
+  });
+}
