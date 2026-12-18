@@ -1,5 +1,10 @@
 # Changelog
 
+## Receipt upload shape alignment (18 Dec 2026)
+
+- Matched the gray receipt file control to its burgundy file-picker button with the shared pill radius. Audited the other nested controls against the input, card and dashboard panel radius tokens.
+- Added a browser assertion for both computed radii; receipt upload and axe checks pass on mobile and desktop.
+
 ## Bank transfer payments with receipt upload (18 Dec 2026)
 
 - FND-PAY-10, D-034: private pay links (`/pay/INV-...`) show the amount, your bank accounts with copy buttons and the narration to use. The customer uploads a receipt; it waits as "Checking our bank".
