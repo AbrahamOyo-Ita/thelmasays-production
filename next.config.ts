@@ -12,6 +12,7 @@ const securityHeaders = [
 const stagingNoindex = process.env.STAGING_NOINDEX === "1" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : [];
 
 const config: NextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   reactStrictMode: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
