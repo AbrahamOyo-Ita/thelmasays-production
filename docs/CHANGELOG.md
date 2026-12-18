@@ -1,5 +1,12 @@
 # Changelog
 
+## Staff sign-in (18 Dec 2026)
+
+- FND-ID-01/04/05/06: sign in, two-step code, two-step setup with QR, forgot and new password, invitation acceptance, no-access screen, sign out.
+- Proxy session refresh and 12 hour idle sign-out; requireStaff() gate on every admin page; MFA required for owner, finance, private records and staff managers.
+- docs/SUPABASE-SETUP.md lists the dashboard settings to switch it on.
+- Gate: 80 unit, 160 pgTAP, 20 integration, 98 Playwright (live sign-in spec waits for Supabase). Typecheck, lint and secret scan clean.
+
 ## Admin enquiry inbox (18 Dec 2026)
 
 - FND-CRM-04/06: /admin/enquiries list and detail. Overdue and due-soon timers, status tabs, filters, search, paging, status moves with reasons, assignment, unit-scoped notes, call, WhatsApp and email shortcuts.

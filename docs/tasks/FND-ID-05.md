@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1, NFR-SEC-01 |
-| Status | [ ] Not started |
+| Status | [~] Screens and server done; live test waits for Supabase (Q2) |
 
 ## Inputs
 - Supabase Auth MFA (TOTP)
@@ -28,3 +28,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Staff sign-in result
+- Gate in requireStaff() + decideAdminAccess (unit tested), screens /admin/sign-in/code and /admin/sign-in/two-step-setup (QR + setup key), core.fn_my_access decides who needs MFA (pgTAP 006). Live Playwright spec waits for the Supabase project.

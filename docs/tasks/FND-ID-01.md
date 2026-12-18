@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1 |
-| Status | [ ] Not started |
+| Status | [~] Screens and server done; live test waits for Supabase (Q2) |
 
 ## Inputs
 - email, password (min 10 chars, breached-password check via Supabase)
@@ -30,3 +30,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Staff sign-in result
+- Staff side done: sign-in, forgot and new password screens, generic errors, no enumeration. Customer portal sign-up comes with the portal.

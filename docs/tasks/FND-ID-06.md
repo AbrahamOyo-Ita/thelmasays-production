@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1, ADM-012 |
-| Status | [ ] Not started |
+| Status | [~] Screens and server done; live test waits for Supabase (Q2) |
 
 ## Inputs
 - Supabase session settings
@@ -29,3 +29,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Staff sign-in result
+- 12 hour admin idle sign-out in the proxy, isRecentAuth/hasRecentAuth helpers (10:00 passes, 10:01 fails, unit tested). Customer 30-day lifetime is a Supabase setting (docs/SUPABASE-SETUP.md).
