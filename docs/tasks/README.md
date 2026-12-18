@@ -2,14 +2,14 @@
 
 | ID | Title | Sprint | Priority |
 | --- | --- | --- | --- |
-| [S0-DS](S0-DS.md) | Design system: tokens, type, motion primitives, core components | Sprint 0 | Must |
-| [S0-HOME](S0-HOME.md) | Public homepage with signature motion | Sprint 0 | Must |
-| [S0-ABOUT](S0-ABOUT.md) | About page | Sprint 0 | Must |
-| [S0-HUB](S0-HUB.md) | Work with Thelma hub | Sprint 0 | Must |
-| [S0-CLN-FLOW](S0-CLN-FLOW.md) | Crystal Clean request flow (front end, mock action) | Sprint 0 | Must |
-| [S0-ADMIN](S0-ADMIN.md) | Admin PWA Today screen with demo data and test push | Sprint 0 | Must |
-| [S0-SEO](S0-SEO.md) | SEO baseline: metadata, OG images, JSON-LD, sitemap, robots | Sprint 0 | Must |
-| [SEC-01](SEC-01.md) | Server secrets never reach the client | Sprint 0 + Week 1 | Must |
+| [S0-DS](S0-DS.md) ✓ | Design system: tokens, type, motion primitives, core components | Sprint 0 | Must |
+| [S0-HOME](S0-HOME.md) ✓ | Public homepage with signature motion | Sprint 0 | Must |
+| [S0-ABOUT](S0-ABOUT.md) ✓ | About page | Sprint 0 | Must |
+| [S0-HUB](S0-HUB.md) ✓ | Work with Thelma hub | Sprint 0 | Must |
+| [S0-CLN-FLOW](S0-CLN-FLOW.md) ✓ | Crystal Clean request flow (front end, mock action) | Sprint 0 | Must |
+| [S0-ADMIN](S0-ADMIN.md) ✓ | Admin PWA Today screen with demo data and test push | Sprint 0 | Must |
+| [S0-SEO](S0-SEO.md) ✓ | SEO baseline: metadata, OG images, JSON-LD, sitemap, robots | Sprint 0 | Must |
+| [SEC-01](SEC-01.md) ✓ | Server secrets never reach the client | Sprint 0 + Week 1 | Must |
 | [FND-ID-01](FND-ID-01.md) | Email and password sign-up with verification | Week 1, days 1-2 | Must |
 | [FND-ID-02](FND-ID-02.md) | Guest references and signed status links | Week 1, days 1-2 | Must |
 | [FND-ID-03](FND-ID-03.md) | Claim guest records after verified sign-up | Week 1, days 1-2 | Must |

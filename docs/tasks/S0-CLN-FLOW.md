@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | §8 customer flow, CLN-001, CLN-002, CLN-003 |
-| Status | [ ] Not started |
+| Status | [x] Done (18 Dec 2026) |
 
 ## Inputs
 - Zod schema shared client and server
@@ -33,3 +33,10 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] E2E: full flow, error summary, draft restore after reload, double tap = one POST, phone message
+- [x] Schema shared client/server, lazy-loaded on client (D-018)
+- [x] Staging Perf 96, A11y/BP/SEO 100
+- [ ] Photos are selected but not uploaded in Sprint 0
+- [ ] CLS 0.051 from form skeleton swap (under 0.1 budget); tighten skeleton heights

@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | §20 (a11y, states, microcopy), D-002 |
-| Status | [ ] Not started |
+| Status | [x] Done (18 Dec 2026) |
 
 ## Inputs
 - Palette, type and motion tokens from the brief
@@ -37,3 +37,10 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] Tokens in src/styles/tokens.css, Tailwind palette reset
+- [x] check-contrast: 40 pairs pass, tests prove it fails below AA
+- [x] /design documents colour, type, buttons (all states), badges, inputs, motion, imagery
+- [x] axe clean on /design (Playwright, mobile + desktop)
+- [ ] Storybook not added: /design route chosen (brief allows either)

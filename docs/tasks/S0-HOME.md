@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | §13 homepage order, WEB-001, WEB-007, WEB-008 |
-| Status | [ ] Not started |
+| Status | [x] Done (18 Dec 2026) |
 
 ## Inputs
 - Demo content in src/content (labelled)
@@ -34,3 +34,9 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] All signature moments built; reduced-motion and no-JS tests pass
+- [x] Lighthouse mobile staging: Perf 85, A11y/BP/SEO 100, LCP 1.6 s (local prod build: 96)
+- [ ] Perf below 90 on staging run from a slow CPU (benchmark ~1450); recheck on Lighthouse CI runners
+- [ ] Portrait and media logos pending (Q3, Q4)

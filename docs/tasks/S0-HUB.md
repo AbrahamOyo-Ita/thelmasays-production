@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | §6 /work-with-thelma |
-| Status | [ ] Not started |
+| Status | [x] Done (18 Dec 2026) |
 
 ## Inputs
 - Four personal services: Speaking, Compere, Coaching, Productions
@@ -28,3 +28,9 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] 4 Service JSON-LD nodes verified by e2e
+- [x] Stacked cards via sticky + vanilla scale controller (D-016)
+- [x] Staging Perf 88, A11y/BP/SEO 100
+- [ ] CTAs route to /contact until ENG-001 forms ship

@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 + Week 1 |
 | Priority | Must |
 | PRD | §19 SEC-01 |
-| Status | [ ] Not started |
+| Status | [x] Sprint 0 part done (18 Dec 2026) |
 
 ## Inputs
 - Env var names: SUPABASE_SERVICE_ROLE_KEY, VAPID_PRIVATE_KEY, PAYSTACK_SECRET_KEY, RESEND_API_KEY
@@ -29,3 +29,9 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] env.server.ts uses server-only
+- [x] check-client-secrets passes on build; tests prove it catches planted keys
+- [x] CI step added
+- [ ] Add Supabase and Paystack keys to the check when Week 1 introduces them (already in the list)

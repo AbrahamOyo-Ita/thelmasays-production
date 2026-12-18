@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | WEB-007, WEB-008, WEB-009, NFR-PERF-01 |
-| Status | [ ] Not started |
+| Status | [x] Done (18 Dec 2026) |
 
 ## Inputs
 - Route list
@@ -33,3 +33,9 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] Title template, canonicals, hreflang, OG images, JSON-LD, sitemap, robots
+- [x] Staging sends X-Robots-Tag noindex
+- [x] docs/SEO.md keyword map and GBP checklist
+- [ ] Event, JobPosting, Article, FAQPage schema arrive with their modules

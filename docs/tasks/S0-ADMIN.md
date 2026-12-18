@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | §14 Today view, ADM-001, ADM-002, ADM-003 |
-| Status | [ ] Not started |
+| Status | [x] Done, device test pending (18 Dec 2026) |
 
 ## Inputs
 - Demo data clearly labelled
@@ -35,3 +35,8 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] Manifest e2e, no permission request on load e2e, confirm dialog e2e, axe clean
+- [x] Push route live on staging with VAPID keys
+- [ ] Real-device push on Thelma's Android and iPhone not yet done (owner's phone needed)

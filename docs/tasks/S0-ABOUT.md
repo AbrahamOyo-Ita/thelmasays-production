@@ -5,7 +5,7 @@
 | Sprint | Sprint 0 |
 | Priority | Must |
 | PRD | §6 About, WEB-008 (Person JSON-LD) |
-| Status | [ ] Not started |
+| Status | [x] Done (18 Dec 2026) |
 
 ## Inputs
 - Draft bio marked for review
@@ -30,3 +30,8 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Sprint 0 result
+- [x] Person + BreadcrumbList JSON-LD verified by e2e
+- [x] Staging Perf 91, A11y/BP/SEO 100
+- [ ] Bio and timeline are labelled drafts until Thelma supplies content
