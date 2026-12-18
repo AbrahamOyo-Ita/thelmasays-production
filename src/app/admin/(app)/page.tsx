@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireStaff } from "@/lib/auth/staff";
 import { demoActivity, demoCollections, demoNeedsYou, demoNextUp } from "@/content/admin-demo";
 import { DeviceSetup } from "@/components/admin/device-setup";
 import { NeedsYou } from "@/components/admin/needs-you";
@@ -13,7 +14,8 @@ function greeting(now: Date) {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-export default function TodayPage() {
+export default async function TodayPage() {
+  await requireStaff();
   const now = new Date();
   const c = demoCollections;
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireStaff } from "@/lib/auth/staff";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssignForm } from "@/components/admin/enquiries/assign-form";
@@ -75,6 +76,7 @@ function TimelineEntry({ item, unitName }: { item: TimelineItem; unitName: strin
 }
 
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const repo = await getEnquiryRepo();

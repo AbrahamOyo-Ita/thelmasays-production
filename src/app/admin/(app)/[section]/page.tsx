@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireStaff } from "@/lib/auth/staff";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
 }
 
 export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {
+  await requireStaff();
   const { section } = await params;
   const s = sections[section];
   if (!s) notFound();

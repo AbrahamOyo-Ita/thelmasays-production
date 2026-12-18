@@ -1,17 +1,17 @@
 import "server-only";
-import { getActor } from "@/lib/auth/actor";
-import { databaseConfigured } from "@/lib/db/server";
+import { getStaffSession } from "@/lib/auth/staff";
 import { demoEnquiryRepo } from "./enquiries-demo";
 import { liveEnquiryRepo } from "./enquiries-live";
 import type { EnquiryRepo } from "./enquiry-types";
 
 /**
- * Live data whenever a database is connected; the user must be signed in and RLS decides what they see.
- * Without a database (staging today) the admin shows labelled demo data (D-008).
+ * Live data for signed-in staff who passed the admin gate (including MFA); RLS then decides what they see.
+ * Before auth is connected (staging today) the admin shows labelled demo data (D-008).
+ * Server actions call this too, so they cannot bypass the gate.
  */
 export async function getEnquiryRepo(): Promise<EnquiryRepo | { mode: "signed_out" }> {
-  if (!databaseConfigured()) return demoEnquiryRepo;
-  const actor = await getActor();
-  if (actor.kind !== "user") return { mode: "signed_out" };
-  return liveEnquiryRepo(actor);
+  const session = await getStaffSession();
+  if (session.mode === "demo") return demoEnquiryRepo;
+  if (session.mode !== "live") return { mode: "signed_out" };
+  return liveEnquiryRepo(session.actor);
 }

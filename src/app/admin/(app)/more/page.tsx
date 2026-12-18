@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { requireStaff } from "@/lib/auth/staff";
 import Link from "next/link";
 import { adminSidebar, adminTabs } from "@/components/admin/nav";
+import { signOutAction } from "@/app/admin/(auth)/actions";
 
 export const metadata: Metadata = { title: "More" };
 
 /** Mobile "More" tab: everything not in the tab bar, one tap away (PRD §6). */
-export default function MorePage() {
+export default async function MorePage() {
+  const session = await requireStaff();
   const inTabs = new Set<string>(adminTabs.map((t) => t.href));
   const items = adminSidebar.filter((i) => !inTabs.has(i.href));
   return (
@@ -21,6 +24,14 @@ export default function MorePage() {
           </li>
         ))}
       </ul>
+      {session.mode === "live" && (
+        <form action={signOutAction} className="mt-6">
+          <p className="text-small text-grey-700">Signed in as {session.name}</p>
+          <button type="submit" className="mt-2 min-h-11 font-semibold text-burgundy-700 underline underline-offset-4">
+            Sign out
+          </button>
+        </form>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import type { ActionState } from "@/app/admin/enquiries/actions";
+import type { ActionState } from "@/app/admin/(app)/enquiries/actions";
 
 /** Result of a form action, announced politely. Errors say what happened and what to do next. */
 export function ActionMessage({ state, className }: { state: ActionState; className?: string }) {

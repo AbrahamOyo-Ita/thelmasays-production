@@ -8,7 +8,16 @@ import { AdminIcon } from "./icons";
 import { Wordmark } from "@/components/public/wordmark";
 
 /** Desktop: burgundy-900 sidebar. Mobile: bottom tab bar (PRD §6: Home, Inbox, Calendar, Finance, More). */
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  user,
+  signOut,
+}: {
+  children: React.ReactNode;
+  /** null in demo mode (no sign-in yet). */
+  user: { name: string } | null;
+  signOut: () => Promise<void>;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   return (
@@ -40,7 +49,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             ))}
           </ul>
         </nav>
-        <div className="mt-auto rounded-card bg-white/5 p-3 text-micro text-pink-100">Sprint 0 preview. Demo data only.</div>
+        {user ? (
+          <div className="mt-auto flex flex-col gap-2 rounded-card bg-white/5 p-3">
+            <p className="truncate text-small font-semibold text-white">{user.name}</p>
+            <form action={signOut}>
+              <button type="submit" className="min-h-10 text-small font-semibold text-pink-100 underline-offset-4 hover:text-white hover:underline">
+                Sign out
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="mt-auto rounded-card bg-white/5 p-3 text-micro text-pink-100">Preview. Demo data only until sign-in is connected.</div>
+        )}
       </aside>
 
       <div className="flex min-h-svh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">

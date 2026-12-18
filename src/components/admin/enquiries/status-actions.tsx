@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
-import { transitionEnquiry, type ActionState } from "@/app/admin/enquiries/actions";
+import { transitionEnquiry, type ActionState } from "@/app/admin/(app)/enquiries/actions";
 import { ENQUIRY_TRANSITIONS, needsReason, TRANSITION_ACTION_LABEL, type EnquiryStatus } from "@/domain/crm/enquiry-status";
 import { ActionMessage } from "./action-message";
 

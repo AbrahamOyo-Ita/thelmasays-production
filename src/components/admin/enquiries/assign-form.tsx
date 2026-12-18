@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
-import { assignEnquiry, type ActionState } from "@/app/admin/enquiries/actions";
+import { assignEnquiry, type ActionState } from "@/app/admin/(app)/enquiries/actions";
 import { ActionMessage } from "./action-message";
 
 export function AssignForm({ id, ownerId, viewerId, staff }: { id: string; ownerId: string | null; viewerId: string; staff: { id: string; name: string }[] }) {

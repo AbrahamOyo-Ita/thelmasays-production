@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea } from "@/components/ui/field";
-import { addEnquiryNote, type ActionState } from "@/app/admin/enquiries/actions";
+import { addEnquiryNote, type ActionState } from "@/app/admin/(app)/enquiries/actions";
 import { ActionMessage } from "./action-message";
 
 export function NoteForm({ id, unitName }: { id: string; unitName: string }) {

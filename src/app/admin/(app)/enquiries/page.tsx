@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireStaff } from "@/lib/auth/staff";
 import Link from "next/link";
 import { EnquiryFilters } from "@/components/admin/enquiries/enquiry-filters";
 import { SignedOut } from "@/components/admin/enquiries/signed-out";
@@ -26,6 +27,7 @@ function received(d: Date, now: Date) {
 }
 
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<Search> }) {
+  await requireStaff();
   const sp = await searchParams;
   const rawView = one(sp.view);
   const filters: Filters = {
