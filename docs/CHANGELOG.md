@@ -1,5 +1,12 @@
 # Changelog
 
+## Admin enquiry inbox (18 Dec 2026)
+
+- FND-CRM-04/06: /admin/enquiries list and detail. Overdue and due-soon timers, status tabs, filters, search, paging, status moves with reasons, assignment, unit-scoped notes, call, WhatsApp and email shortcuts.
+- Migration 20261218000700: core.fn_staff_names and crm.fn_assignable_staff (staff names only, to staff only). pgTAP 005.
+- Admin "More" tab is now a real menu; admin not-found screen added.
+- Gate: 58 unit, 149 pgTAP, 20 integration and concurrency, 70 Playwright. Typecheck, lint and secret scan clean.
+
 ## Week 1: shared foundation (18 Dec 2026)
 
 Release gate: typecheck, lint, 51 unit, 143 pgTAP, 14 integration and concurrency, 60 Playwright, secret scan. All green.
