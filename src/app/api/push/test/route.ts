@@ -2,12 +2,11 @@ import { NextResponse } from "next/server";
 import { sendNotification, setVapidDetails } from "web-push";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env.server";
+import { PUSH_HOSTS } from "@/lib/push-subscription";
 
 export const runtime = "nodejs";
 
 /** D-015: Sprint 0 test push. Sends one fixed, PII-free message (NTF-003) to the caller's own subscription. */
-const PUSH_HOSTS = [/(^|\.)fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/, /(^|\.)android\.googleapis\.com$/];
-
 const schema = z.object({
   subscription: z.object({
     endpoint: z

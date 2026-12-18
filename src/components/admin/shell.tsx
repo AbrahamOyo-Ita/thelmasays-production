@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { adminRail, adminRailFooter, adminTabs, adminTopTabs, isActivePath } from "./nav";
 import { AdminIcon, type IconName } from "./icons";
+import { NotificationBell } from "./inbox/notification-bell";
 
 /**
  * D-032 dashboard shell. Soft grey canvas, a floating white icon rail (desktop), centred pill tabs,
@@ -14,11 +15,14 @@ export function AdminShell({
   children,
   user,
   signOut,
+  unread = null,
 }: {
   children: React.ReactNode;
   /** null in demo mode (no sign-in yet). */
   user: { name: string } | null;
   signOut: () => Promise<void>;
+  /** Unread notifications for the bell; null when unknown. */
+  unread?: number | null;
 }) {
   const pathname = usePathname();
   const active = (href: string) => isActivePath(pathname, href);
@@ -70,7 +74,7 @@ export function AdminShell({
             {!user && (
               <span className="hidden rounded-pill bg-white px-3 py-1.5 text-micro font-semibold text-grey-700 lg:inline">Preview · demo data</span>
             )}
-            <RoundLink href="/admin/inbox" label="Notifications" icon="bell" dot />
+            <NotificationBell initial={unread} />
             <RoundLink href="/admin/settings" label="Settings" icon="settings" className="hidden sm:grid" />
             <Link
               href="/admin/more"
@@ -170,7 +174,7 @@ function RailItem({ href, label, icon, current }: { href: string; label: string;
   );
 }
 
-function RoundLink({ href, label, icon, dot, className }: { href: string; label: string; icon: IconName; dot?: boolean; className?: string }) {
+function RoundLink({ href, label, icon, className }: { href: string; label: string; icon: IconName; className?: string }) {
   return (
     <Link
       href={href}
@@ -178,7 +182,6 @@ function RoundLink({ href, label, icon, dot, className }: { href: string; label:
       className={cn("relative grid size-11 place-items-center rounded-full bg-white text-grey-700 shadow-panel transition-colors duration-[200ms] hover:text-grey-950", className)}
     >
       <AdminIcon name={icon} size={20} />
-      {dot && <span aria-hidden="true" className="absolute top-2.5 right-3 size-2 rounded-full bg-pink-500 ring-2 ring-white" />}
     </Link>
   );
 }

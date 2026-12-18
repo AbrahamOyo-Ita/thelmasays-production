@@ -5,6 +5,7 @@ import { z } from "zod";
 import { DomainError, fromDatabaseError } from "@/lib/db/errors";
 import { getEnquiryRepo } from "@/domain/crm/enquiries";
 import { ENQUIRY_STATUS_LABEL, ENQUIRY_STATUSES } from "@/domain/crm/enquiry-status";
+import { kickNotifications } from "@/domain/ntf/kick";
 
 export type ActionState = { ok: boolean; message: string; at: number } | null;
 
@@ -15,6 +16,7 @@ async function run(enquiryId: string, fn: (repo: Exclude<Awaited<ReturnType<type
     const repo = await getEnquiryRepo();
     if (repo.mode === "signed_out") throw new DomainError("UNAUTHENTICATED", "Your session ended. Sign in again.");
     const message = await fn(repo);
+    kickNotifications();
     revalidatePath(`/admin/enquiries/${enquiryId}`);
     revalidatePath("/admin/enquiries");
     return { ok: true, message, at: Date.now() };

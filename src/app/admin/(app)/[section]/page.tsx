@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { buttonClass } from "@/components/ui/button";
 
 const sections: Record<string, { title: string; when: string; body: string }> = {
-  inbox: { title: "Inbox", when: "Week 2", body: "Every alert lands here with read and delivery state, filtered by business and priority." },
   calendar: { title: "Calendar", when: "Week 2", body: "Your one shared calendar: coaching, engagements, travel and blocked time." },
   customers: { title: "Customers", when: "Week 1", body: "One record per person across every business." },
   operations: { title: "Operations", when: "Week 2", body: "Crystal Clean board, coaching, engagements and productions." },

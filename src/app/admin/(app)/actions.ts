@@ -6,6 +6,7 @@ import { getStaffSession } from "@/lib/auth/staff";
 import { isRecentAuth, SIGN_IN, withNext } from "@/lib/auth/gate";
 import { fromDatabaseError } from "@/lib/db/errors";
 import { withTx } from "@/lib/db/server";
+import { kickNotifications } from "@/domain/ntf/kick";
 
 export type DecideResult = { ok: true; message: string } | { ok: false; message: string; reauth?: string };
 
@@ -22,6 +23,7 @@ export async function decideNeedsYou(id: string): Promise<DecideResult> {
   }
   try {
     await withTx(session.actor, (tx) => tx.query("select fin.fn_decide_refund($1, true)", [parsed.data.slice("refund:".length)]));
+    kickNotifications();
     revalidatePath("/admin");
     return { ok: true, message: "Refund approved. It goes to Paystack next." };
   } catch (error) {

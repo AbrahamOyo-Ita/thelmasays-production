@@ -6,6 +6,7 @@ import { databaseConfigured, withTx } from "@/lib/db/server";
 import { makeReference } from "@/lib/reference";
 import { guestStatusPath, newGuestToken } from "@/lib/guest-token";
 import { demoAllowed } from "@/lib/demo";
+import { kickNotifications } from "@/domain/ntf/kick";
 
 export type SubscribeState = { status: "idle" } | { status: "success" } | { status: "error"; message: string };
 
@@ -62,6 +63,7 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
       await tx.query("select core.fn_issue_guest_token('enquiry', $1, $2)", [row.enquiry_id, hash]);
       return { ...row, token };
     });
+    kickNotifications();
     return {
       ok: true, reference: result.reference, outOfArea: isOutOfArea(data.area), replay: !result.created, demo: false,
       statusPath: guestStatusPath(result.reference, result.token),

@@ -10,6 +10,7 @@ import { checkReceipt, RECEIPT_MAX_BYTES } from "@/lib/receipt-file";
 import { getFileStore } from "@/lib/storage";
 import { makeReference } from "@/lib/reference";
 import { submitTransfer } from "@/domain/fin/bank-transfers";
+import { kickNotifications } from "@/domain/ntf/kick";
 
 /**
  * POST /api/payments/transfers (FND-PAY-10, D-034): multipart upload of a bank transfer receipt for a guest pay link.
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     if (!store) throw new DomainError("SERVICE_UNAVAILABLE", "Receipt uploads are not available yet. Message us on WhatsApp to confirm your payment.");
     const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
     const result = await submitTransfer({ number, token, file: bytes, claimedKobo: claimed, paidOn, payerName, idempotencyKey: key }, { store, sendEmail, origin });
+    kickNotifications();
     return NextResponse.json({ ...result, demo: false }, { headers: { "x-request-id": requestId, "cache-control": "no-store" } });
   } catch (error) {
     return errorResponse(error, requestId);

@@ -10,6 +10,7 @@ import { DomainError, fromDatabaseError } from "@/lib/db/errors";
 import { sendEmail } from "@/lib/email";
 import { parseNairaInput } from "@/lib/money";
 import { approveTransfer, issuePayLink, rejectTransfer, saveBankAccount } from "@/domain/fin/bank-transfers";
+import { kickNotifications } from "@/domain/ntf/kick";
 
 export type FinanceState = { ok: boolean; message: string; fields?: Record<string, string>; link?: string; at: number } | null;
 const fail = (message: string, fields?: Record<string, string>): FinanceState => ({ ok: false, message, fields, at: Date.now() });
@@ -48,6 +49,7 @@ export async function approveTransferAction(_: FinanceState, form: FormData): Pr
       { id: parsed.data.id, receivedKobo: kobo, receivedOn: parsed.data.receivedOn, bankReference: parsed.data.bankReference || null, note: parsed.data.note || null },
       { sendEmail, origin: await origin() },
     );
+    kickNotifications();
     revalidatePath("/admin/finance");
     revalidatePath("/admin");
     const extra = r.excessKobo > 0n ? " More than was owed arrived: the extra is waiting in payment exceptions." : "";
@@ -64,6 +66,7 @@ export async function rejectTransferAction(_: FinanceState, form: FormData): Pro
   if (reason.length < 3) return fail("Tell the customer why.", { reason: "Say what you could not find, so they know what to do next." });
   try {
     await rejectTransfer(await live(), { id: id.data, reason }, { sendEmail, origin: await origin() });
+    kickNotifications();
     revalidatePath("/admin/finance");
     return { ok: true, message: "Marked as not confirmed. The customer has been emailed the reason.", at: Date.now() };
   } catch (error) {

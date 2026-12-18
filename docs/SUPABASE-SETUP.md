@@ -12,9 +12,26 @@ Do this once the project exists (OPEN-QUESTIONS Q2). Everything in code is ready
 | `SUPABASE_SERVICE_ROLE_KEY` | API keys (secret) | Server only. Not used by sign-in |
 | `RESEND_API_KEY` | resend.com, API keys | Server only. Sends staff invitations |
 | `EMAIL_FROM` | A verified Resend sender, like `ThelmaSays <team@yourdomain>` | Server only |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Generate once: `npx web-push generate-vapid-keys` | Push alerts. The private key is server only |
+| `CRON_SECRET` | Any long random string | Vercel Cron and Supabase Cron send it as `Authorization: Bearer ...` |
+| `SENTRY_DSN` | sentry.io, project settings, Client keys | Optional. Background failures alert the technical admin (NTF-012) |
 | `LIVE_SITE` | Set to `1` on the deployment real customers use. Leave unset on staging | Turns off every demo fallback (D-033) |
 
 Apply migrations: `supabase db push` (or paste `supabase/migrations/*.sql` in order). Do not apply `supabase/tests/_shim`.
+
+## Notifications worker (every minute)
+
+Vercel runs the 7:00 AM digest (`vercel.json`). The every-minute worker runs from Supabase Cron. In the SQL editor,
+enable `pg_cron` and `pg_net`, then (replace the URL and secret):
+
+```sql
+select cron.schedule('notifications', '* * * * *', $$
+  select net.http_get(url := 'https://YOUR-SITE/api/cron/notifications',
+                      headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'))
+$$);
+```
+
+Actions that create alerts also start the worker straight away, so the cron is the safety net.
 
 ## Storage
 
