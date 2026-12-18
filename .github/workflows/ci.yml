@@ -22,6 +22,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - name: Database tests (pgTAP, RLS allowed and denied)
+        run: pnpm test:db
+      - name: Integration and concurrency suite (50 parallel requests)
+        run: pnpm test:integration
       - name: Contrast (WCAG AA for token text pairs)
         run: pnpm check:contrast
       - name: Build

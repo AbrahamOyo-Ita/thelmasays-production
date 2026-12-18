@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.5 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - None
@@ -20,9 +20,12 @@
 - System actor has actor_type 'system', actor_id null
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: column constraints
+- [x] pgTAP: column constraints
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- type, version, unit, aggregate, actor, occurred_at, correlation_id (set per transaction by withTx).

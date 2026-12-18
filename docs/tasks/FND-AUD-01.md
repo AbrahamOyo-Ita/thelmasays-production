@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.7 |
-| Status | [ ] Not started |
+| Status | [~] In progress |
 
 ## Inputs
 - actor, action, unit, target, metadata (no private text)
@@ -26,3 +26,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- audit.fn_log used for roles, invites, merges, refunds, voids. Remaining actions are added with their features.

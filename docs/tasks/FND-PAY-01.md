@@ -5,7 +5,7 @@
 | Sprint | Week 1, day 5 |
 | Priority | Must |
 | PRD | §7.4 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - source_type, source_id
@@ -20,9 +20,12 @@
 - One source can have several orders over time
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: RLS customer sees own orders only; staff without finance.* denied
+- [x] pgTAP: RLS customer sees own orders only; staff without finance.* denied
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- fin.billable_orders + fin.order_sources (unique per source). pgTAP 004.

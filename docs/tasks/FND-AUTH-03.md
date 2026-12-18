@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.3, §19 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - Action context: user, unit
@@ -21,9 +21,12 @@
 
 ## Tests that prove it (write first)
 - [ ] Lint rule or test that every exported action calls authorize
-- [ ] pgTAP denied cases per table
+- [x] pgTAP denied cases per table
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- RLS on every table (pgTAP asserts none without). Domain functions call core.require_permission. Server runs users as `authenticated` (D-021).

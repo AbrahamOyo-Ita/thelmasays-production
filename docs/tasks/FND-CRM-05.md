@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.2 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - note body, business_unit_id
@@ -20,9 +20,12 @@
 - Owner sees all; Crystal Clean staff never see Coaching notes
 
 ## Tests that prove it (write first)
-- [ ] pgTAP denied case: cleaning staff select coaching note returns 0 rows
+- [x] pgTAP denied case: cleaning staff select coaching note returns 0 rows
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- crm.notes RLS by crm.note.read in the note's unit. pgTAP 003 denies Coaching notes to Crystal Clean.

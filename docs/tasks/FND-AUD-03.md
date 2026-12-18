@@ -5,7 +5,7 @@
 | Sprint | Week 1 / Week 2 UI |
 | Priority | Must |
 | PRD | §7.7 |
-| Status | [ ] Not started |
+| Status | [~] In progress |
 
 ## Inputs
 - actor, unit, action, date range
@@ -27,3 +27,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- RLS: audit.read only. Filter UI lands with the admin shell.

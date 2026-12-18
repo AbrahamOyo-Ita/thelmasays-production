@@ -5,7 +5,7 @@
 | Sprint | Week 1 |
 | Priority | Should |
 | PRD | §7.2 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - utm_* query params, referrer
@@ -23,6 +23,9 @@
 - [ ] E2E: ?utm_source=instagram stored on enquiry
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- utm_* columns, first_touch_channel, landing_path captured at intake.

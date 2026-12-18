@@ -8,7 +8,7 @@ import { AbstractArt } from "./art";
 import { SubscribeForm } from "./subscribe-form";
 
 export function FeaturedWork() {
-  const [lead, ...rest] = demoWork;
+  const [, ...rest] = demoWork;
   return (
     <section aria-labelledby="work-title" className="section-y-lg bg-porcelain">
       <div className="container-x">
@@ -20,18 +20,25 @@ export function FeaturedWork() {
           <DemoLabel />
         </div>
         <div className="grid-12 gap-y-10">
-          {lead && (
-            <figure className="col-span-12 md:col-span-7">
-              <div data-image-reveal className="aspect-[4/5] overflow-hidden rounded-media md:aspect-[5/6]">
-                <AbstractArt tint={lead.tint} variant="orb" />
-              </div>
-              <figcaption className="mt-5 flex items-baseline justify-between gap-6 border-t hairline pt-4">
-                <span className="font-display text-h3">{lead.title}</span>
-                <span className="text-small text-grey-500">{lead.meta}</span>
-              </figcaption>
-            </figure>
-          )}
-          <div className="col-span-12 flex flex-col gap-10 md:col-span-4 md:col-start-9 md:pt-40">
+          <figure className="col-span-12 md:col-span-7">
+            {/* Real item: Thelma on Unical Radio International. Lazy so it never costs the first load. */}
+            <div data-image-reveal className="aspect-video overflow-hidden rounded-media bg-grey-950">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/RK5SynzkE00"
+                title="Friday Turnup with Thelma Benson on Unical Radio International"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+            <figcaption className="mt-5 flex items-baseline justify-between gap-6 border-t hairline pt-4">
+              <span className="font-display text-h3">Friday Turnup</span>
+              <span className="text-small text-grey-500">Broadcast · Unical Radio International</span>
+            </figcaption>
+          </figure>
+          <div className="col-span-12 flex flex-col gap-10 md:col-span-4 md:col-start-9 md:pt-24">
             {rest.map((w, i) => (
               <figure key={w.title}>
                 <div data-image-reveal className="aspect-[4/3] overflow-hidden rounded-media">

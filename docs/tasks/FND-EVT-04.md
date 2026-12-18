@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.5 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - None
@@ -20,10 +20,13 @@
 - Poison message does not block the queue
 
 ## Tests that prove it (write first)
-- [ ] Vitest: backoff schedule
-- [ ] Integration: failing consumer ends Dead after 4 retries
+- [x] Vitest: backoff schedule
+- [x] Integration: failing consumer ends Dead after 4 retries
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- core.fn_fail_event: 1, 5, 15, 60 minutes then dead; core.dead_letter_events view. pgTAP 002.

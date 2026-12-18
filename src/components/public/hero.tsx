@@ -11,9 +11,8 @@ import { PortraitSlot } from "./art";
 export function Hero() {
   const lines: React.ReactNode[] = [
     "When Thelma",
-    "says it,",
     <>
-      it gets <em className="serif-em">done.</em>
+      says it, it gets <em className="serif-em">done.</em>
     </>,
   ];
   return (
@@ -52,10 +51,6 @@ export function Hero() {
               <PortraitSlot name="hero" alt="Portrait of Thelma Benson" priority tint="blush" variant="arch" />
             </div>
           </Parallax>
-          <p className="hero-fade absolute top-4 right-5 left-5 hidden justify-between text-micro text-grey-700 lg:flex" style={{ ["--i" as string]: 3 }}>
-            <span className="eyebrow text-[0.625rem]">Calabar, Nigeria</span>
-            <span className="tabular">N° 01</span>
-          </p>
         </div>
       </div>
     </section>

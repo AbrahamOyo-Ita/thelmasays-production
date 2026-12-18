@@ -5,7 +5,7 @@
 | Sprint | Week 1, day 5 |
 | Priority | Must |
 | PRD | §7.4, §18 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - Raw body, x-paystack-signature
@@ -20,10 +20,13 @@
 - Body re-serialised breaks HMAC: always use raw bytes
 
 ## Tests that prove it (write first)
-- [ ] Integration: tampered body 401
-- [ ] Integration: verify returns different amount: Exception
+- [x] Integration: tampered body 401
+- [x] Integration: verify returns different amount: Exception
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- handlePaymentWebhook: HMAC SHA-512 check, receipt, Verify, settle. Body amounts ignored (test sends amount 1).

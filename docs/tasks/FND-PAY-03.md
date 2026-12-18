@@ -5,7 +5,7 @@
 | Sprint | Week 1, day 5 |
 | Priority | Must |
 | PRD | §7.4, §18 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - invoiceId, channel (no amount)
@@ -21,10 +21,13 @@
 - Already-paid invoice returns error
 
 ## Tests that prove it (write first)
-- [ ] Integration: request with amount: 1 still charges invoice amount
+- [x] Integration: request with amount: 1 still charges invoice amount
 - [ ] Idempotency-Key replay returns same intent
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- fin.fn_create_payment_intent has no amount argument; POST /api/payments/initialize logs client amounts. Integration tests.

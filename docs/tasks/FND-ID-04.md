@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1, FND-AUTH-01 |
-| Status | [ ] Not started |
+| Status | [~] In progress |
 
 ## Inputs
 - email, role_id, business_unit_id(s)
@@ -31,3 +31,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- DB done: core.staff_invites (hashed token, 72 h), fn_create_invite, fn_accept_invite. Email and screens need hosted Supabase (Q2).

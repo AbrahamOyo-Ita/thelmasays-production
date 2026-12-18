@@ -194,6 +194,10 @@ declare
   v_email text := nullif(lower(trim(p_email)), '');
   v_user uuid := auth.uid();
 begin
+  -- Same key from parallel requests: wait for the first to commit, then return its result.
+  if p_idempotency_key is not null then
+    perform pg_advisory_xact_lock(hashtextextended('idem:' || p_idempotency_key::text, 0));
+  end if;
   if p_idempotency_key is not null then
     return query select e.id, e.reference, e.customer_id, false from crm.enquiries e where e.idempotency_key = p_idempotency_key;
     if found then return; end if;

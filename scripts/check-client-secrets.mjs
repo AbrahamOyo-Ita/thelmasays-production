@@ -7,13 +7,14 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "VAPID_PRIVATE_KEY", "PAYSTACK_SECRET_KEY", "RESEND_API_KEY", "GUEST_TOKEN_SECRET"];
+const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "VAPID_PRIVATE_KEY", "PAYSTACK_SECRET_KEY", "RESEND_API_KEY", "GUEST_TOKEN_SECRET", "DATABASE_URL", "CRON_SECRET"];
 const PATTERNS = [
   { name: "Paystack secret key", re: /sk_(live|test)_[0-9a-zA-Z]{20,}/ },
   { name: "Resend API key", re: /re_[0-9a-zA-Z]{8,}_[0-9a-zA-Z]{16,}/ },
   { name: "Supabase service_role JWT", re: /eyJ[\w-]+\.[\w-]*c2VydmljZV9yb2xl[\w-]*\.[\w-]+/ },
   { name: "VAPID_PRIVATE_KEY identifier", re: /VAPID_PRIVATE_KEY/ },
   { name: "SUPABASE_SERVICE_ROLE_KEY identifier", re: /SUPABASE_SERVICE_ROLE_KEY/ },
+  { name: "Postgres connection string", re: /postgres(ql)?:\/\/[^\s"'`]+:[^\s"'`@]+@/ },
 ];
 
 // Load env values from process.env and .env.local (CI injects real values at build time).

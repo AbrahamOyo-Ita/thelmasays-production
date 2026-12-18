@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.5 |
-| Status | [ ] Not started |
+| Status | [~] In progress |
 
 ## Inputs
 - Supabase Queues (pgmq)
@@ -27,3 +27,6 @@
 - [ ] Tests above pass in CI
 - [ ] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- Claim API with SKIP LOCKED and per-consumer state done (D-020). Worker process lands with ntf (notifications).

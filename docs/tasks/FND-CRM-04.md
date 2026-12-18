@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.2 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - unit SLA minutes (business hours, Africa/Lagos)
@@ -20,9 +20,12 @@
 - Submitted Friday 6 PM: due Monday business hours
 
 ## Tests that prove it (write first)
-- [ ] Vitest: business-hours due_at calculator
+- [x] Vitest: business-hours due_at calculator
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- owner_id, due_at from unit SLA, first_response_at, history and notes. Inbox UI comes with the admin inbox.

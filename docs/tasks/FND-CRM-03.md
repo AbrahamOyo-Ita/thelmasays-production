@@ -5,7 +5,7 @@
 | Sprint | Week 1 |
 | Priority | Should |
 | PRD | §7.2 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - survivor_id, merged_id
@@ -20,9 +20,12 @@
 - Failure mid-way rolls back fully
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: all FKs point to survivor, audit row exists
+- [x] pgTAP: all FKs point to survivor, audit row exists
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- crm.fn_merge_customers rewrites every FK found in the catalogue in one transaction, audited. pgTAP 003.

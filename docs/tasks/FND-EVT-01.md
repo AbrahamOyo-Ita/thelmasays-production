@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.5 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - Transition functions
@@ -20,9 +20,12 @@
 - Rolled-back transition leaves no event
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: failed transition writes no event; successful writes exactly one
+- [x] pgTAP: failed transition writes no event; successful writes exactly one
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- core.fn_emit_event is called inside every transition function, same transaction.

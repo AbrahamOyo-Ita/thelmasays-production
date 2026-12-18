@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.3 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - Membership delete or role change
@@ -20,9 +20,12 @@
 - Open admin tab after revoke gets 403 on next action
 
 ## Tests that prove it (write first)
-- [ ] Integration: revoke then call action with same session: FORBIDDEN
+- [x] Integration: revoke then call action with same session: FORBIDDEN
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- Permissions read from Postgres per query, never from the JWT. pgTAP 001 revokes and checks the next query.

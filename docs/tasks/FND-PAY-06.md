@@ -5,7 +5,7 @@
 | Sprint | Week 1, day 5 |
 | Priority | Must |
 | PRD | §7.4, §17 derived views |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - allocations, refunds, disputes
@@ -20,10 +20,13 @@
 - No editable is_paid column anywhere
 
 ## Tests that prove it (write first)
-- [ ] Vitest: derivation table for all 10 states
-- [ ] pgTAP: view matches TS for fixtures
+- [x] Vitest: derivation table for all 10 states
+- [x] pgTAP: view matches TS for fixtures
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- fin.derive_payment_status + views; TS mirror and fixtures cover all 10 states.

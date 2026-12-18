@@ -16,18 +16,25 @@ export function RevealObserver() {
       els.forEach((el) => el.setAttribute("data-in", ""));
       return;
     }
+    // [data-image-reveal] starts as clip-path: inset(100%), which Chrome counts as never intersecting.
+    // Watch its unclipped parent instead and reveal every element mapped to it.
+    const targets = new Map<Element, HTMLElement[]>();
+    els.forEach((el) => {
+      const watched = el.hasAttribute("data-image-reveal") && el.parentElement ? el.parentElement : el;
+      targets.set(watched, [...(targets.get(watched) ?? []), el]);
+    });
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) {
-            e.target.setAttribute("data-in", "");
+            targets.get(e.target)?.forEach((el) => el.setAttribute("data-in", ""));
             io.unobserve(e.target);
           }
         }
       },
       { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
     );
-    els.forEach((el) => io.observe(el));
+    targets.forEach((_, watched) => io.observe(watched));
     return () => io.disconnect();
   }, [pathname]);
   return null;

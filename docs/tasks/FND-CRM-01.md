@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.2 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - Form payload, unit, service, source, Idempotency-Key
@@ -21,10 +21,13 @@
 - Unverified matching email creates a new customer + merge candidate
 
 ## Tests that prove it (write first)
-- [ ] Integration: two submits same key, one enquiry
-- [ ] pgTAP: anon cannot select enquiries
+- [x] Integration: two submits same key, one enquiry
+- [x] pgTAP: anon cannot select enquiries
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- crm.fn_intake_enquiry: customer + enquiry + history + event, idempotent. pgTAP 003, concurrency suite.

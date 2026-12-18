@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.3 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - core.roles, core.role_permissions, core.staff_memberships(user, role, unit)
@@ -21,10 +21,13 @@
 - Global roles (owner) with unit_id null match all units
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: user with cleaning.manager in Crystal Clean denied in Coaching
-- [ ] Vitest: permission resolution
+- [x] pgTAP: user with cleaning.manager in Crystal Clean denied in Coaching
+- [x] Vitest: permission resolution
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- core.auth_has_permission(key, unit) over staff_memberships x role_permissions. pgTAP 001.

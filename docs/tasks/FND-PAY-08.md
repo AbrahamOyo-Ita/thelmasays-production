@@ -5,7 +5,7 @@
 | Sprint | Week 1, day 5 |
 | Priority | Must |
 | PRD | §7.4 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - Cron every 15 min
@@ -20,9 +20,12 @@
 - Webhook and sweeper race: idempotency holds
 
 ## Tests that prove it (write first)
-- [ ] Integration: sweeper + webhook concurrently, one allocation
+- [x] Integration: sweeper + webhook concurrently, one allocation
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- GET /api/cron/payments (CRON_SECRET): fn_intents_to_reverify + fn_expire_intents. Schedule with Supabase Cron once hosted.

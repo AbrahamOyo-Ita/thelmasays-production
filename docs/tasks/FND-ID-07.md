@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1, §4 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - 080..., +234 80..., 234 80..., spaces and dashes
@@ -22,10 +22,13 @@
 - Too short or letters rejected with a helpful message
 
 ## Tests that prove it (write first)
-- [ ] Vitest table of 20 inputs
-- [ ] pgTAP: insert non-E.164 phone fails constraint
+- [x] Vitest table of 20 inputs
+- [x] pgTAP: insert non-E.164 phone fails constraint
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- src/lib/phone.ts (E.164) + DB CHECK constraints on phone and lower-case email.

@@ -5,7 +5,7 @@
 | Sprint | Week 1, day 5 |
 | Priority | Must |
 | PRD | §7.4 |
-| Status | [ ] Not started |
+| Status | [x] Done (database and server) |
 
 ## Inputs
 - order, schedule
@@ -20,10 +20,13 @@
 - Sum of instalments equals order total (check)
 
 ## Tests that prove it (write first)
-- [ ] Vitest: deposit 50% of ₦120,000 = 6,000,000 kobo
-- [ ] pgTAP: sum constraint
+- [x] Vitest: deposit 50% of ₦120,000 = 6,000,000 kobo
+- [x] pgTAP: sum constraint
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met
+
+## Week 1 result
+- fin.invoices kinds full/deposit/balance/instalment, INV-YYYY-NNNNNN numbering. pgTAP 004.

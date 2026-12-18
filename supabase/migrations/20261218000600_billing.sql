@@ -431,6 +431,10 @@ declare
   v_id uuid;
   v_ref text;
 begin
+  -- Same key from parallel requests: wait for the first to commit, then return its result.
+  if p_idempotency_key is not null then
+    perform pg_advisory_xact_lock(hashtextextended('idem:' || p_idempotency_key::text, 0));
+  end if;
   if p_idempotency_key is not null then
     select * into existing from fin.payment_intents where idempotency_key = p_idempotency_key;
     if existing.id is not null then

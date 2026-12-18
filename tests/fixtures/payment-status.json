@@ -1,0 +1,16 @@
+[
+  { "name": "nothing yet", "total": 6000000, "paid": 0, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "unpaid" },
+  { "name": "checkout open", "total": 6000000, "paid": 0, "refunded": 0, "pendingIntent": true, "refundPending": false, "dispute": false, "reversal": false, "expected": "pending" },
+  { "name": "half paid", "total": 6000000, "paid": 3000000, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "partially_paid" },
+  { "name": "half paid with checkout open", "total": 6000000, "paid": 3000000, "refunded": 0, "pendingIntent": true, "refundPending": false, "dispute": false, "reversal": false, "expected": "partially_paid" },
+  { "name": "exactly paid", "total": 6000000, "paid": 6000000, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "paid" },
+  { "name": "paid twice", "total": 6000000, "paid": 12000000, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "overpaid" },
+  { "name": "refund waiting", "total": 6000000, "paid": 6000000, "refunded": 0, "pendingIntent": false, "refundPending": true, "dispute": false, "reversal": false, "expected": "refund_pending" },
+  { "name": "part refunded", "total": 6000000, "paid": 6000000, "refunded": 2000000, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "partially_refunded" },
+  { "name": "fully refunded", "total": 6000000, "paid": 6000000, "refunded": 6000000, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "refunded" },
+  { "name": "chargeback open", "total": 6000000, "paid": 6000000, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": true, "reversal": false, "expected": "disputed" },
+  { "name": "provider reversed", "total": 6000000, "paid": 0, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": true, "expected": "reversed" },
+  { "name": "reversed then paid again", "total": 6000000, "paid": 6000000, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": true, "expected": "paid" },
+  { "name": "dispute beats refund", "total": 6000000, "paid": 6000000, "refunded": 1000000, "pendingIntent": false, "refundPending": true, "dispute": true, "reversal": false, "expected": "disputed" },
+  { "name": "zero total", "total": 0, "paid": 0, "refunded": 0, "pendingIntent": false, "refundPending": false, "dispute": false, "reversal": false, "expected": "unpaid" }
+]
