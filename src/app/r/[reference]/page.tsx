@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoLabel, StatusBadge, type Status } from "@/components/ui/labels";
 import { Wordmark } from "@/components/public/wordmark";
 import { getGuestEnquiryStatus, type GuestEnquiryStatus } from "@/domain/crm/guest-status";
+import { getGuestBookingStatus, type GuestBookingStatus } from "@/domain/crm/guest-status";
 import { CLEANING_SERVICES, TIME_WINDOWS } from "@/domain/ops/cleaning-options";
 import type { EnquiryStatus } from "@/domain/crm/enquiry-status";
 import { databaseConfigured } from "@/lib/db/server";
 import { whatsappLink } from "@/lib/site";
-import { formatDate } from "@/lib/time";
+import { formatDate, formatTime } from "@/lib/time";
 import { buttonClass } from "@/components/ui/button";
+import { formatNaira } from "@/lib/money";
+import { AcceptQuote, ChangeRequest, GuestDispute, GuestReview } from "@/components/public/guest-booking-actions";
+import { GuestPaymentButton } from "@/components/public/guest-payment-button";
 
 // The token is in the URL: never index, never send it on as a referrer.
 export const metadata: Metadata = { title: "Request status", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -33,10 +38,11 @@ function demoStatus(reference: string): GuestEnquiryStatus {
 }
 
 /** FND-ID-02 / SEC-06: a reference alone never opens a record. The token in ?t= must belong to it. */
-export default async function StatusPage({ params, searchParams }: { params: Promise<{ reference: string }>; searchParams: Promise<{ t?: string }> }) {
+export default async function StatusPage({ params, searchParams }: { params: Promise<{ reference: string }>; searchParams: Promise<{ t?: string; state?: string }> }) {
   const { reference } = await params;
-  const { t } = await searchParams;
+  const { t, state } = await searchParams;
   const ref = decodeURIComponent(reference).toUpperCase();
+  const now = new Date();
 
   let data: GuestEnquiryStatus | null;
   let demo = false;
@@ -48,6 +54,19 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
     data = demo ? demoStatus(ref) : null;
   }
   if (!data || data.status === "spam") notFound();
+
+  const booking: GuestBookingStatus | null = databaseConfigured()
+    ? await getGuestBookingStatus(ref, t)
+    : demo && ["quoted", "awaiting_payment", "confirmed", "completed"].includes(state ?? "")
+      ? {
+          bookingId: "demo", status: state!, quoteId: "demo", quoteStatus: state === "quoted" ? "viewed" : "accepted",
+          quoteVersion: 1, totalKobo: 12_000_000n, depositKobo: 6_000_000n,
+          quoteExpiresAt: new Date(now.getTime() + 7 * 86400_000), terms: null,
+          lines: [{ kind: "service", label: "Office clean (demo)", quantity: 1, unitPriceKobo: "12000000", amountKobo: "12000000" }],
+          depositInvoiceId: null, paymentStatus: state === "confirmed" || state === "completed" ? "partially_paid" : "unpaid",
+          scheduledStartAt: null, scheduledEndAt: null, completedAt: state === "completed" ? new Date() : null,
+          reviewSubmitted: false, changeRequested: false,
+        } : null;
 
   const g = GUEST[data.status];
   const service = CLEANING_SERVICES.find((s) => s.value === data.serviceKey)?.title ?? "Cleaning";
@@ -114,6 +133,55 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
             </ol>
           )}
           <p className="mt-6 rounded-card bg-pink-50 p-4 text-small text-grey-950">{g.next}</p>
+          {booking && <div className="mt-8 space-y-6">
+            <section aria-labelledby="booking-progress" className="border-t hairline pt-6">
+              <h2 id="booking-progress" className="font-display text-h3">Your booking</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <StatusBadge status={booking.status === "completed" ? "success" : booking.status === "cancelled" ? "neutral" : "info"}>
+                  {booking.status.replaceAll("_", " ")}
+                </StatusBadge>
+                {booking.paymentStatus && <StatusBadge status={booking.paymentStatus === "partially_paid" || booking.paymentStatus === "paid" ? "success" : "warning"}>
+                  {booking.paymentStatus.replaceAll("_", " ")}
+                </StatusBadge>}
+              </div>
+              {booking.scheduledStartAt && <p className="mt-3 text-small text-grey-700">Scheduled for {formatDate(booking.scheduledStartAt)}, {formatTime(booking.scheduledStartAt)}.</p>}
+            </section>
+            {booking.quoteId && booking.totalKobo !== null && <section aria-labelledby="quote-heading" className="rounded-media bg-pink-50 p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="quote-heading" className="font-display text-h3">Your quote</h2>
+                <StatusBadge status={booking.quoteStatus === "accepted" ? "success" : booking.quoteStatus === "expired" ? "danger" : "info"}>
+                  {booking.quoteStatus ?? "Draft"}
+                </StatusBadge>
+              </div>
+              <p className="mt-1 text-small text-grey-700">Version {booking.quoteVersion}{booking.quoteExpiresAt && ` · Valid until ${formatDate(booking.quoteExpiresAt)}`}</p>
+              <dl className="mt-5 divide-y divide-pink-100">
+                {booking.lines.map((line, index) => <div key={index} className="flex justify-between gap-4 py-3 text-small">
+                  <dt>{line.label} × {line.quantity}</dt><dd className="tabular font-semibold">{formatNaira(BigInt(line.amountKobo))}</dd>
+                </div>)}
+                <div className="flex justify-between gap-4 py-4 font-semibold"><dt>Total</dt><dd className="tabular">{formatNaira(booking.totalKobo)}</dd></div>
+              </dl>
+              {booking.terms && <p className="mt-3 whitespace-pre-wrap text-small text-grey-700">{booking.terms}</p>}
+              {!demo && t && ["sent","viewed"].includes(booking.quoteStatus ?? "") && <div className="mt-5"><AcceptQuote reference={ref} token={t} keyValue={randomUUID()} /></div>}
+              {!demo && t && booking.status === "awaiting_payment" && booking.depositInvoiceId && booking.depositKobo !== null && <div className="mt-5">
+                <GuestPaymentButton reference={ref} token={t} invoiceId={booking.depositInvoiceId}
+                  label={`Pay ${formatNaira(booking.depositKobo)} deposit`} />
+              </div>}
+            </section>}
+            {!demo && t && !booking.changeRequested && ["awaiting_payment","confirmed","assigned"].includes(booking.status) && <section aria-labelledby="change-heading">
+              <h2 id="change-heading" className="font-display text-h3">Need a change?</h2>
+              <div className="mt-4 grid gap-4"><ChangeRequest reference={ref} token={t} kind="reschedule" keyValue={randomUUID()} /><ChangeRequest reference={ref} token={t} kind="cancel" keyValue={randomUUID()} /></div>
+            </section>}
+            {booking.changeRequested && <p className="rounded-card bg-warning-50 p-4 text-small text-warning-700">Your change request is awaiting review.</p>}
+            {!demo && t && booking.status === "completed" && !booking.reviewSubmitted && <section aria-labelledby="review-heading">
+              <h2 id="review-heading" className="font-display text-h3">How did we do?</h2>
+              <div className="mt-4"><GuestReview reference={ref} token={t} keyValue={randomUUID()} /></div>
+            </section>}
+            {!demo && t && booking.status === "completed" && booking.completedAt && booking.completedAt.getTime() > now.getTime() - 48 * 3600_000 && <section aria-labelledby="dispute-heading">
+              <h2 id="dispute-heading" className="font-display text-h3">Something wrong?</h2>
+              <p className="mt-1 text-small text-grey-700">You can open a dispute within 48 hours of completion.</p>
+              <div className="mt-4"><GuestDispute reference={ref} token={t} keyValue={randomUUID()} /></div>
+            </section>}
+          </div>}
           <a
             href={whatsappLink(`Hello ${data.unitName}, my request reference is ${data.reference}.`)}
             target="_blank"
