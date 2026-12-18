@@ -18,6 +18,7 @@ export function PortraitSlot({
   variant = "arch",
   priority,
   sizes = "(min-width: 1024px) 40vw, 100vw",
+  focus = "50% 22%",
   className,
 }: {
   name: string;
@@ -26,6 +27,8 @@ export function PortraitSlot({
   variant?: "arch" | "orb" | "bands";
   priority?: boolean;
   sizes?: string;
+  /** object-position: keeps the face in frame when the slot crops wide on phones. */
+  focus?: string;
   className?: string;
 }) {
   const file = `/images/thelma/${name}.jpg`;
@@ -33,7 +36,7 @@ export function PortraitSlot({
   if (exists) {
     return (
       <div className={cn("relative h-full w-full", className)}>
-        <Image src={file} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+        <Image src={file} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" style={{ objectPosition: focus }} />
       </div>
     );
   }
