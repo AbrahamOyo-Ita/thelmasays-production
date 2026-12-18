@@ -126,12 +126,6 @@ export const demoTestimonials = [
   { quote: "Three sessions in and I had the plan I had been circling for two years. Clear, kind and very direct.", who: "Demo client", role: "Founder, Abuja" },
 ];
 
-export const demoWork = [
-  { title: "Annual leadership summit", meta: "Compere · Demo item", tint: "burgundy" as Tint },
-  { title: "Brand launch evening", meta: "Productions · Demo item", tint: "pink" as Tint },
-  { title: "Women in business keynote", meta: "Speaking · Demo item", tint: "blush" as Tint },
-];
-
 export const demoInsights = [
   { title: "How to brief a host so your event runs on time", tag: "Events", read: "5 min read" },
   { title: "The hiring checklist we give every employer", tag: "Recruitment", read: "7 min read" },

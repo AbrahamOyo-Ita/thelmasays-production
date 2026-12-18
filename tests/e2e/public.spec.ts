@@ -8,7 +8,11 @@ for (const path of publicPages) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    // YouTube's player is third-party markup we cannot change; our iframe itself carries a title.
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .exclude('iframe[src*="youtube"]')
+      .analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })), null, 2)).toEqual([]);
   });
@@ -37,7 +41,8 @@ test("reduced motion: no curtain, no pinning, every section visible", async ({ p
 
 test("every demo number and testimonial block carries a Demo content label", async ({ page }) => {
   await page.goto("/");
-  for (const id of ["stats-title", "voices-title", "work-title", "proof-title"]) {
+  // Featured work holds a real broadcast now, so it carries no demo label.
+  for (const id of ["stats-title", "voices-title", "proof-title"]) {
     const section = page.locator(`section[aria-labelledby="${id}"]`);
     await expect(section.getByText("Demo content")).toBeVisible();
   }

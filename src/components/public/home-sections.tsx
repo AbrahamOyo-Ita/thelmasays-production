@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { demoInsights, demoStats, demoTestimonials, demoWork } from "@/content/demo";
+import { demoInsights, demoStats, demoTestimonials } from "@/content/demo";
 import { DemoLabel, SectionLabel, Tag } from "@/components/ui/labels";
 import { ButtonLink } from "@/components/ui/button";
 import { SplitWords } from "@/components/motion/split-words";
@@ -8,7 +8,6 @@ import { AbstractArt } from "./art";
 import { SubscribeForm } from "./subscribe-form";
 
 export function FeaturedWork() {
-  const [, ...rest] = demoWork;
   return (
     <section aria-labelledby="work-title" className="section-y-lg bg-porcelain">
       <div className="container-x">
@@ -17,10 +16,9 @@ export function FeaturedWork() {
             <SectionLabel index="02">Featured work</SectionLabel>
             <SplitWords as="h2" id="work-title" className="mt-6 text-h1" parts={["Rooms she has ", { em: "held." }]} />
           </div>
-          <DemoLabel />
         </div>
-        <div className="grid-12 gap-y-10">
-          <figure className="col-span-12 md:col-span-7">
+        <div>
+          <figure>
             {/* Real item: Thelma on Unical Radio International. Lazy so it never costs the first load. */}
             <div data-image-reveal className="aspect-video overflow-hidden rounded-media bg-grey-950">
               <iframe
@@ -38,20 +36,6 @@ export function FeaturedWork() {
               <span className="text-small text-grey-500">Broadcast · Unical Radio International</span>
             </figcaption>
           </figure>
-          <div className="col-span-12 flex flex-col gap-10 md:col-span-4 md:col-start-9 md:pt-24">
-            {rest.map((w, i) => (
-              <figure key={w.title}>
-                <div data-image-reveal className="aspect-[4/3] overflow-hidden rounded-media">
-                  <AbstractArt tint={w.tint} variant={i ? "bands" : "arch"} />
-                </div>
-                <figcaption className="mt-4 flex items-baseline justify-between gap-4 border-t hairline pt-3">
-                  <span className="font-display text-[1.25rem] leading-snug">{w.title}</span>
-                  <span className="tabular text-micro text-grey-500">0{i + 2}</span>
-                </figcaption>
-                <p className="mt-1 text-small text-grey-500">{w.meta}</p>
-              </figure>
-            ))}
-          </div>
         </div>
       </div>
     </section>
