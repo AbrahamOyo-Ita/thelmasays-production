@@ -1,5 +1,19 @@
 # Changelog
 
+## Week 1: shared foundation (18 Dec 2026)
+
+Release gate: typecheck, lint, 51 unit, 143 pgTAP, 14 integration and concurrency, 60 Playwright, secret scan. All green.
+
+- FND-AUTH-01..05: roles x business units, 14 seeded roles, 37 permission keys, sensitive keys need MFA and are never implied, revocation applies on the next query.
+- FND-ID-04: staff invitations with hashed tokens and 72 hour expiry (database only).
+- FND-AUD-01..03: append-only audit log written through audit.fn_log.
+- FND-EVT-01..05: transactional outbox, PII-free payload check, per-consumer delivery queue with backoff and dead letter.
+- FND-CRM-01..07: customers, enquiries, SLA due times, unit-scoped notes, state machine, duplicate review, merge, UTM capture.
+- FND-PAY-01..09, 11: orders, invoices, intents, verified settlement, exception queue, derived payment status, expiry sweeper, refunds with limits, Paystack behind a provider interface.
+- Routes: POST /api/payments/initialize, POST /api/webhooks/paystack, GET /api/cron/payments.
+- S0-HOME: hero portrait in place; hero still fits the first viewport from 360x640 to 1920x1080.
+- Decisions D-019 to D-024.
+
 ## Sprint 0: Showcase (18 Dec 2026)
 
 Staging: https://thelmasays-staging.vercel.app (noindex). Everything numeric, every testimonial and every record is labelled Demo content.
