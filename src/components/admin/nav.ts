@@ -9,6 +9,7 @@ export const adminTabs = [
 export const adminSidebar = [
   { label: "Today", href: "/admin" },
   { label: "Inbox", href: "/admin/inbox" },
+  { label: "Enquiries", href: "/admin/enquiries" },
   { label: "Customers", href: "/admin/customers" },
   { label: "Operations", href: "/admin/operations" },
   { label: "Calendar", href: "/admin/calendar" },
