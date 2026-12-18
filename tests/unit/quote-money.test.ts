@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depositFor, quoteTotal } from "@/domain/ops/quote-money";
+import { depositFor, parseNairaInput, quoteTotal } from "@/domain/ops/quote-money";
 
 describe("Phase A quote money (CLN-004/006)", () => {
   it("adds service, extra and transport lines using bigint kobo", () => {
@@ -25,5 +25,12 @@ describe("Phase A quote money (CLN-004/006)", () => {
     expect(depositFor(12_000_000n, { mode: "none" })).toBe(0n);
     expect(depositFor(12_000_000n, { mode: "fixed", amountKobo: 4_000_000n })).toBe(4_000_000n);
     expect(() => depositFor(100n, { mode: "fixed", amountKobo: 101n })).toThrow();
+  });
+
+  it("parses an admin price exactly without floating-point arithmetic", () => {
+    expect(parseNairaInput("185000.50")).toBe(18_500_050n);
+    expect(parseNairaInput("0.01")).toBe(1n);
+    expect(() => parseNairaInput("1.234")).toThrow();
+    expect(() => parseNairaInput("-1")).toThrow();
   });
 });
