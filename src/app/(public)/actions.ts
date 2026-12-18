@@ -7,6 +7,12 @@ import { makeReference } from "@/lib/reference";
 import { guestStatusPath, newGuestToken } from "@/lib/guest-token";
 import { demoAllowed } from "@/lib/demo";
 import { kickNotifications } from "@/domain/ntf/kick";
+import { headers } from "next/headers";
+import { demoCohorts } from "@/content/demo-training";
+import { registerForCohort } from "@/domain/ops/training";
+import { registrationSchema, type RegistrationResult } from "@/domain/ops/training-schema";
+import { fromDatabaseError } from "@/lib/db/errors";
+import { emailConfigured, sendEmail, type SendEmail } from "@/lib/email";
 
 export type SubscribeState = { status: "idle" } | { status: "success" } | { status: "error"; message: string };
 
@@ -79,3 +85,40 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
     };
   }
 }
+
+/** TRN-002: register for a cohort. Paid cohorts hold a seat for 30 minutes and send the customer to the pay page. */
+export async function registerForTrainingAction(input: unknown): Promise<RegistrationResult> {
+  const parsed = registrationSchema.safeParse(input);
+  if (!parsed.success) {
+    const fields: Record<string, string> = {};
+    for (const issue of parsed.error.issues) fields[String(issue.path[0] ?? "form")] ??= issue.message;
+    return { ok: false, message: "Some details need another look.", fields };
+  }
+  const data = parsed.data;
+  if (!databaseConfigured() && demoAllowed()) {
+    const cohort = demoCohorts.find((c) => c.cohortId === data.cohortId);
+    if (!cohort) return { ok: false, message: "This cohort is not taking registrations.", fields: {} };
+    const reference = makeReference("TR");
+    if (cohort.seatsLeft === 0) return { ok: true, status: "waitlisted", reference, payPath: null, demo: true };
+    if (cohort.feeKobo === "0") return { ok: true, status: "confirmed", reference, payPath: null, demo: true };
+    return { ok: true, status: "held", reference, payPath: "/pay/INV-2026-000001?t=demo", demo: true };
+  }
+  try {
+    const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+    const r = await registerForCohort({ cohortId: data.cohortId, fullName: data.fullName, email: data.email, phone: data.phone, idempotencyKey: data.idempotencyKey }, { sendEmail: safeSend, origin });
+    kickNotifications();
+    if (r.status === "expired" || r.status === "cancelled") return { ok: false, message: "This registration is no longer active. Start again.", fields: {} };
+    return { ok: true, status: r.status, reference: r.reference, payPath: r.payPath, demo: false };
+  } catch (error) {
+    const e = fromDatabaseError(error);
+    if (e.code === "DUPLICATE_APPLICATION" || e.code === "VALIDATION_FAILED" || e.code === "NOT_FOUND") return { ok: false, message: e.message, fields: {} };
+    console.error("training registration failed", e.code);
+    return { ok: false, message: "We could not register you just now. Try again in a minute, or message us on WhatsApp.", fields: {} };
+  }
+}
+
+/** Email is best effort: a registration never fails because a confirmation could not be sent. */
+const safeSend: SendEmail = async (m) => {
+  if (emailConfigured()) await sendEmail(m);
+};
+

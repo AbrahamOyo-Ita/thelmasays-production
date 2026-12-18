@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { runNotificationWorker } from "@/domain/ntf/worker";
+import { sweepRegistrations } from "@/domain/ops/training";
+import { emailConfigured, sendEmail } from "@/lib/email";
 import { alertTech } from "@/lib/alert";
 import { cronAuthorised } from "@/lib/cron-auth";
 import { databaseConfigured } from "@/lib/db/server";
@@ -7,12 +9,16 @@ import { webPushSender } from "@/lib/push";
 
 export const runtime = "nodejs";
 
-/** PRD section 15: route new events and send queued pushes. Supabase Cron calls this every minute (SUPABASE-SETUP). */
+/** Every minute: expire training holds and offer freed seats, then route new events and send queued pushes (PRD section 15). Supabase Cron calls this every minute (SUPABASE-SETUP). */
 export async function GET(request: Request) {
   if (!cronAuthorised(request)) return NextResponse.json({ error: { code: "UNAUTHENTICATED" } }, { status: 401 });
   if (!databaseConfigured()) return NextResponse.json({ skipped: "no database" });
   try {
-    return NextResponse.json(await runNotificationWorker({ sendPush: webPushSender(), alert: alertTech }));
+    // TRN-002/003 first: expired holds and waitlist offers create events the worker then routes.
+    const training = await sweepRegistrations({ sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" })
+      .catch(async (e) => (await alertTech("training_sweep", e), null));
+    const worker = await runNotificationWorker({ sendPush: webPushSender(), alert: alertTech });
+    return NextResponse.json({ training, worker });
   } catch (e) {
     await alertTech("notification_worker", e);
     return NextResponse.json({ error: { code: "INTERNAL", message: "The notification worker failed." } }, { status: 500 });

@@ -60,12 +60,15 @@ export function PayByTransfer({
   outstandingKobo,
   accounts,
   transfers,
+  autoOpen = false,
 }: {
   number: string;
   token: string;
   outstandingKobo: string;
   accounts: Account[];
   transfers: Transfer[];
+  /** Open the bank details at once (arriving from a registration or checkout form). */
+  autoOpen?: boolean;
 }) {
   const due = BigInt(outstandingKobo);
   const plainNaira = `${due / 100n}${due % 100n ? `.${(due % 100n).toString().padStart(2, "0")}` : ""}`;
@@ -77,6 +80,7 @@ export function PayByTransfer({
   const [done, setDone] = useState<{ reference: string; demo: boolean } | null>(null);
   const router = useRouter();
   const waiting = transfers.some((t) => t.status === "submitted");
+  const opened = useRef(false);
 
   useEffect(() => {
     const d = dialog.current;
@@ -86,6 +90,13 @@ export function PayByTransfer({
     d?.addEventListener("close", onClose);
     return () => d?.removeEventListener("close", onClose);
   }, [step, router]);
+
+  // Straight from a registration form: show the bank details at once (the user just asked to pay).
+  useEffect(() => {
+    if (!autoOpen || opened.current || due === 0n || waiting) return;
+    opened.current = true;
+    queueMicrotask(open);
+  });
 
   function open() {
     setStep("details");

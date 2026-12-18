@@ -1,5 +1,18 @@
 # Changelog
 
+## Training registration (18 Dec 2026)
+
+- TRN-001..003, D-036: `/services/training` lists open cohorts with dates, fee and seats left. Register in one form; paid cohorts hold your seat for 30 minutes and open the pay page with the bank details showing. Free cohorts confirm at once; full cohorts take a waitlist.
+- The seat stays yours while your receipt is checked, and confirms itself when Finance confirms the payment. Freed seats are offered to the waitlist for 24 hours by email.
+- Admin, More, Training: programmes, cohorts with seat bars, class lists, open and close registration, cancel a registration.
+- Migration 1400, pgTAP 012 (37), integration and a concurrency test (20 people, 5 seats).
+
+## Notifications (18 Dec 2026)
+
+- NTF-001..012, D-035: alerts for new enquiries, receipts to check, payments, refunds and registrations reach the right people's phones by push, and always land in the admin Inbox with read, opened and delivery state.
+- Quiet hours (10 PM to 7 AM by default) hold Normal alerts for a 7 AM email digest; Critical always comes through. Choose per kind and per business in Settings, Notifications, and remove old devices there.
+- Bell with unread count in the admin header. Background failures alert the technical admin.
+
 ## Bank transfer payments with receipt upload (18 Dec 2026)
 
 - FND-PAY-10, D-034: private pay links (`/pay/INV-...`) show the amount, your bank accounts with copy buttons and the narration to use. The customer uploads a receipt; it waits as "Checking our bank".

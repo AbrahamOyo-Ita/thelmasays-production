@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { issuePayLink, submitTransfer } from "@/domain/fin/bank-transfers";
 import { getNotificationSettings, listInbox, openNotification, removeSubscriptionByEndpoint, savePreferences, saveSubscription, setPushPreference, unreadCount } from "@/domain/ntf/inbox";
 import { runDigest, runNotificationWorker } from "@/domain/ntf/worker";
@@ -42,6 +42,9 @@ async function transferFor(owner: UserActor, name = "Ada Private") {
 }
 
 describe("notifications (NTF-001..012)", () => {
+  // Other suites leave events in the shared queue; route them first so each test only sees its own alerts.
+  beforeEach(async () => drain(fakePush()));
+
   it("receipt upload → finance phone gets a push with no name or amount → inbox shows sent → opening records it", async () => {
     const owner = actorOf(await createUser("owner"));
     const fin = actorOf(await createUser("finance_officer", "crystal-clean"));

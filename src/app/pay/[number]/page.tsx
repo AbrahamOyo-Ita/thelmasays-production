@@ -5,11 +5,12 @@ import { PayByTransfer } from "@/components/pay/pay-by-transfer";
 import { Wordmark } from "@/components/public/wordmark";
 import { DemoLabel, StatusBadge, type Status } from "@/components/ui/labels";
 import { getGuestInvoice, type GuestInvoice } from "@/domain/fin/bank-transfers";
+import { formatDay, registrationForInvoice } from "@/domain/ops/training";
 import { databaseConfigured } from "@/lib/db/server";
 import { demoAllowed } from "@/lib/demo";
 import { formatNaira } from "@/lib/money";
 import { whatsappLink } from "@/lib/site";
-import { formatDate } from "@/lib/time";
+import { formatDate, formatTime } from "@/lib/time";
 
 // The token is in the URL: never index, never pass it on as a referrer.
 export const metadata: Metadata = { title: "Pay your invoice", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -32,9 +33,9 @@ function demoInvoice(number: string): GuestInvoice {
 }
 
 /** FND-PAY-10 guest pay page: the invoice number alone never opens it; the token in ?t= must belong to it. */
-export default async function PayPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ t?: string }> }) {
+export default async function PayPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ t?: string; open?: string }> }) {
   const { number: raw } = await params;
-  const { t } = await searchParams;
+  const { t, open } = await searchParams;
   const number = decodeURIComponent(raw).toUpperCase();
   let inv: GuestInvoice | null = null;
   let demo = false;
@@ -46,6 +47,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   if (!inv || inv.invoiceStatus === "void") notFound();
   const pay = PAYMENT[inv.paymentStatus] ?? { tone: "neutral" as const, label: inv.paymentStatus };
   const paid = BigInt(inv.totalKobo) - BigInt(inv.outstandingKobo);
+  // Training (TRN-002): say how long the seat is held, so nobody pays for a seat that is gone.
+  const seat = demo ? null : await registrationForInvoice(inv.invoiceId).catch(() => null);
 
   return (
     <main className="min-h-svh bg-porcelain py-10">
@@ -63,6 +66,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           <div className="mt-5">
             <StatusBadge status={pay.tone}>{pay.label}</StatusBadge>
           </div>
+          {seat && <SeatNotice seat={seat} />}
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t hairline pt-6">
             <div>
               <dt className="text-small text-grey-500">To pay now</dt>
@@ -80,6 +84,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             outstandingKobo={inv.outstandingKobo}
             accounts={inv.accounts}
             transfers={inv.transfers}
+            autoOpen={open === "1" && seat?.status !== "expired" && seat?.status !== "cancelled"}
           />
           <a href={whatsappLink(`Hello ${inv.unitName}, I have a question about invoice ${inv.number}.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
             Questions? Message us on WhatsApp
@@ -88,5 +93,24 @@ export default async function PayPage({ params, searchParams }: { params: Promis
         </div>
       </div>
     </main>
+  );
+}
+
+function SeatNotice({ seat }: { seat: NonNullable<Awaited<ReturnType<typeof registrationForInvoice>>> }) {
+  const what = `${seat.programmeTitle}, ${seat.cohortName}, starts ${formatDay(seat.startsOn)}`;
+  const text: Record<string, string> = {
+    held: seat.holdExpiresAt ? `Your seat is held until ${formatTime(seat.holdExpiresAt)}. Upload your receipt before then and it stays yours while we check.` : "Your seat is held.",
+    offered: seat.holdExpiresAt ? `A seat is yours until ${formatDate(seat.holdExpiresAt)} at ${formatTime(seat.holdExpiresAt)}.` : "A seat is yours for 24 hours.",
+    awaiting_review: "Your seat is kept while we confirm your payment.",
+    confirmed: "You are registered. We will send joining details before the start.",
+    expired: "The hold on this seat ran out. Message us before paying so we can check a seat is free.",
+    cancelled: "This registration was cancelled. Message us if you have questions.",
+  };
+  const good = seat.status === "confirmed";
+  return (
+    <div className={`mt-6 rounded-card p-4 text-small ${good ? "bg-success-50 text-success-700" : seat.status === "expired" || seat.status === "cancelled" ? "bg-danger-50 text-danger-700" : "bg-pink-50 text-grey-950"}`}>
+      <p className="font-semibold">{what}</p>
+      <p className="mt-1">{text[seat.status] ?? ""} Reference {seat.reference}.</p>
+    </div>
   );
 }

@@ -31,7 +31,10 @@ export const adminTabs = [
   { label: "More", href: "/admin/more", icon: "more" },
 ] as const;
 
+/** Business modules (PRD §6: one tap away under More). */
+export const adminModules = [{ label: "Training", href: "/admin/training" }] as const;
+
 /** Every section, for the More page. */
-export const adminSidebar = [...adminRail, ...adminRailFooter].map(({ label, href }) => ({ label, href }));
+export const adminSidebar = [...adminRail, ...adminModules, ...adminRailFooter].map(({ label, href }) => ({ label, href }));
 
 export const isActivePath = (pathname: string, href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));

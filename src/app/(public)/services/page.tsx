@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 const services = [
   { name: "Crystal Clean", line: "Residential, deep, office and post-construction cleaning in Calabar.", href: "/services/crystal-clean", cta: "Request cleaning", tint: "pink" as const, live: true },
   { name: "Recruitment for employers", line: "Vetted candidates, shared privately, for roles you need filled.", href: "/contact?need=hire", cta: "Hire talent", tint: "burgundy" as const, live: false },
-  { name: "Training", line: "Cohort-based programmes with attendance and verifiable certificates.", href: "/contact?need=training", cta: "Ask about cohorts", tint: "porcelain" as const, live: false },
+  { name: "Training", line: "Cohort-based programmes with attendance and verifiable certificates.", href: "/services/training", cta: "See cohorts", tint: "porcelain" as const, live: true },
 ];
 
 export default function ServicesPage() {
