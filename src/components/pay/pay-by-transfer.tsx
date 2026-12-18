@@ -220,7 +220,7 @@ export function PayByTransfer({
                   required
                   aria-invalid={error?.fields.receipt ? true : undefined}
                   aria-describedby={error?.fields.receipt ? "receipt-error" : undefined}
-                  className="block w-full rounded-input bg-grey-100 p-3 text-small file:mr-3 file:min-h-9 file:rounded-pill file:border-0 file:bg-burgundy-700 file:px-4 file:font-semibold file:text-white"
+                  className="block w-full rounded-pill bg-grey-100 p-3 text-small file:mr-3 file:min-h-9 file:rounded-pill file:border-0 file:bg-burgundy-700 file:px-4 file:font-semibold file:text-white"
                 />
               </Field>
               <div className="grid gap-4 md:grid-cols-2">

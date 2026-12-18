@@ -18,6 +18,12 @@ test("FND-PAY-10: pay by transfer, upload a receipt, see it was received, axe cl
 
   await dialog.getByRole("button", { name: "I have sent the money" }).click();
   const upload = page.getByRole("dialog", { name: "Upload your receipt" });
+  const radii = await upload.getByLabel("Receipt or screenshot").evaluate((input) => ({
+    classes: input.className,
+    outer: getComputedStyle(input).borderRadius,
+    chooser: getComputedStyle(input, "::file-selector-button").borderRadius,
+  }));
+  expect(radii.outer, radii.classes).toBe(radii.chooser);
   await upload.getByRole("button", { name: "Send receipt" }).click();
   await expect(upload.getByRole("alert")).toContainText("Choose a photo or PDF of your receipt.");
   await upload.getByLabel("Receipt or screenshot").setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: png });
