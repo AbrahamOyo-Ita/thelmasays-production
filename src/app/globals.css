@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ------------------------------------------------------------------ base */
+@layer base {
+  html {
+    color: var(--color-grey-950);
+    background: var(--color-white);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  ::selection {
+    background: var(--color-pink-100);
+    color: var(--color-burgundy-900);
+  }
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-pink-100);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  em.serif-em {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--color-burgundy-700);
+  }
+  .on-dark em.serif-em {
+    color: var(--color-pink-300);
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------- layout */
+@utility container-x {
+  width: 100%;
+  max-width: calc(var(--container-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility section-y {
+  padding-block: var(--section-y);
+}
+@utility section-y-lg {
+  padding-block: var(--section-y-lg);
+}
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+}
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow);
+  line-height: 1;
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+@utility hairline {
+  border-color: var(--color-grey-200);
+}
+
+/* ---------------------------------------------------- reveal primitives
+ * Elements are visible by default (no JS, reduced motion, crawlers).
+ * Only when html.js and motion is allowed do we set the hidden start state.
+ * RevealObserver adds [data-in] once an element enters the viewport.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity var(--duration-reveal) var(--ease-out),
+      transform var(--duration-reveal) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  html.js [data-reveal="fade"] {
+    transform: none;
+  }
+  html.js [data-reveal][data-in] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Split words: each word rises from behind its own mask. */
+  html.js [data-split] .w > span {
+    transform: translate3d(0, 105%, 0);
+    opacity: 0;
+    transition:
+      transform var(--duration-reveal) var(--ease-out),
+      opacity var(--duration-standard) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 40ms);
+  }
+  html.js [data-split][data-in] .w > span {
+    transform: none;
+    opacity: 1;
+  }
+
+  /* Image reveal: unmask from bottom, scale 1.08 to 1. */
+  html.js [data-image-reveal] {
+    clip-path: inset(100% 0 0 0 round var(--radius-media));
+    transition: clip-path 1100ms var(--ease-out);
+  }
+  html.js [data-image-reveal] > * {
+    transform: scale(1.08);
+    transition: transform 1400ms var(--ease-out);
+  }
+  html.js [data-image-reveal][data-in] {
+    clip-path: inset(0 0 0 0 round var(--radius-media));
+  }
+  html.js [data-image-reveal][data-in] > * {
+    transform: none;
+  }
+}
+/* Intro split (H1s): words start 35% down inside their mask, so text is painted in the first frame (LCP safe). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-split-intro] .w > span {
+    animation: word-settle var(--duration-reveal) var(--ease-out) calc(var(--i, 0) * 45ms) both;
+  }
+}
+@keyframes word-settle {
+  from {
+    transform: translate3d(0, 35%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+[data-split] .w,
+[data-split-intro] .w {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+[data-split] .w > span,
+[data-split-intro] .w > span {
+  display: inline-block;
+}
+
+/* ------------------------------------------------------- intro curtain
+ * D-009: CSS-only so it runs before hydration. Hero H1 is painted under it (LCP safe).
+ * Skipped under reduced motion and once seen in this session (html.intro-seen).
+ */
+.intro-curtain {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.intro-seen) .intro-curtain {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--color-burgundy-900);
+    color: var(--color-pink-100);
+    animation: curtain-lift 700ms var(--ease-scrub) 650ms forwards;
+    pointer-events: none;
+  }
+  html:not(.intro-seen) .intro-curtain .wordmark {
+    clip-path: inset(0 100% 0 0);
+    animation: wordmark-draw 600ms var(--ease-out) 50ms forwards;
+  }
+  html:not(.intro-seen) .intro-curtain .rule {
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: rule-draw 500ms var(--ease-out) 250ms forwards;
+  }
+
+  /* Hero lines rise as the curtain lifts. 'forwards' (not 'both') keeps the text painted in the first frame. */
+  html.js:not(.intro-seen) .hero-line > span {
+    animation: line-rise var(--duration-reveal) var(--ease-out) calc(650ms + var(--i, 0) * 80ms) forwards;
+  }
+  html.js:not(.intro-seen) .hero-fade {
+    animation: fade-up var(--duration-reveal) var(--ease-out) calc(950ms + var(--i, 0) * 80ms) forwards;
+  }
+  html.js .hero-portrait {
+    animation: portrait-grow var(--duration-intro) var(--ease-out) var(--portrait-delay, 650ms) forwards;
+  }
+  html.js.intro-seen .hero-portrait {
+    --portrait-delay: 0ms;
+  }
+}
+.hero-line {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+  padding-bottom: 0.06em;
+}
+.hero-line > span {
+  display: inline-block;
+}
+
+@keyframes curtain-lift {
+  to {
+    transform: translate3d(0, -100%, 0);
+    visibility: hidden;
+  }
+}
+@keyframes wordmark-draw {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes rule-draw {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes line-rise {
+  0% {
+    transform: translate3d(0, 105%, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes portrait-grow {
+  0% {
+    clip-path: inset(18% 22% 18% 22% round 999px);
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round var(--radius-media));
+  }
+}
+
+/* --------------------------------------------------------------- marquee */
+.marquee {
+  --marquee-duration: 40s;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  padding-right: clamp(2.5rem, 5vw, 5rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee var(--marquee-duration) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee[data-paused] .marquee-track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    mask-image: none;
+  }
+  .marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+  .marquee-track[aria-hidden="true"] {
+    display: none;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* ---------------------------------------------- page transition (View Transitions API) */
+::view-transition {
+  background: var(--color-burgundy-900);
+}
+::view-transition-group(root) {
+  animation-duration: 0s;
+}
+::view-transition-old(root) {
+  animation: vt-old 420ms var(--ease-scrub) both;
+}
+::view-transition-new(root) {
+  animation: vt-new 520ms var(--ease-out) 300ms both;
+}
+@keyframes vt-old {
+  to {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, -4%, 0);
+  }
+}
+@keyframes vt-new {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 4%, 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition {
+    background: transparent;
+  }
+}
+
+/* ---------------------------------------------------- business rail */
+.rail {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+
+/* ---------------------------------------------------- lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------------------------------------------------- cursor */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-dot {
+    display: none !important;
+  }
+}
