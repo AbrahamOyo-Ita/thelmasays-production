@@ -1,5 +1,13 @@
 # Changelog
 
+## Phase A: Crystal Clean bookings (18 Dec 2026)
+
+- Service areas, quote catalogue and configurable deposit, validity and cancellation rules, with no prices or service areas seeded.
+- Versioned quotations, guest acceptance and invoice creation, guest checkout, quote expiry, booking transitions and payment-triggered confirmation.
+- Staff assignment with overlap protection, field jobs, private completion photos or manager waiver, reviews, change requests and disputes.
+- Operations board, day view, job detail and quote builder; guest booking status and actions.
+- Money, privacy, acceptance and concurrency tests, plus demo browser checks on mobile and desktop.
+
 ## Dashboard redesign (18 Dec 2026)
 
 - D-032: new admin look. Grey canvas, white panels, floating icon rail with tooltips, pill tabs, round header buttons, floating phone tab bar.
