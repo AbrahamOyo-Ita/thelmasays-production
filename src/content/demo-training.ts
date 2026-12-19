@@ -14,3 +14,6 @@ export const demoCohorts: PublicCohort[] = [
     schedule: "One evening, 6:00 PM", location: "Online", feeKobo: "0", currency: "NGN", seatsLeft: 0, closesAt: null,
   },
 ];
+
+/** TRN-006 preview: the one number the verify page answers before the database is connected. */
+export const DEMO_CERTIFICATE = "TC-DEMOA-DEMOB";

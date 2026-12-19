@@ -7,7 +7,7 @@ import { Wordmark } from "./wordmark";
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="on-dark relative overflow-hidden bg-burgundy-900 text-pink-100">
+    <footer className="on-dark relative overflow-hidden bg-burgundy-900 text-pink-100 print:hidden">
       <div className="container-x section-y">
         <SignOff />
         <div className="mt-20 grid gap-12 border-t border-white/10 pt-12 md:grid-cols-12">

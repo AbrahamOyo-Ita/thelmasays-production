@@ -11,7 +11,7 @@ export const demoPortal: Portal = {
   registrations: [
     {
       reference: "TR-DEMO3", status: "held", holdExpiresAt: new Date(Date.now() + 20 * 60_000).toISOString(), cohort: "Demo cohort", programme: "Demo programme title",
-      startsOn: "2027-01-16", endsOn: "2027-02-20", location: "Calabar", invoiceId: "00000000-0000-4000-8000-00000000a001",
+      startsOn: "2027-01-16", endsOn: "2027-02-20", location: "Calabar", invoiceId: "00000000-0000-4000-8000-00000000a001", certificate: null,
     },
   ],
   invoices: [

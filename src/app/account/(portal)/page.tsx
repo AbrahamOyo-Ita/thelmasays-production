@@ -233,6 +233,11 @@ function RegistrationCard({ registration: r }: { registration: PortalRegistratio
         {st.next}
         {holding && <> Hold ends at <strong className="tabular">{formatTime(new Date(r.holdExpiresAt!))}</strong>.</>}
       </p>
+      {r.certificate && (
+        <Link href={`/verify/${r.certificate}`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill bg-white px-4 text-small font-semibold text-burgundy-700 shadow-panel hover:bg-pink-50">
+          View your certificate <span className="tabular text-grey-500">{r.certificate}</span>
+        </Link>
+      )}
     </li>
   );
 }
