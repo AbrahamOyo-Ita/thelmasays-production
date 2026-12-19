@@ -151,6 +151,9 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="flex flex-col gap-4" aria-label="Enquiry actions">
+          {e.canWrite && e.unitSlug === "crystal-clean" && <Card title="Quotation">
+            <Link href={`/admin/operations/quotes/${e.id}`} className="inline-flex min-h-11 items-center rounded-pill bg-pink-300 px-5 text-small font-semibold text-burgundy-900">Build quote</Link>
+          </Card>}
           {e.canWrite && (
             <Card title="Next step">
               <StatusActions id={e.id} status={e.status} />

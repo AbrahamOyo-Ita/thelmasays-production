@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { normalizeNgPhone } from "@/lib/phone";
-import { PROPERTY_TYPES, SERVICE_AREAS } from "./cleaning-options";
+import { PROPERTY_TYPES } from "./cleaning-options";
 
 export * from "./cleaning-options";
 
@@ -35,7 +35,7 @@ export const stepSpace = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date.")
     .refine((d) => d >= tomorrowLagos(), "Choose a date from tomorrow onwards."),
   timeWindow: z.enum(["morning", "afternoon"], { error: "Choose morning or afternoon." }),
-  area: z.enum(SERVICE_AREAS, { error: "Choose your area." }),
+  area: z.string().trim().min(2, "Choose your area.").max(80),
   address: z.string().trim().min(6, "Enter the street address.").max(200),
   landmark: z.string().trim().min(2, "Add a landmark so the team can find you.").max(120),
   accessNotes: z.string().trim().max(500, "Keep access notes under 500 characters.").optional().or(z.literal("")),

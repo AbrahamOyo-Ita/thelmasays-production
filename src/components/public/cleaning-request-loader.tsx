@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 export const CleaningRequestLoader = dynamic(() => import("./cleaning-request-form").then((m) => m.CleaningRequestForm), {
   ssr: false,
   loading: () => (
-    <div className="mx-auto max-w-2xl" aria-busy="true" aria-label="Loading the request form">
+    <div className="mx-auto max-w-2xl" role="status" aria-busy="true" aria-label="Loading the request form">
       <div className="mb-10 grid grid-cols-3 gap-2">
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-1 rounded-pill bg-grey-200" />
