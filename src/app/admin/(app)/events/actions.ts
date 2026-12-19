@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  cancelOrder, checkIn, checkInSearch, checkInStats, resendOrderTickets, saveEvent, savePromoCode, saveTicketType, transitionEvent,
-  type CheckInResult, type CheckInStats, type LookupRow,
+  cancelOrder, checkIn, checkInManifest, checkInSearch, checkInStats, resendOrderTickets, saveEvent, savePromoCode, saveTicketType, syncOfflineScans, transitionEvent,
+  type CheckInResult, type CheckInStats, type LookupRow, type ManifestEntry, type OfflineResult, type OfflineScan,
 } from "@/domain/evt/tickets";
 import { decideVendor, saveVendorSlot, setVendorsOpen } from "@/domain/evt/vendors";
 import { kickNotifications } from "@/domain/ntf/kick";
@@ -290,4 +290,18 @@ export async function decideVendorAction(_: EventsState, form: FormData): Promis
   } catch (e) {
     return fail(fromDatabaseError(e).message);
   }
+}
+
+// ---------------------------------------------------------------- offline door (D-043)
+
+export async function manifestAction(eventId: string, since: string | null): Promise<{ entries: ManifestEntry[]; at: string } | null> {
+  const actor = await live();
+  if (!actor) return null;
+  return checkInManifest(actor, eventId, since ? new Date(since) : null).catch(() => null);
+}
+
+export async function syncAction(eventId: string, scans: OfflineScan[], device: string): Promise<OfflineResult[] | null> {
+  const actor = await live();
+  if (!actor) return null;
+  return syncOfflineScans(actor, eventId, scans, device).catch(() => null);
 }

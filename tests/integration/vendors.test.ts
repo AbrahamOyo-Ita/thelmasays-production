@@ -1,7 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { claimAndLoadPortal } from "@/domain/crm/portal";
-import { listEvents, reserveTickets, saveEvent, saveTicketType, ticketByToken, transferTicket, transitionEvent } from "@/domain/evt/tickets";
+import { checkInManifest, listEvents, reserveTickets, syncOfflineScans, saveEvent, saveTicketType, ticketByToken, transferTicket, transitionEvent } from "@/domain/evt/tickets";
 import { applyAsVendor, decideVendor, getPublicVendorInfo, getVendorBoard, listMyVendorApplications, saveVendorSlot, setVendorsOpen, sweepVendors, vendorDocumentUrl } from "@/domain/evt/vendors";
 import type { UserActor } from "@/lib/auth/actor";
 import type { EmailMessage } from "@/lib/email";
@@ -103,5 +103,26 @@ describe("ticket transfer (EVT-009)", () => {
     expect(m.sent[0]!.to).toBe("fola@example.test");
     expect(await ticketByToken(fresh)).toMatchObject({ attendee: "Fola Ade", status: "valid" });
     await expect(transferTicket(old, { name: "X Y", email: "x@example.test" }, mailbox().deps)).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("offline door (D-043)", () => {
+  it("a phone downloads hashes, admits offline, and the first sync wins", async () => {
+    const { eventId, tt } = await freeEvent();
+    const sent = mailbox();
+    await reserveTickets({ eventId, buyerName: "Kemi", email: `kemi-${randomUUID().slice(0, 6)}@example.test`, phone: null, accessCode: null, promoCode: null,
+      items: [{ ticketTypeId: tt, attendees: [{ name: "Kemi Ola", email: null }] }], idempotencyKey: randomUUID() }, sent.deps);
+    const token = /\/t\/([\w-]{22})/.exec(sent.sent[0]!.text)![1]!;
+    const d1 = actorOf(await createUser("checkin_staff", "conference"));
+    const d2 = actorOf(await createUser("checkin_staff", "conference"));
+    const m = await checkInManifest(d1, eventId, null);
+    const entry = m.entries.find((e) => e.tokenHash === createHash("sha256").update(token).digest("hex"));
+    expect(entry).toMatchObject({ firstName: "Kemi", status: "valid" });
+    const at = new Date(Date.now() - 60_000).toISOString();
+    expect(await syncOfflineScans(d1, eventId, [{ ticketId: entry!.ticketId, scannedAt: at }], "p1")).toEqual([expect.objectContaining({ result: "admitted" })]);
+    expect(await syncOfflineScans(d2, eventId, [{ ticketId: entry!.ticketId, scannedAt: at }], "p2")).toEqual([expect.objectContaining({ result: "already_used" })]);
+    expect((await checkInManifest(d2, eventId, new Date(m.at))).entries.map((e) => e.status)).toContain("used");
+    const other = actorOf(await createUser("unit_manager", "crystal-clean"));
+    await expect(checkInManifest(other, eventId, null)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

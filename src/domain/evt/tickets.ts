@@ -6,6 +6,7 @@ import { withTx, type Actor, type Tx } from "@/lib/db/server";
 import type { SendEmail } from "@/lib/email";
 import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
 import { formatNaira } from "@/lib/money";
+import { tokenFromScan } from "@/lib/ticket-scan";
 import { formatDate, formatTime } from "@/lib/time";
 
 /**
@@ -37,13 +38,7 @@ export function hashTicketToken(token: string | null | undefined): Buffer | null
 
 export const ticketPath = (token: string) => `/t/${token}`;
 
-/** What a scanner read: a ticket URL from our QR, or the bare token. Anything else is not ours. */
-export function tokenFromScan(text: string): string | null {
-  const s = text.trim();
-  if (TICKET_TOKEN.test(s)) return s;
-  const m = /\/t\/([A-Za-z0-9_-]{22})(?:[/?#]|$)/.exec(s);
-  return m ? m[1]! : null;
-}
+export { tokenFromScan } from "@/lib/ticket-scan";
 
 // ---------------------------------------------------------------- public
 
@@ -389,4 +384,37 @@ export async function transferTicket(token: string, to: { name: string; email: s
     text: `${to.name.trim()}, a ${t.type} ticket for ${t.name} was passed on to you.\n${formatDate(t.starts_at)}, ${formatTime(t.starts_at)}${t.venue ? `\n${t.venue}` : ""}\n\n` +
       `Show this at the door:\n${deps.origin}${ticketPath(fresh.token)}\n\nReference: ${t.reference}\nHerHaven Conference, ThelmaSays`,
   }).catch((e) => console.error("transfer email failed", (e as { code?: string }).code ?? "unknown"));
+}
+
+// ---------------------------------------------------------------- offline door (D-043)
+
+export type ManifestEntry = { ticketId: string; tokenHash: string; firstName: string; ticketType: string; status: TicketStatus; usedAt: string | null };
+
+/** The list a door phone keeps: hashes, first names, ticket types. `since` returns only what changed. */
+export async function checkInManifest(actor: UserActor, eventId: string, since: Date | null): Promise<{ entries: ManifestEntry[]; at: string }> {
+  if (!UUID.test(eventId)) throw new DomainError("NOT_FOUND", "Event not found.");
+  return withTx(actor, async (tx) => {
+    const at = (await tx.query<{ now: Date }>("select now()")).rows[0]!.now.toISOString();
+    const rows = (await tx.query<{ ticket_id: string; token_hash: string; first_name: string; ticket_type: string; status: TicketStatus; used_at: Date | null }>(
+      "select ticket_id, token_hash, first_name, ticket_type, status, used_at from evt.fn_checkin_manifest($1, $2)", [eventId, since])).rows;
+    return { at, entries: rows.map((r) => ({ ticketId: r.ticket_id, tokenHash: r.token_hash, firstName: r.first_name, ticketType: r.ticket_type, status: r.status,
+      usedAt: r.used_at?.toISOString() ?? null })) };
+  });
+}
+
+export type OfflineScan = { ticketId: string; scannedAt: string };
+export type OfflineResult = { ticketId: string; result: "admitted" | "already_used" | "not_valid"; usedAt: string | null };
+
+/** Admissions made without signal. Each is settled on its own, so one bad item never blocks the rest. */
+export async function syncOfflineScans(actor: UserActor, eventId: string, scans: OfflineScan[], device: string): Promise<OfflineResult[]> {
+  if (!UUID.test(eventId)) throw new DomainError("NOT_FOUND", "Event not found.");
+  const out: OfflineResult[] = [];
+  for (const s of scans.slice(0, 200)) {
+    if (!UUID.test(s.ticketId)) continue;
+    const at = new Date(s.scannedAt);
+    const r = await withTx(actor, async (tx) => (await tx.query<{ result: OfflineResult["result"]; used_at: Date | null }>(
+      "select * from evt.fn_check_in_offline($1, $2, $3, $4)", [eventId, s.ticketId, Number.isNaN(at.getTime()) ? null : at, device.slice(0, 40)])).rows[0]!);
+    out.push({ ticketId: s.ticketId, result: r.result, usedAt: r.used_at?.toISOString() ?? null });
+  }
+  return out;
 }
