@@ -369,3 +369,24 @@ export async function checkInStats(actor: UserActor, eventId: string): Promise<C
 }
 
 export const priceLabel = (kobo: string | bigint) => (BigInt(kobo) === 0n ? "Free" : formatNaira(BigInt(kobo)));
+
+// ---------------------------------------------------------------- transfer (EVT-009)
+
+/** The ticket holder passes it on. The new holder gets a fresh code by email; the link used here stops working. */
+export async function transferTicket(token: string, to: { name: string; email: string }, deps: TicketsDeps): Promise<void> {
+  const hash = hashTicketToken(token);
+  if (!hash) throw new DomainError("NOT_FOUND", "Ticket not found.");
+  const fresh = newTicketToken();
+  const t = await withTx(SERVICE, async (tx) => {
+    const id = (await tx.query<{ id: string }>("select evt.fn_transfer_ticket($1, $2, $3, $4) as id", [hash, to.name, to.email, fresh.hash])).rows[0]!.id;
+    return (await tx.query<{ name: string; starts_at: Date; venue: string; type: string; reference: string }>(
+      `select e.name, e.starts_at, e.venue, tt.name as type, o.reference from evt.tickets t join evt.events e on e.id = t.event_id
+       join evt.ticket_types tt on tt.id = t.ticket_type_id join evt.orders o on o.id = t.order_id where t.id = $1`, [id])).rows[0]!;
+  });
+  await deps.sendEmail({
+    to: to.email.trim().toLowerCase(),
+    subject: `A ticket for you: ${t.name}`,
+    text: `${to.name.trim()}, a ${t.type} ticket for ${t.name} was passed on to you.\n${formatDate(t.starts_at)}, ${formatTime(t.starts_at)}${t.venue ? `\n${t.venue}` : ""}\n\n` +
+      `Show this at the door:\n${deps.origin}${ticketPath(fresh.token)}\n\nReference: ${t.reference}\nHerHaven Conference, ThelmaSays`,
+  }).catch((e) => console.error("transfer email failed", (e as { code?: string }).code ?? "unknown"));
+}

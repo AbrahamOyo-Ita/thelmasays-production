@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Checkout } from "@/components/public/events/checkout";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -8,7 +9,7 @@ import { formatDate, formatTime } from "@/lib/time";
 const sameDay = (a: Date, b: Date) => formatDate(a) === formatDate(b);
 
 /** The public event page body: what, when, where, policies, then tickets. Shared by /events/[slug] and /herhaven/conference. */
-export function EventView({ event: e, accessCode, demo, eyebrow }: { event: PublicEvent; accessCode: string | null; demo: boolean; eyebrow: string }) {
+export function EventView({ event: e, accessCode, demo, eyebrow, vendorsOpen = false }: { event: PublicEvent; accessCode: string | null; demo: boolean; eyebrow: string; vendorsOpen?: boolean }) {
   const when = sameDay(e.startsAt, e.endsAt)
     ? `${formatDate(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatTime(e.endsAt)}`
     : `${formatDate(e.startsAt)} to ${formatDate(e.endsAt)}`;
@@ -30,6 +31,12 @@ export function EventView({ event: e, accessCode, demo, eyebrow }: { event: Publ
             <div><dt className="text-small text-grey-500">When</dt><dd className="mt-1 font-semibold">{when}</dd></div>
             {(e.venue || e.address) && <div><dt className="text-small text-grey-500">Where</dt><dd className="mt-1 font-semibold">{[e.venue, e.address].filter(Boolean).join(", ")}</dd></div>}
           </dl>
+          {vendorsOpen && (
+            <Link href={`/events/${e.slug}/vendors`} className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-card bg-white px-5 py-3 ring-1 ring-grey-200 hover:ring-burgundy-700">
+              <span><span className="block font-semibold">Sell at this event</span><span className="block text-small text-grey-500">Vendor spaces are open for applications.</span></span>
+              <span aria-hidden="true" className="text-burgundy-700">→</span>
+            </Link>
+          )}
           {e.policies && (
             <details className="mt-6 rounded-card bg-porcelain p-5">
               <summary className="cursor-pointer list-none font-semibold">Ticket policy</summary>

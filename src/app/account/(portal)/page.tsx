@@ -8,6 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";
 import { demoPortal } from "@/content/demo-account";
 import { listMyOrders, type MyOrder } from "@/domain/evt/tickets";
+import { listMyVendorApplications, type MyVendorApplication } from "@/domain/evt/vendors";
 import { claimAndLoadPortal, type Portal, type PortalApplication, type PortalEnquiry, type PortalInvoice, type PortalRegistration } from "@/domain/crm/portal";
 import { requireCustomer } from "@/lib/auth/customer";
 import { cn } from "@/lib/cn";
@@ -39,11 +40,12 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
   const demo = s.mode === "demo";
   const portal: Portal = demo ? demoPortal : await claimAndLoadPortal(s.actor);
   const orders: MyOrder[] = demo ? [] : await listMyOrders(s.actor).catch(() => []);
+  const stalls: MyVendorApplication[] = demo ? [] : await listMyVendorApplications(s.actor).catch(() => []);
   const toPay = portal.invoices.filter((i) => BigInt(i.outstandingKobo) > 0n);
   const settled = portal.invoices.filter((i) => BigInt(i.outstandingKobo) <= 0n);
   const owed = toPay.reduce((sum, i) => sum + BigInt(i.outstandingKobo), 0n);
   const open = portal.enquiries.filter((e) => e.status !== "won" && e.status !== "lost");
-  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length + orders.length === 0;
+  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length + orders.length + stalls.length === 0;
   const first = portal.name?.split(/\s+/)[0];
 
   return (
@@ -116,6 +118,13 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
               <Panel title="Tickets" icon="ticket" count={orders.length}>
                 <ul className="flex flex-col gap-3">
                   {orders.map((o) => <OrderCard key={o.id} order={o} />)}
+                </ul>
+              </Panel>
+            )}
+            {stalls.length > 0 && (
+              <Panel title="Vendor spaces" icon="sparkle" count={stalls.length}>
+                <ul className="flex flex-col gap-3">
+                  {stalls.map((v) => <StallCard key={v.id} stall={v} />)}
                 </ul>
               </Panel>
             )}
@@ -320,6 +329,37 @@ function OrderCard({ order: o }: { order: MyOrder }) {
           </button>
         </form>
       )}
+    </li>
+  );
+}
+
+const STALL: Record<string, { tone: "success" | "warning" | "info" | "danger" | "neutral"; label: string; next: string }> = {
+  submitted: { tone: "info", label: "Received", next: "A person reviews every application. We email you the decision." },
+  under_review: { tone: "info", label: "Being reviewed", next: "We email you the decision." },
+  approved: { tone: "warning", label: "Approved", next: "Your pay link is on its way by email." },
+  awaiting_payment: { tone: "warning", label: "Pay to keep your space", next: "Use Pay above before the deadline, or the space goes to the next vendor." },
+  confirmed: { tone: "success", label: "Confirmed", next: "Paid. We will confirm your exact space before the day." },
+  space_assigned: { tone: "success", label: "Space assigned", next: "We will send set-up times before the day." },
+  completed: { tone: "neutral", label: "Completed", next: "Thank you for selling with us." },
+  rejected: { tone: "neutral", label: "Not this time", next: "We could not offer a space for this event." },
+  cancelled: { tone: "danger", label: "Released", next: "This space was released. Message us if you think this is a mistake." },
+  refunded: { tone: "neutral", label: "Refunded", next: "Your payment was refunded." },
+};
+
+function StallCard({ stall: v }: { stall: MyVendorApplication }) {
+  const s = STALL[v.status] ?? STALL.submitted!;
+  return (
+    <li className="rounded-card bg-porcelain p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">{v.businessName}</p>
+          <p className="text-small text-grey-500">{v.event} · {formatDate(v.startsAt)}{v.space ? ` · Space ${v.space}` : ""} · <span className="tabular">{v.reference}</span></p>
+        </div>
+        <StatusBadge status={s.tone}>{s.label}</StatusBadge>
+      </div>
+      <p className="mt-2 text-small text-grey-700">
+        {s.next}{v.status === "awaiting_payment" && v.payBy ? ` Deadline: ${formatDate(v.payBy)}, ${formatTime(v.payBy)}.` : ""}
+      </p>
     </li>
   );
 }

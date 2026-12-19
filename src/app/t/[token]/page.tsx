@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TransferForm } from "@/components/public/events/transfer-form";
 import { PrintButton } from "@/components/public/verify/print-button";
 import { Wordmark } from "@/components/public/wordmark";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";
@@ -18,6 +19,12 @@ export const dynamic = "force-dynamic";
 
 const DEMO_TOKEN = "demo-ticket-0000000000";
 
+/** EVT-009: transfers close 48 hours before the start. Null once closed. */
+function transferUntil(startsAt: Date): string | null {
+  const until = new Date(startsAt.getTime() - 48 * 3_600_000);
+  return until > new Date() ? `${formatDate(until)}, ${formatTime(until)}` : null;
+}
+
 /** EVT-005: the ticket. The QR carries this page's address; the door scanner reads the token from it. */
 export default async function TicketPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -26,7 +33,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
   if (databaseConfigured()) t = await ticketByToken(token).catch(() => null);
   else if (demoAllowed() && token === DEMO_TOKEN) {
     demo = true;
-    t = { reference: "TK-DEMO1", status: "valid", usedAt: null, attendee: "Demo Attendee", ticketType: "Standard", event: demoConference.name,
+    t = { reference: "TK-DEMO1", status: "valid", usedAt: null, attendee: "Demo Attendee", ticketType: "Free entry", event: demoConference.name,
       venue: demoConference.venue, address: demoConference.address, startsAt: demoConference.startsAt, endsAt: demoConference.endsAt, slug: demoConference.slug };
   }
   if (!t) notFound();
@@ -68,6 +75,9 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
           </div>
         </article>
         <div className="mt-5 flex justify-center print:hidden"><PrintButton /></div>
+        {live && !demo && transferUntil(t.startsAt) && (
+          <div className="mt-6 print:hidden"><TransferForm token={token} until={transferUntil(t.startsAt)!} /></div>
+        )}
       </div>
     </main>
   );

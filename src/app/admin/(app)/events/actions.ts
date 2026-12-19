@@ -7,6 +7,8 @@ import {
   cancelOrder, checkIn, checkInSearch, checkInStats, resendOrderTickets, saveEvent, savePromoCode, saveTicketType, transitionEvent,
   type CheckInResult, type CheckInStats, type LookupRow,
 } from "@/domain/evt/tickets";
+import { decideVendor, saveVendorSlot, setVendorsOpen } from "@/domain/evt/vendors";
+import { kickNotifications } from "@/domain/ntf/kick";
 import { getStaffSession } from "@/lib/auth/staff";
 import { fromDatabaseError } from "@/lib/db/errors";
 import { emailConfigured, sendEmail } from "@/lib/email";
@@ -46,6 +48,7 @@ const eventInput = z.object({
   salesCloseAt: optionalDateTime,
   capacity: z.coerce.number({ error: "Enter a number." }).int().min(1, "At least 1 place.").max(100000),
   policies: z.string().trim().max(3000),
+  entry: z.enum(["free", "paid"]).optional(),
 });
 
 /** EVT-001 */
@@ -62,9 +65,15 @@ export async function saveEventAction(_: EventsState, form: FormData): Promise<E
       id: d.id || null, unitId: d.unitId, slug: d.slug, name: d.name, theme: d.theme, summary: d.summary, venue: d.venue, address: d.address,
       startsAt: lagos(d.startsAt)!, endsAt: lagos(d.endsAt)!, salesOpenAt: lagos(d.salesOpenAt), salesCloseAt: lagos(d.salesCloseAt), capacity: d.capacity, policies: d.policies,
     });
+    // A free event gets its one free ticket type straight away, so it is ready to publish.
+    if (!d.id && d.entry === "free") {
+      await saveTicketType(actor, { id: null, eventId: id, name: "Free entry", description: "Registration required", priceKobo: 0n, quantity: d.capacity,
+        perOrderLimit: 4, salesStartAt: null, salesEndAt: null, visibility: "public", accessCode: null, position: 0, active: true });
+    }
     revalidatePath("/admin/events");
     revalidatePath(`/admin/events/${id}`);
-    return { ok: true, message: d.id ? "Event saved." : "Event created as a draft. Add ticket types, then publish.", id };
+    const created = d.entry === "free" ? "Free event created as a draft with a Free entry ticket. Publish when ready." : "Event created as a draft. Add ticket types, then publish.";
+    return { ok: true, message: d.id ? "Event saved." : created, id };
   } catch (e) {
     const err = fromDatabaseError(e);
     return fail(/unique|duplicate/i.test(err.message) ? "That web address is taken. Choose another." : err.message);
@@ -214,4 +223,71 @@ export async function statsAction(eventId: string): Promise<CheckInStats | null>
   const actor = await live();
   if (!actor) return null;
   return checkInStats(actor, eventId).catch(() => null);
+}
+
+// ---------------------------------------------------------------- vendors (EVT-201..204)
+
+const slotInput = z.object({
+  id: z.union([z.literal(""), z.uuid()]),
+  eventId: z.uuid(),
+  name: z.string().trim().min(1, "Name the space, like A1 or Stall 4.").max(60),
+  description: z.string().trim().max(200),
+  fee: z.string().trim(),
+  hasPower: z.enum(["on"]).optional(),
+  active: z.enum(["on"]).optional(),
+});
+
+export async function saveSlotAction(_: EventsState, form: FormData): Promise<EventsState> {
+  const parsed = slotInput.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return fail(CHECK, fieldErrors(parsed.error.issues));
+  const d = parsed.data;
+  const feeKobo = d.fee === "" || d.fee === "0" ? 0n : parseNairaInput(d.fee);
+  if (feeKobo === null) return fail(CHECK, { fee: "Enter the fee in naira, like 50,000, or 0 for free." });
+  const actor = await live();
+  if (!actor) return fail(NOT_STAFF);
+  try {
+    await saveVendorSlot(actor, { id: d.id || null, eventId: d.eventId, name: d.name, description: d.description, hasPower: d.hasPower === "on", feeKobo,
+      active: d.id ? d.active === "on" : true });
+    revalidatePath(`/admin/events/${d.eventId}/vendors`);
+    return { ok: true, message: d.id ? "Space saved." : `Space ${d.name} added.` };
+  } catch (e) {
+    return fail(fromDatabaseError(e).message);
+  }
+}
+
+export async function vendorsOpenAction(form: FormData): Promise<void> {
+  const id = z.uuid().safeParse(form.get("eventId"));
+  const actor = await live();
+  if (!id.success || !actor) return;
+  await setVendorsOpen(actor, id.data, form.get("open") === "1").catch(() => {});
+  revalidatePath(`/admin/events/${id.data}/vendors`);
+}
+
+const VENDOR_DONE: Record<string, string> = {
+  under_review: "Marked as under review.",
+  approved: "Approved. The space is held and the pay link is on its way.",
+  rejected: "Declined. We emailed them.",
+  space_assigned: "Space assigned. We emailed them.",
+  completed: "Marked as completed.",
+  cancelled: "Cancelled. The space is free again.",
+  refunded: "Marked as refunded. The space is free again.",
+};
+
+export async function decideVendorAction(_: EventsState, form: FormData): Promise<EventsState> {
+  const id = z.uuid().safeParse(form.get("id"));
+  const eventId = z.uuid().safeParse(form.get("eventId"));
+  const to = z.enum(["under_review", "approved", "rejected", "space_assigned", "completed", "cancelled", "refunded"]).safeParse(form.get("to"));
+  const slot = z.union([z.literal(""), z.uuid()]).safeParse(form.get("slotId") ?? "");
+  const note = String(form.get("note") ?? "").trim().slice(0, 500);
+  if (!id.success || !eventId.success || !to.success || !slot.success) return fail("Choose what to do.");
+  const actor = await live();
+  if (!actor) return fail(NOT_STAFF);
+  try {
+    await decideVendor(actor, id.data, to.data, slot.data || null, note || null, await deps());
+    kickNotifications();
+    revalidatePath(`/admin/events/${eventId.data}/vendors`);
+    return { ok: true, message: VENDOR_DONE[to.data]! };
+  } catch (e) {
+    return fail(fromDatabaseError(e).message);
+  }
 }

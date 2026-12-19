@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sweepTickets } from "@/domain/evt/tickets";
+import { sweepVendors } from "@/domain/evt/vendors";
 import { runNotificationWorker } from "@/domain/ntf/worker";
 import { sweepHerHaven } from "@/domain/ops/herhaven";
 import { sweepRegistrations } from "@/domain/ops/training";
@@ -25,8 +26,11 @@ export async function GET(request: Request) {
     // EVT-003/005: expire 10 minute ticket holds (stock returns), then send tickets that became valid.
     const tickets = await sweepTickets({ sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" })
       .catch(async (e) => (await alertTech("ticket_sweep", e), null));
+    // EVT-203: release vendor spaces unpaid after 72 hours; bill approvals that missed their billing step.
+    const vendors = await sweepVendors({ sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" })
+      .catch(async (e) => (await alertTech("vendor_sweep", e), null));
     const worker = await runNotificationWorker({ sendPush: webPushSender(), alert: alertTech });
-    return NextResponse.json({ training, herhaven, tickets, worker });
+    return NextResponse.json({ training, herhaven, tickets, vendors, worker });
   } catch (e) {
     await alertTech("notification_worker", e);
     return NextResponse.json({ error: { code: "INTERNAL", message: "The notification worker failed." } }, { status: 500 });

@@ -40,6 +40,7 @@ export default async function EventAdmin({ params }: { params: Promise<{ id: str
         </div>
         <div className="flex flex-wrap gap-2">
           {e.status === "published" && <Link href={`/events/${e.slug}`} className={buttonClass("secondary")}>View public page</Link>}
+          <Link href={`/admin/events/${e.id}/vendors`} className={buttonClass("secondary")}>Vendors</Link>
           <Link href={`/admin/events/${e.id}/check-in`} className={buttonClass("primary")}>Open check-in</Link>
         </div>
       </header>

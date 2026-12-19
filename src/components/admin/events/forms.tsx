@@ -77,6 +77,14 @@ export function EventForm({ units, event }: { units: { id: string; name: string 
           <Input id={id("salesCloseAt")} name="salesCloseAt" type="datetime-local" defaultValue={e?.salesCloseAt} {...err(id("salesCloseAt"), f.salesCloseAt)} />
         </Field>
       </div>
+      {!e && (
+        <Field id={id("entry")} label="Entry" hint="Free events still take a name per person, so the door has a list.">
+          <Select id={id("entry")} name="entry" defaultValue="free">
+            <option value="free">Free, registration required</option>
+            <option value="paid">Paid tickets</option>
+          </Select>
+        </Field>
+      )}
       <Field id={id("capacity")} label="Venue capacity" hint="A hard cap across every ticket type." error={f.capacity}>
         <Input id={id("capacity")} name="capacity" type="number" min={1} inputMode="numeric" defaultValue={e?.capacity ?? 300} className="max-w-48" {...err(id("capacity"), f.capacity)} />
       </Field>

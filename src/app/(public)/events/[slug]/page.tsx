@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventView } from "@/components/public/events/event-view";
 import { demoConference } from "@/content/demo-events";
+import { getPublicVendorInfo } from "@/domain/evt/vendors";
 import { getPublicEvent } from "@/domain/evt/tickets";
 import { databaseConfigured } from "@/lib/db/server";
 import { demoAllowed } from "@/lib/demo";
@@ -31,5 +32,6 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const code = (await searchParams).code?.slice(0, 64) || null;
   const { event, demo } = await load(slug, code);
   if (!event) notFound();
-  return <EventView event={event} accessCode={code} demo={demo} eyebrow="Event tickets" />;
+  const vendorsOpen = demo || Boolean((await getPublicVendorInfo(event.slug).catch(() => null))?.open);
+  return <EventView event={event} accessCode={code} demo={demo} eyebrow="Event tickets" vendorsOpen={vendorsOpen} />;
 }

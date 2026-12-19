@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EventView } from "@/components/public/events/event-view";
 import { PageHero } from "@/components/public/page-hero";
 import { demoConference } from "@/content/demo-events";
+import { getPublicVendorInfo } from "@/domain/evt/vendors";
 import { getPublicEvent, listPublicEvents } from "@/domain/evt/tickets";
 import { databaseConfigured } from "@/lib/db/server";
 import { demoAllowed } from "@/lib/demo";
@@ -26,7 +27,10 @@ export default async function ConferencePage({ searchParams }: { searchParams: P
     event = demoConference;
     demo = true;
   }
-  if (event) return <EventView event={event} accessCode={code} demo={demo} eyebrow="HerHaven Conference" />;
+  if (event) {
+    const vendorsOpen = demo || Boolean((await getPublicVendorInfo(event.slug).catch(() => null))?.open);
+    return <EventView event={event} accessCode={code} demo={demo} eyebrow="HerHaven Conference" vendorsOpen={vendorsOpen} />;
+  }
   return (
     <>
       <PageHero index="04" label="HerHaven Conference" title={["The next edition ", { em: "is on its way." }]}

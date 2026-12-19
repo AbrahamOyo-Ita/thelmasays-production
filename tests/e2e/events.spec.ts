@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // Preview mode: a labelled demo conference; the order endpoint validates and stores nothing.
-test("EVT-001..004: the conference page sells tickets with a name per attendee", async ({ page }) => {
+test("EVT-001..004, EVT-007: the free conference takes registrations with a name per attendee", async ({ page }) => {
   await page.goto("/herhaven");
   await page.getByRole("link", { name: "See dates and tickets" }).click();
   await expect(page).toHaveURL(/\/herhaven\/conference$/);
@@ -10,20 +10,19 @@ test("EVT-001..004: the conference page sells tickets with a name per attendee",
   await expect(page.getByText("Demo content").first()).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-  await page.getByRole("button", { name: "One more Standard" }).click();
-  await page.getByRole("button", { name: "One more Standard" }).click();
+  await page.getByRole("button", { name: "One more Free entry" }).click();
+  await page.getByRole("button", { name: "One more Free entry" }).click();
   await expect(page.getByText("2 tickets")).toBeVisible();
-  await expect(page.getByText("₦50,000")).toBeVisible();
-  await expect(page.getByLabel("Standard 2: name")).toBeVisible();
+  await expect(page.getByLabel("Free entry 2: name")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-  await page.getByRole("button", { name: "Hold my tickets and pay" }).click();
+  await page.getByRole("button", { name: "Get my tickets" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Some details need another look" })).toBeVisible();
 
   await page.getByLabel("Full name").fill("Demo Buyer");
   await page.getByLabel("Email", { exact: true }).fill("demo.buyer@example.com");
-  await page.getByLabel("Standard 2: name").fill("Demo Friend");
-  await page.getByRole("button", { name: "Hold my tickets and pay" }).click();
+  await page.getByLabel("Free entry 2: name").fill("Demo Friend");
+  await page.getByRole("button", { name: "Get my tickets" }).click();
   await expect(page.getByRole("heading", { name: "See you at HerHaven Conference." })).toBeFocused();
   await expect(page.getByText(/TK-[2-9A-Z]{5}/)).toBeVisible();
   await expect(page.getByText("Demo content: nothing was stored and no email was sent.")).toBeVisible();
@@ -59,4 +58,25 @@ test("EVT-001: admin events explains it opens once connected and is in More", as
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.goto("/admin/more");
   await expect(page.getByRole("link", { name: "Events" })).toBeVisible();
+});
+
+test("EVT-201: vendors apply from the event page, with documents optional", async ({ page }) => {
+  await page.goto("/herhaven/conference");
+  await page.getByRole("link", { name: /Sell at this event/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sell at");
+  await expect(page.getByText("Demo content").first()).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Send my vendor application" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Some details need another look" })).toBeVisible();
+  await expect(page.getByText("Enter your business name.")).toBeVisible();
+
+  await page.getByLabel("Business name").fill("Demo Bakes");
+  await page.getByLabel("What you sell").selectOption("food");
+  await page.getByLabel("Products").fill("Cakes and small chops");
+  await page.getByLabel("Full name").fill("Demo Vendor");
+  await page.getByLabel("Email", { exact: true }).fill("demo.vendor@example.com");
+  await page.getByRole("button", { name: "Send my vendor application" }).click();
+  await expect(page.getByRole("heading", { name: "Thank you. We have your application." })).toBeFocused();
+  await expect(page.getByText(/VD-[2-9A-Z]{5}/)).toBeVisible();
 });
