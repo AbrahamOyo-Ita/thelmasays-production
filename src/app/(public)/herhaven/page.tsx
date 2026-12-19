@@ -74,6 +74,20 @@ export default async function HerHavenPage() {
         )}
       </section>
 
+      <section aria-labelledby="conf-title" className="container-x pb-[var(--section-y)]">
+        <div className="relative overflow-hidden rounded-media bg-burgundy-900 p-8 text-white md:p-14">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-20 size-96 rounded-full bg-burgundy-700/60 blur-3xl" />
+          <div className="relative max-w-2xl">
+            <p className="eyebrow text-pink-100">Once a year</p>
+            <h2 id="conf-title" className="mt-3 font-display text-[2.25rem] leading-[1.05] tracking-[-0.02em] md:text-[3.5rem]">
+              The HerHaven <em className="serif-em text-pink-300">Conference.</em>
+            </h2>
+            <p className="mt-4 text-pink-100">A day of talks, workshops and honest conversations. Dates, venue and tickets live on one page that always shows the next edition.</p>
+            <Link href="/herhaven/conference" className={buttonClass("inverse", "md", "mt-7")}>See dates and tickets</Link>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="how-title" className="container-x pb-[var(--section-y-lg)]">
         <h2 id="how-title" className="text-h3">How applying works</h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

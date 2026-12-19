@@ -4,11 +4,13 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { payLinkForMyInvoice } from "@/domain/crm/portal";
+import { resendMyTickets } from "@/domain/evt/tickets";
 import { withdrawMyApplication } from "@/domain/ops/herhaven";
 import { kickNotifications } from "@/domain/ntf/kick";
 import { markCustomerInboxRead } from "@/domain/ntf/inbox";
 import { getCustomerSession } from "@/lib/auth/customer";
 import { DomainError } from "@/lib/db/errors";
+import { emailConfigured, sendEmail } from "@/lib/email";
 
 /** "Pay now": issue a fresh private link for the customer's own invoice and go to the pay page. Amounts come from the invoice. */
 export async function payInvoiceAction(form: FormData): Promise<void> {
@@ -48,4 +50,20 @@ export async function withdrawApplicationAction(form: FormData): Promise<void> {
   kickNotifications();
   revalidatePath("/account", "layout");
   redirect("/account?withdraw=done");
+}
+
+/** EVT-005: send my tickets again with fresh codes. Earlier QR codes stop working. */
+export async function resendMyTicketsAction(form: FormData): Promise<void> {
+  const s = await getCustomerSession();
+  if (s.mode !== "live") redirect("/account");
+  const id = z.uuid().safeParse(form.get("orderId"));
+  if (!id.success) redirect("/account?tickets=failed");
+  let n = 0;
+  try {
+    n = await resendMyTickets(s.actor, id.data, { sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" });
+  } catch (e) {
+    if (e instanceof DomainError) redirect("/account?tickets=failed");
+    throw e;
+  }
+  redirect(n ? "/account?tickets=sent" : "/account?tickets=failed");
 }

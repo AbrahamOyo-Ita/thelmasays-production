@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { payInvoiceAction, withdrawApplicationAction } from "./actions";
+import { payInvoiceAction, resendMyTicketsAction, withdrawApplicationAction } from "./actions";
 import { APPLICATION_STATUS, ENQUIRY_STATUS, ENQUIRY_STEPS, PAYMENT_STATUS, REGISTRATION_STATUS, serviceLabel } from "@/components/account/labels";
 import { one, type Search } from "@/components/account/heading";
 import { AdminIcon, type IconName } from "@/components/admin/icons";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";
 import { demoPortal } from "@/content/demo-account";
+import { listMyOrders, type MyOrder } from "@/domain/evt/tickets";
 import { claimAndLoadPortal, type Portal, type PortalApplication, type PortalEnquiry, type PortalInvoice, type PortalRegistration } from "@/domain/crm/portal";
 import { requireCustomer } from "@/lib/auth/customer";
 import { cn } from "@/lib/cn";
@@ -37,11 +38,12 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
   }
   const demo = s.mode === "demo";
   const portal: Portal = demo ? demoPortal : await claimAndLoadPortal(s.actor);
+  const orders: MyOrder[] = demo ? [] : await listMyOrders(s.actor).catch(() => []);
   const toPay = portal.invoices.filter((i) => BigInt(i.outstandingKobo) > 0n);
   const settled = portal.invoices.filter((i) => BigInt(i.outstandingKobo) <= 0n);
   const owed = toPay.reduce((sum, i) => sum + BigInt(i.outstandingKobo), 0n);
   const open = portal.enquiries.filter((e) => e.status !== "won" && e.status !== "lost");
-  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length === 0;
+  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length + orders.length === 0;
   const first = portal.name?.split(/\s+/)[0];
 
   return (
@@ -69,6 +71,8 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
 
       {one(q.pay) === "settled" && <Notice tone="success">That invoice is already paid in full. Nothing more to do.</Notice>}
       {one(q.pay) === "missing" && <Notice tone="warning">We could not open that invoice. Refresh this page and try again, or message us.</Notice>}
+      {one(q.tickets) === "sent" && <Notice tone="success">Your tickets are on their way to your email. Earlier QR codes no longer work.</Notice>}
+      {one(q.tickets) === "failed" && <Notice tone="warning">We could not resend those tickets. Refresh this page and try again, or message us.</Notice>}
       {one(q.withdraw) === "done" && <Notice tone="success">Your application is withdrawn. Any unpaid invoice for it is cancelled.</Notice>}
       {one(q.withdraw) === "failed" && <Notice tone="warning">We could not withdraw that application. If you have paid, message us about a refund.</Notice>}
 
@@ -108,6 +112,13 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
                 </ul>
               )}
             </Panel>
+            {orders.length > 0 && (
+              <Panel title="Tickets" icon="ticket" count={orders.length}>
+                <ul className="flex flex-col gap-3">
+                  {orders.map((o) => <OrderCard key={o.id} order={o} />)}
+                </ul>
+              </Panel>
+            )}
             {portal.applications.length > 0 && (
               <Panel title="HerHaven" icon="sparkle" count={portal.applications.length}>
                 <ul className="flex flex-col gap-3">
@@ -277,6 +288,37 @@ function ApplicationCard({ application: a, demo }: { application: PortalApplicat
             <Button type="submit" variant="destructive">Withdraw {a.reference}</Button>
           </form>
         </details>
+      )}
+    </li>
+  );
+}
+
+const ORDER: Record<string, { tone: "success" | "warning" | "info" | "danger" | "neutral"; label: string; next: string }> = {
+  reserved: { tone: "warning", label: "Held", next: "Pay before the hold runs out to keep these tickets. Use Pay above." },
+  awaiting_review: { tone: "info", label: "Checking payment", next: "Your tickets are kept while we confirm your payment." },
+  confirmed: { tone: "success", label: "Confirmed", next: "Your tickets are in your email. Each QR code works once." },
+  cancelled: { tone: "danger", label: "Cancelled", next: "This order was cancelled." },
+};
+
+function OrderCard({ order: o }: { order: MyOrder }) {
+  const s = ORDER[o.status] ?? ORDER.confirmed!;
+  return (
+    <li className="rounded-card bg-porcelain p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">{o.event}</p>
+          <p className="text-small text-grey-500">{formatDate(o.startsAt)}, {formatTime(o.startsAt)} · {o.tickets || ""}{o.tickets ? (o.tickets === 1 ? " ticket · " : " tickets · ") : ""}<span className="tabular">{o.reference}</span></p>
+        </div>
+        <StatusBadge status={s.tone}>{s.label}</StatusBadge>
+      </div>
+      <p className="mt-2 text-small text-grey-700">{s.next}</p>
+      {o.status === "confirmed" && o.startsAt > new Date() && (
+        <form action={resendMyTicketsAction} className="mt-1">
+          <input type="hidden" name="orderId" value={o.id} />
+          <button type="submit" className="inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+            Email my tickets again<span className="sr-only"> for {o.reference}</span>
+          </button>
+        </form>
       )}
     </li>
   );

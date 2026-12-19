@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PayByTransfer } from "@/components/pay/pay-by-transfer";
 import { Wordmark } from "@/components/public/wordmark";
 import { DemoLabel, StatusBadge, type Status } from "@/components/ui/labels";
+import { orderForInvoice } from "@/domain/evt/tickets";
 import { getGuestInvoice, type GuestInvoice } from "@/domain/fin/bank-transfers";
 import { formatDay, registrationForInvoice } from "@/domain/ops/training";
 import { databaseConfigured } from "@/lib/db/server";
@@ -49,6 +50,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const paid = BigInt(inv.totalKobo) - BigInt(inv.outstandingKobo);
   // Training (TRN-002): say how long the seat is held, so nobody pays for a seat that is gone.
   const seat = demo ? null : await registrationForInvoice(inv.invoiceId).catch(() => null);
+  // Tickets (EVT-003): the same, for a 10 minute ticket hold.
+  const order = demo || seat ? null : await orderForInvoice(inv.invoiceId).catch(() => null);
 
   return (
     <main className="min-h-svh bg-porcelain py-10">
@@ -67,6 +70,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             <StatusBadge status={pay.tone}>{pay.label}</StatusBadge>
           </div>
           {seat && <SeatNotice seat={seat} />}
+          {order && <TicketNotice order={order} />}
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t hairline pt-6">
             <div>
               <dt className="text-small text-grey-500">To pay now</dt>
@@ -84,7 +88,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             outstandingKobo={inv.outstandingKobo}
             accounts={inv.accounts}
             transfers={inv.transfers}
-            autoOpen={open === "1" && seat?.status !== "expired" && seat?.status !== "cancelled"}
+            autoOpen={open === "1" && seat?.status !== "expired" && seat?.status !== "cancelled" && order?.status !== "expired" && order?.status !== "cancelled"}
           />
           <a href={whatsappLink(`Hello ${inv.unitName}, I have a question about invoice ${inv.number}.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
             Questions? Message us on WhatsApp
@@ -111,6 +115,25 @@ function SeatNotice({ seat }: { seat: NonNullable<Awaited<ReturnType<typeof regi
     <div className={`mt-6 rounded-card p-4 text-small ${good ? "bg-success-50 text-success-700" : seat.status === "expired" || seat.status === "cancelled" ? "bg-danger-50 text-danger-700" : "bg-pink-50 text-grey-950"}`}>
       <p className="font-semibold">{what}</p>
       <p className="mt-1">{text[seat.status] ?? ""} Reference {seat.reference}.</p>
+    </div>
+  );
+}
+
+function TicketNotice({ order }: { order: NonNullable<Awaited<ReturnType<typeof orderForInvoice>>> }) {
+  const what = `${order.tickets} ${order.tickets === 1 ? "ticket" : "tickets"} for ${order.eventName}, ${formatDate(order.startsAt)}`;
+  const text: Record<string, string> = {
+    reserved: order.expiresAt ? `Your tickets are held until ${formatTime(order.expiresAt)}. Upload your receipt before then and they stay yours while we check.` : "Your tickets are held.",
+    awaiting_review: "Your tickets are kept while we confirm your payment.",
+    confirmed: "Paid. Your tickets are in your email.",
+    expired: "The hold on these tickets ran out. Message us before paying so we can check tickets are still available.",
+    cancelled: "This order was cancelled. Message us if you have questions.",
+  };
+  const good = order.status === "confirmed";
+  const bad = order.status === "expired" || order.status === "cancelled";
+  return (
+    <div className={`mt-6 rounded-card p-4 text-small ${good ? "bg-success-50 text-success-700" : bad ? "bg-danger-50 text-danger-700" : "bg-pink-50 text-grey-950"}`}>
+      <p className="font-semibold">{what}</p>
+      <p className="mt-1">{text[order.status] ?? ""} Order {order.reference}.</p>
     </div>
   );
 }

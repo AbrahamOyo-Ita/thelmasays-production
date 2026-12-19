@@ -10,6 +10,7 @@ const routes: { path: string; priority: number; freq: MetadataRoute.Sitemap[numb
   { path: "/services/crystal-clean", priority: 0.8, freq: "monthly" },
   { path: "/services/training", priority: 0.7, freq: "weekly" },
   { path: "/herhaven", priority: 0.7, freq: "weekly" },
+  { path: "/herhaven/conference", priority: 0.7, freq: "weekly" },
   { path: "/services/crystal-clean/request", priority: 0.6, freq: "yearly" },
   { path: "/contact", priority: 0.5, freq: "yearly" },
 ];

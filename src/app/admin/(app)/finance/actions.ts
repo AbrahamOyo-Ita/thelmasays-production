@@ -10,6 +10,7 @@ import { DomainError, fromDatabaseError } from "@/lib/db/errors";
 import { sendEmail } from "@/lib/email";
 import { parseNairaInput } from "@/lib/money";
 import { approveTransfer, issuePayLink, rejectTransfer, saveBankAccount } from "@/domain/fin/bank-transfers";
+import { kickTickets } from "@/domain/evt/kick";
 import { kickNotifications } from "@/domain/ntf/kick";
 
 export type FinanceState = { ok: boolean; message: string; fields?: Record<string, string>; link?: string; at: number } | null;
@@ -50,6 +51,7 @@ export async function approveTransferAction(_: FinanceState, form: FormData): Pr
       { sendEmail, origin: await origin() },
     );
     kickNotifications();
+    kickTickets();
     revalidatePath("/admin/finance");
     revalidatePath("/admin");
     const extra = r.excessKobo > 0n ? " More than was owed arrived: the extra is waiting in payment exceptions." : "";
