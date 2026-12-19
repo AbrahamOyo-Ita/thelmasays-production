@@ -1,4 +1,6 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
+import { publishDueArticles } from "@/domain/cms/articles";
 import { sweepTickets } from "@/domain/evt/tickets";
 import { sweepVendors } from "@/domain/evt/vendors";
 import { runNotificationWorker } from "@/domain/ntf/worker";
@@ -29,8 +31,13 @@ export async function GET(request: Request) {
     // EVT-203: release vendor spaces unpaid after 72 hours; bill approvals that missed their billing step.
     const vendors = await sweepVendors({ sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" })
       .catch(async (e) => (await alertTech("vendor_sweep", e), null));
+    // WEB-002: publish scheduled articles, then refresh the pages that list them.
+    const articles = await publishDueArticles().catch(async (e) => (await alertTech("article_publish", e), [] as string[]));
+    if (articles.length) {
+      for (const p of ["/", "/insights", "/sitemap.xml", ...articles.map((s) => `/insights/${s}`)]) revalidatePath(p);
+    }
     const worker = await runNotificationWorker({ sendPush: webPushSender(), alert: alertTech });
-    return NextResponse.json({ training, herhaven, tickets, vendors, worker });
+    return NextResponse.json({ training, herhaven, tickets, vendors, articles: articles.length, worker });
   } catch (e) {
     await alertTech("notification_worker", e);
     return NextResponse.json({ error: { code: "INTERNAL", message: "The notification worker failed." } }, { status: 500 });

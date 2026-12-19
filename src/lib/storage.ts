@@ -67,3 +67,60 @@ export function getFileStore(): FileStore | null {
   if (demoAllowed()) return (preview ??= memoryStore());
   return null;
 }
+
+/**
+ * D-045: public media (article covers). Files live in the public `public-media` bucket under random names and are
+ * served through /api/media with long caching, so next/image can resize them. Only staff with content rights upload.
+ */
+export interface MediaStore {
+  readonly kind: "supabase" | "memory";
+  put(path: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  get(path: string): Promise<{ bytes: Uint8Array; type: string } | null>;
+}
+
+const MEDIA_BUCKET = "public-media";
+
+export function supabaseMediaStore(url: string, serviceKey: string): MediaStore {
+  const auth = { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
+  return {
+    kind: "supabase",
+    async put(path, bytes, contentType) {
+      const res = await fetch(`${url}/storage/v1/object/${MEDIA_BUCKET}/${path}`, {
+        method: "POST",
+        headers: { ...auth, "content-type": contentType, "x-upsert": "false", "cache-control": "max-age=31536000" },
+        body: Buffer.from(bytes),
+        signal: AbortSignal.timeout(20_000),
+      }).catch(() => null);
+      if (!res?.ok) throw new DomainError("SERVICE_UNAVAILABLE", "We could not save the image. Try again in a minute.");
+    },
+    async get(path) {
+      const res = await fetch(`${url}/storage/v1/object/public/${MEDIA_BUCKET}/${path}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+      if (!res?.ok) return null;
+      return { bytes: new Uint8Array(await res.arrayBuffer()), type: res.headers.get("content-type") ?? "application/octet-stream" };
+    },
+  };
+}
+
+export function memoryMediaStore(): MediaStore & { files: Map<string, { bytes: Uint8Array; type: string }> } {
+  const files = new Map<string, { bytes: Uint8Array; type: string }>();
+  return {
+    kind: "memory",
+    files,
+    async put(path, bytes, type) {
+      files.set(path, { bytes, type });
+    },
+    async get(path) {
+      return files.get(path) ?? null;
+    },
+  };
+}
+
+let previewMedia: ReturnType<typeof memoryMediaStore> | undefined;
+
+export function getMediaStore(): MediaStore | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (url && key) return supabaseMediaStore(url, key);
+  if (demoAllowed()) return (previewMedia ??= memoryMediaStore());
+  return null;
+}

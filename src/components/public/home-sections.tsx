@@ -1,10 +1,11 @@
+import { ArticleCardView } from "@/components/public/articles";
+import type { ArticleCard } from "@/domain/cms/articles";
 import Link from "next/link";
-import { demoInsights, demoStats, demoTestimonials } from "@/content/demo";
-import { DemoLabel, SectionLabel, Tag } from "@/components/ui/labels";
+import { demoStats, demoTestimonials } from "@/content/demo";
+import { DemoLabel, SectionLabel } from "@/components/ui/labels";
 import { ButtonLink } from "@/components/ui/button";
 import { SplitWords } from "@/components/motion/split-words";
 import { CountUp } from "@/components/motion/count-up";
-import { AbstractArt } from "./art";
 import { SubscribeForm } from "./subscribe-form";
 
 export function FeaturedWork() {
@@ -136,7 +137,7 @@ export function Testimonials() {
   );
 }
 
-export function Insights() {
+export function Insights({ articles, demo }: { articles: ArticleCard[]; demo: boolean }) {
   return (
     <section aria-labelledby="insights-title" className="section-y-lg border-t hairline">
       <div className="container-x">
@@ -145,24 +146,16 @@ export function Insights() {
             <SectionLabel index="05">Insights</SectionLabel>
             <SplitWords as="h2" id="insights-title" className="mt-6 text-h1" parts={["Notes from ", { em: "the work." }]} />
           </div>
-          <DemoLabel />
+          <div className="flex items-center gap-4">
+            {demo && <DemoLabel />}
+            {articles.length > 0 && <Link href="/insights" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">All articles</Link>}
+          </div>
         </div>
-        <ul className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-          {demoInsights.map((a, i) => (
-            <li key={a.title} data-reveal style={{ ["--i" as string]: i }}>
-              <Link href="/insights" className="group block">
-                <div className="aspect-[4/3] overflow-hidden rounded-media">
-                  <AbstractArt tint={(["porcelain", "blush", "pink"] as const)[i] ?? "pink"} variant={(["bands", "arch", "orb"] as const)[i] ?? "arch"} className="transition-transform duration-[800ms] ease-out group-hover:scale-[1.04]" />
-                </div>
-                <div className="mt-5 flex items-center gap-3 text-small text-grey-500">
-                  <Tag>{a.tag}</Tag>
-                  <span>{a.read}</span>
-                </div>
-                <h3 className="mt-3 text-h3 text-grey-950 transition-colors group-hover:text-burgundy-700">{a.title}</h3>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {articles.length > 0 && (
+          <ul className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+            {articles.slice(0, 3).map((a, i) => <li key={a.slug}><ArticleCardView article={a} index={i} /></li>)}
+          </ul>
+        )}
         <div className="mt-20 grid-12 items-center gap-y-8 border-t hairline pt-14">
           <div className="col-span-12 md:col-span-5">
             <h3 className="text-h2">

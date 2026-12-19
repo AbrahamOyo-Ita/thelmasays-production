@@ -38,6 +38,10 @@ Actions that create alerts also start the worker straight away, so the cron is t
 Create one **private** bucket named `private-files` (Storage, New bucket, Public off). Receipts are saved under
 `receipts/` with the service role key and shown to staff through 5 minute signed links. Uploads are capped at 4 MB.
 
+Create a second bucket named `public-media` with **Public on** (D-045). Article covers are saved under `articles/` with random
+names by the service role only; the site serves them through `/api/media/...` with a one-year cache. Set the bucket's
+allowed MIME types to `image/jpeg, image/png, image/webp` and its file size limit to 4 MB.
+
 ## Authentication settings
 
 - **Sign-ups:** keep email sign-up on (invited staff create their account through `/admin/invite`). Turn off every provider we do not use.

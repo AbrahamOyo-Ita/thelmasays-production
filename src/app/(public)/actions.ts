@@ -12,15 +12,25 @@ import { demoCohorts } from "@/content/demo-training";
 import { registerForCohort } from "@/domain/ops/training";
 import { registrationSchema, type RegistrationResult } from "@/domain/ops/training-schema";
 import { fromDatabaseError } from "@/lib/db/errors";
+import { subscribe } from "@/domain/cms/articles";
 import { emailConfigured, sendEmail, type SendEmail } from "@/lib/email";
 
 export type SubscribeState = { status: "idle" } | { status: "success" } | { status: "error"; message: string };
 
-/** WEB-011 (Sprint 0): validate only. Week 2 stores a pending subscriber and sends the double opt-in email. */
+/** WEB-011: stores a pending subscriber with the policy version and sends the confirm email (double opt-in). */
 export async function subscribeAction(_prev: SubscribeState, form: FormData): Promise<SubscribeState> {
-  const parsed = z.email().safeParse(String(form.get("email") ?? "").trim().toLowerCase());
+  const parsed = z.email().max(200).safeParse(String(form.get("email") ?? "").trim().toLowerCase());
   if (!parsed.success) return { status: "error", message: "Enter a valid email address, like you@example.com." };
-  return { status: "success" };
+  if (String(form.get("company") ?? "")) return { status: "success" }; // Honeypot: bots fill hidden fields.
+  if (!databaseConfigured()) return demoAllowed() ? { status: "success" } : { status: "error", message: "Sign-up is not available right now. Try again later." };
+  try {
+    const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+    await subscribe(parsed.data, "insights", { sendEmail: safeSend, origin });
+    return { status: "success" };
+  } catch (error) {
+    console.error("newsletter sign-up failed", fromDatabaseError(error).code);
+    return { status: "error", message: "We could not sign you up just now. Try again in a minute." };
+  }
 }
 
 export type CleaningResult =

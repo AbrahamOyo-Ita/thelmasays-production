@@ -126,11 +126,5 @@ export const demoTestimonials = [
   { quote: "Three sessions in and I had the plan I had been circling for two years. Clear, kind and very direct.", who: "Demo client", role: "Founder, Abuja" },
 ];
 
-export const demoInsights = [
-  { title: "How to brief a host so your event runs on time", tag: "Events", read: "5 min read" },
-  { title: "The hiring checklist we give every employer", tag: "Recruitment", read: "7 min read" },
-  { title: "What a deep clean actually covers", tag: "Crystal Clean", read: "4 min read" },
-];
-
 /** CLN-003 demo service areas. Real list comes from config once Thelma confirms D4. */
 export const demoServiceAreas = ["Calabar Municipal", "Calabar South", "Akpabuyo", "Odukpani"];

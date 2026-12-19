@@ -4,6 +4,7 @@ import { ProofMarquee } from "@/components/public/proof-marquee";
 import { Businesses } from "@/components/public/businesses";
 import { FeaturedWork, Insights, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
 import { JsonLd } from "@/components/public/json-ld";
+import { loadArticles } from "@/domain/cms/public-articles";
 import { ld, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -11,7 +12,11 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-export default function HomePage() {
+/** WEB-014: the three latest articles refresh on publish and at least every 10 minutes. */
+export const revalidate = 600;
+
+export default async function HomePage() {
+  const insights = await loadArticles({ limit: 3 });
   return (
     <>
       <IntroCurtain />
@@ -23,7 +28,7 @@ export default function HomePage() {
       <Upcoming />
       <Stats />
       <Testimonials />
-      <Insights />
+      <Insights articles={insights.articles} demo={insights.demo} />
     </>
   );
 }
