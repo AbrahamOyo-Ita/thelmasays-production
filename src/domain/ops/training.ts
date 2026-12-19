@@ -139,7 +139,7 @@ export async function listProgrammes(actor: UserActor): Promise<{ programmes: Pr
   return withTx(actor, async (tx) => {
     const programmes = (await tx.query<{ id: string; business_unit_id: string; unit_name: string; slug: string; title: string; summary: string; status: string }>(
       `select p.id, p.business_unit_id, u.name as unit_name, p.slug, p.title, p.summary, p.status::text
-       from ops.programmes p join core.business_units u on u.id = p.business_unit_id order by p.status = 'archived', p.title`)).rows;
+       from ops.programmes p join core.business_units u on u.id = p.business_unit_id where p.kind = 'training' order by p.status = 'archived', p.title`)).rows;
     const cohorts = (await tx.query<{ id: string; programme_id: string; name: string; starts_on: Date | string; ends_on: Date | string; schedule: string; location: string;
       capacity: number; fee_kobo: string; status: string; taken: number; confirmed: number; waitlisted: number; registration_closes_at: Date | null }>(
       `select c.id, c.programme_id, c.name, c.starts_on, c.ends_on, c.schedule, c.location, c.capacity, c.fee_kobo, c.status::text,
@@ -191,9 +191,10 @@ export async function getCohort(actor: UserActor, id: string) {
   });
 }
 
-export async function saveProgramme(actor: UserActor, p: { id: string | null; unitId: string; slug: string; title: string; summary: string }): Promise<string> {
+export async function saveProgramme(actor: UserActor, p: { id: string | null; unitId: string; slug: string; title: string; summary: string; kind?: string }): Promise<string> {
   return withTx(actor, async (tx) =>
-    (await tx.query<{ id: string }>("select ops.fn_save_programme($1, $2, $3, $4, $5) as id", [p.id, p.unitId, p.slug, p.title, p.summary])).rows[0]!.id,
+    (await tx.query<{ id: string }>("select ops.fn_save_programme($1, $2, $3, $4, $5, coalesce($6, 'training')::ops.programme_kind) as id",
+      [p.id, p.unitId, p.slug, p.title, p.summary, p.kind ?? null])).rows[0]!.id,
   );
 }
 

@@ -32,7 +32,7 @@ export const adminTabs = [
 ] as const;
 
 /** Business modules (PRD §6: one tap away under More). */
-export const adminModules = [{ label: "Training", href: "/admin/training" }] as const;
+export const adminModules = [{ label: "Training", href: "/admin/training" }, { label: "HerHaven", href: "/admin/herhaven" }] as const;
 
 /** Every section, for the More page. */
 export const adminSidebar = [...adminRail, ...adminModules, ...adminRailFooter].map(({ label, href }) => ({ label, href }));

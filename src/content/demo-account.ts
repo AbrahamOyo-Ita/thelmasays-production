@@ -14,6 +14,9 @@ export const demoPortal: Portal = {
       startsOn: "2027-01-16", endsOn: "2027-02-20", location: "Calabar", invoiceId: "00000000-0000-4000-8000-00000000a001", certificate: null,
     },
   ],
+  applications: [
+    { reference: "HH-DEMO4", status: "under_review", programme: "Demo mentorship programme", kind: "mentorship", cohort: "Demo cohort", startsOn: "2027-03-01", paid: null, createdAt: "2026-12-16T12:00:00Z" },
+  ],
   invoices: [
     {
       id: "00000000-0000-4000-8000-00000000a001", number: "INV-2026-DEMO01", unit: "Training", description: "Demo cohort seat", totalKobo: "6000000",

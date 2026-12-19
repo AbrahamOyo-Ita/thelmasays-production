@@ -10,12 +10,14 @@ export type PortalRegistration = {
   reference: string; status: string; holdExpiresAt: string | null; cohort: string; programme: string; startsOn: string; endsOn: string; location: string; invoiceId: string | null; certificate: string | null;
 };
 export type PortalInvoice = { id: string; number: string; unit: string; description: string; totalKobo: string; outstandingKobo: string; paymentStatus: string; issuedAt: string };
-export type Portal = { name: string | null; enquiries: PortalEnquiry[]; registrations: PortalRegistration[]; invoices: PortalInvoice[] };
+export type PortalApplication = { reference: string; status: string; programme: string; kind: string; cohort: string; startsOn: string; paid: boolean | null; createdAt: string };
+export type Portal = { name: string | null; enquiries: PortalEnquiry[]; registrations: PortalRegistration[]; applications: PortalApplication[]; invoices: PortalInvoice[] };
 
 type Raw = {
   name: string | null;
   enquiries: { reference: string; unit: string; service: string; status: string; created_at: string }[];
   registrations: { reference: string; status: string; hold_expires_at: string | null; cohort: string; programme: string; starts_on: string; ends_on: string; location: string; invoice_id: string | null; certificate?: string | null }[];
+  applications?: { reference: string; status: string; programme: string; kind: string; cohort: string; starts_on: string; paid: boolean | null; created_at: string }[];
   invoices: { id: string; number: string; unit: string; description: string; total_kobo: string; outstanding_kobo: string; payment_status: string; issued_at: string }[];
 };
 
@@ -30,6 +32,9 @@ export async function claimAndLoadPortal(actor: UserActor): Promise<Portal> {
       registrations: raw.registrations.map((r) => ({
         reference: r.reference, status: r.status, holdExpiresAt: r.hold_expires_at, cohort: r.cohort, programme: r.programme, startsOn: r.starts_on,
         endsOn: r.ends_on, location: r.location, invoiceId: r.invoice_id, certificate: r.certificate ?? null,
+      })),
+      applications: (raw.applications ?? []).map((a) => ({
+        reference: a.reference, status: a.status, programme: a.programme, kind: a.kind, cohort: a.cohort, startsOn: a.starts_on, paid: a.paid, createdAt: a.created_at,
       })),
       invoices: raw.invoices.map((i) => ({
         id: i.id, number: i.number, unit: i.unit, description: i.description, totalKobo: i.total_kobo, outstandingKobo: i.outstanding_kobo,

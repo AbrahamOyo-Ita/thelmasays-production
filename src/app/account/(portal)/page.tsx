@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { payInvoiceAction } from "./actions";
-import { ENQUIRY_STATUS, ENQUIRY_STEPS, PAYMENT_STATUS, REGISTRATION_STATUS, serviceLabel } from "@/components/account/labels";
+import { payInvoiceAction, withdrawApplicationAction } from "./actions";
+import { APPLICATION_STATUS, ENQUIRY_STATUS, ENQUIRY_STEPS, PAYMENT_STATUS, REGISTRATION_STATUS, serviceLabel } from "@/components/account/labels";
 import { one, type Search } from "@/components/account/heading";
 import { AdminIcon, type IconName } from "@/components/admin/icons";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";
 import { demoPortal } from "@/content/demo-account";
-import { claimAndLoadPortal, type Portal, type PortalEnquiry, type PortalInvoice, type PortalRegistration } from "@/domain/crm/portal";
+import { claimAndLoadPortal, type Portal, type PortalApplication, type PortalEnquiry, type PortalInvoice, type PortalRegistration } from "@/domain/crm/portal";
 import { requireCustomer } from "@/lib/auth/customer";
 import { cn } from "@/lib/cn";
 import { formatNaira } from "@/lib/money";
@@ -41,7 +41,7 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
   const settled = portal.invoices.filter((i) => BigInt(i.outstandingKobo) <= 0n);
   const owed = toPay.reduce((sum, i) => sum + BigInt(i.outstandingKobo), 0n);
   const open = portal.enquiries.filter((e) => e.status !== "won" && e.status !== "lost");
-  const empty = portal.enquiries.length + portal.registrations.length + portal.invoices.length === 0;
+  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length === 0;
   const first = portal.name?.split(/\s+/)[0];
 
   return (
@@ -69,6 +69,8 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
 
       {one(q.pay) === "settled" && <Notice tone="success">That invoice is already paid in full. Nothing more to do.</Notice>}
       {one(q.pay) === "missing" && <Notice tone="warning">We could not open that invoice. Refresh this page and try again, or message us.</Notice>}
+      {one(q.withdraw) === "done" && <Notice tone="success">Your application is withdrawn. Any unpaid invoice for it is cancelled.</Notice>}
+      {one(q.withdraw) === "failed" && <Notice tone="warning">We could not withdraw that application. If you have paid, message us about a refund.</Notice>}
 
       {empty ? (
         <EmptyState />
@@ -106,6 +108,13 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
                 </ul>
               )}
             </Panel>
+            {portal.applications.length > 0 && (
+              <Panel title="HerHaven" icon="sparkle" count={portal.applications.length}>
+                <ul className="flex flex-col gap-3">
+                  {portal.applications.map((a) => <ApplicationCard key={a.reference} application={a} demo={demo} />)}
+                </ul>
+              </Panel>
+            )}
             {settled.length > 0 && (
               <Panel title="Paid" icon="clock" count={settled.length}>
                 <ul className="flex flex-col divide-y divide-grey-200">
@@ -237,6 +246,37 @@ function RegistrationCard({ registration: r }: { registration: PortalRegistratio
         <Link href={`/verify/${r.certificate}`} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill bg-white px-4 text-small font-semibold text-burgundy-700 shadow-panel hover:bg-pink-50">
           View your certificate <span className="tabular text-grey-500">{r.certificate}</span>
         </Link>
+      )}
+    </li>
+  );
+}
+
+function ApplicationCard({ application: a, demo }: { application: PortalApplication; demo: boolean }) {
+  const base = APPLICATION_STATUS[a.status] ?? APPLICATION_STATUS.submitted!;
+  const label = a.status === "accepted" && a.paid === false ? "Accepted, awaiting payment" : base.label;
+  const next = a.status === "accepted" && a.paid === false ? "Your place is confirmed once the fee is paid. Use Pay above." : base.next;
+  const canWithdraw = ["submitted", "under_review", "waitlisted"].includes(a.status) || (a.status === "accepted" && a.paid !== true);
+  return (
+    <li className="rounded-card bg-porcelain p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold">{a.programme}</p>
+          <p className="text-small text-grey-500">{a.cohort} · starts {day(a.startsOn)} · <span className="tabular">{a.reference}</span></p>
+        </div>
+        <StatusBadge status={a.status === "accepted" && a.paid === false ? "warning" : base.tone}>{label}</StatusBadge>
+      </div>
+      <p className="mt-2 text-small text-grey-700">{next}</p>
+      {canWithdraw && !demo && (
+        <details className="mt-2">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+            Withdraw<span className="sr-only"> application {a.reference}</span>
+          </summary>
+          <form action={withdrawApplicationAction} className="mt-2 flex flex-wrap items-center gap-3">
+            <input type="hidden" name="reference" value={a.reference} />
+            <p className="text-small text-grey-700">This gives up your place or your spot in the queue.</p>
+            <Button type="submit" variant="destructive">Withdraw {a.reference}</Button>
+          </form>
+        </details>
       )}
     </li>
   );

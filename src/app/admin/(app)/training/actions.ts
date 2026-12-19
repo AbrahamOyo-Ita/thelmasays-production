@@ -84,6 +84,7 @@ export async function programmeStatusAction(form: FormData): Promise<void> {
   if (!id.success || !to.success || !actor) return;
   await transitionProgramme(actor, id.data, to.data).catch(() => {});
   revalidatePath("/admin/training");
+  revalidatePath("/admin/herhaven", "layout");
 }
 
 const cohortTo = z.enum(["open", "closed", "running", "completed", "cancelled"]);

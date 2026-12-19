@@ -40,3 +40,12 @@ export const SERVICE_LABEL: Record<string, string> = {
   one_to_one: "One-to-one coaching",
 };
 export const serviceLabel = (key: string) => SERVICE_LABEL[key] ?? key.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+
+export const APPLICATION_STATUS: Record<string, { tone: Status; label: string; next: string }> = {
+  submitted: { tone: "info", label: "Received", next: "A person reads every application. You hear from us by email." },
+  under_review: { tone: "warning", label: "Being reviewed", next: "We are reading your application now." },
+  accepted: { tone: "success", label: "Accepted", next: "Welcome. We will send joining details before the start." },
+  waitlisted: { tone: "neutral", label: "On the waitlist", next: "All places are taken for now. We email you if one opens." },
+  declined: { tone: "neutral", label: "Not this time", next: "Thank you for applying. Future cohorts are listed on the HerHaven page." },
+  withdrawn: { tone: "neutral", label: "Withdrawn", next: "You withdrew this application." },
+};

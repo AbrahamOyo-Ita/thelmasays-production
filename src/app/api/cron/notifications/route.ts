@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runNotificationWorker } from "@/domain/ntf/worker";
+import { sweepHerHaven } from "@/domain/ops/herhaven";
 import { sweepRegistrations } from "@/domain/ops/training";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { alertTech } from "@/lib/alert";
@@ -17,8 +18,11 @@ export async function GET(request: Request) {
     // TRN-002/003 first: expired holds and waitlist offers create events the worker then routes.
     const training = await sweepRegistrations({ sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" })
       .catch(async (e) => (await alertTech("training_sweep", e), null));
+    // HHV-004: bill accepted places that missed their billing step; void invoices for withdrawn places.
+    const herhaven = await sweepHerHaven({ sendEmail: emailConfigured() ? sendEmail : async () => {}, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" })
+      .catch(async (e) => (await alertTech("herhaven_sweep", e), null));
     const worker = await runNotificationWorker({ sendPush: webPushSender(), alert: alertTech });
-    return NextResponse.json({ training, worker });
+    return NextResponse.json({ training, herhaven, worker });
   } catch (e) {
     await alertTech("notification_worker", e);
     return NextResponse.json({ error: { code: "INTERNAL", message: "The notification worker failed." } }, { status: 500 });

@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { payLinkForMyInvoice } from "@/domain/crm/portal";
+import { withdrawMyApplication } from "@/domain/ops/herhaven";
+import { kickNotifications } from "@/domain/ntf/kick";
 import { markCustomerInboxRead } from "@/domain/ntf/inbox";
 import { getCustomerSession } from "@/lib/auth/customer";
 import { DomainError } from "@/lib/db/errors";
@@ -29,4 +31,21 @@ export async function markAccountInboxReadAction(): Promise<void> {
   if (s.mode !== "live") return;
   await markCustomerInboxRead(s.actor);
   revalidatePath("/account", "layout");
+}
+
+/** HHV-003: the applicant may withdraw. A paid place cannot be withdrawn here (the database says so). */
+export async function withdrawApplicationAction(form: FormData): Promise<void> {
+  const s = await getCustomerSession();
+  if (s.mode !== "live") redirect("/account");
+  const ref = z.string().regex(/^[A-Z]{2,3}-[2-9A-Z]{5}$/).safeParse(form.get("reference"));
+  if (!ref.success) redirect("/account?withdraw=failed");
+  try {
+    await withdrawMyApplication(s.actor, ref.data);
+  } catch (e) {
+    if (e instanceof DomainError) redirect("/account?withdraw=failed");
+    throw e;
+  }
+  kickNotifications();
+  revalidatePath("/account", "layout");
+  redirect("/account?withdraw=done");
 }
