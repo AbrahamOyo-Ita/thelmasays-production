@@ -25,6 +25,11 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link className="inline-block py-1.5 text-white transition-colors hover:text-pink-300" href="/account">
+                  Your account
+                </Link>
+              </li>
             </ul>
           </nav>
           <div className="md:col-span-3">

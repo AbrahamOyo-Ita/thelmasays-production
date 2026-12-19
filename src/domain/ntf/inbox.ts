@@ -177,3 +177,44 @@ export async function removeSubscription(actor: UserActor, id: string, reason: "
 export async function removeSubscriptionByEndpoint(actor: UserActor, endpoint: string): Promise<boolean> {
   return withTx(actor, async (tx) => (await tx.query<{ ok: boolean }>("select ntf.fn_remove_push_endpoint($1) as ok", [endpoint])).rows[0]?.ok ?? false);
 }
+
+// ---------------------------------------------------------------- customer inbox (FND-ID-01)
+
+export type CustomerInbox = { items: InboxItem[]; nextCursor: string | null; unread: number };
+
+/** Only customer-audience alerts: a staff member who is also a customer never sees work alerts here. */
+export async function listCustomerInbox(actor: UserActor, cursor?: string): Promise<CustomerInbox> {
+  const c = decodeCursor(cursor);
+  return withTx(actor, async (tx) => {
+    const { rows } = await tx.query<{ id: string; title: string; body: string; unit_name: string | null; priority: Priority; category: string; created_at: Date; read_at: Date | null; opened_at: Date | null }>(
+      `select n.id, n.title, n.body, b.name as unit_name, n.priority, n.category, n.created_at, n.read_at, n.opened_at
+       from ntf.notifications n left join core.business_units b on b.id = n.business_unit_id
+       where n.audience = 'customer' and ($1::timestamptz is null or (n.created_at, n.id) < ($1, $2::uuid))
+       order by n.created_at desc, n.id desc limit ${PAGE + 1}`,
+      [c?.at ?? null, c?.id ?? null],
+    );
+    const unread = Number((await tx.query<{ c: string }>("select count(*) as c from ntf.notifications where audience = 'customer' and read_at is null")).rows[0]?.c ?? 0);
+    const page = rows.slice(0, PAGE);
+    const last = page.at(-1);
+    return {
+      items: page.map((r) => ({
+        id: r.id, title: r.title, body: r.body, unitName: r.unit_name, priority: r.priority, category: r.category,
+        createdAt: r.created_at, readAt: r.read_at, openedAt: r.opened_at, push: "inbox" as const,
+      })),
+      nextCursor: rows.length > PAGE && last ? encodeCursor(last.created_at, last.id) : null,
+      unread,
+    };
+  });
+}
+
+export async function customerUnreadCount(actor: UserActor): Promise<number> {
+  return withTx(actor, async (tx) => Number((await tx.query<{ c: string }>("select count(*) as c from ntf.notifications where audience = 'customer' and read_at is null")).rows[0]?.c ?? 0));
+}
+
+export async function markCustomerInboxRead(actor: UserActor): Promise<number> {
+  return withTx(actor, async (tx) => {
+    const ids = (await tx.query<{ id: string }>("select id from ntf.notifications where audience = 'customer' and read_at is null")).rows.map((r) => r.id);
+    if (ids.length === 0) return 0;
+    return (await tx.query<{ n: number }>("select ntf.fn_mark_read($1::uuid[]) as n", [ids])).rows[0]?.n ?? 0;
+  });
+}

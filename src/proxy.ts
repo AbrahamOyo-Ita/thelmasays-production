@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfigured, supabaseEnv } from "@/lib/supabase/config";
 import { isIdleExpired, SIGN_IN, withNext, ADMIN_IDLE_LIMIT_MS } from "@/lib/auth/gate";
+import { accountSignInFor, isAccountOpen } from "@/lib/auth/customer-gate";
 
 const ACTIVE_COOKIE = "ts_admin_active";
 // Reachable without a session: sign-in screens, email links, invite acceptance, PWA files, offline page.
@@ -43,6 +44,12 @@ export async function proxy(request: NextRequest) {
     return r;
   };
 
+  // Customer accounts (FND-ID-01): sessions last 30 days (Supabase setting), no admin idle rule.
+  if (path === "/account" || path.startsWith("/account/")) {
+    if (signedIn || isAccountOpen(path)) return response;
+    return redirectTo(accountSignInFor(path + request.nextUrl.search));
+  }
+
   if (!signedIn) {
     response.cookies.delete(ACTIVE_COOKIE);
     return open ? response : redirectTo(withNext(SIGN_IN, path + request.nextUrl.search));
@@ -66,4 +73,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*"] };
+export const config = { matcher: ["/admin", "/admin/:path*", "/account", "/account/:path*"] };
