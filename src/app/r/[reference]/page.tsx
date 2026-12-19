@@ -9,6 +9,7 @@ import { getGuestBookingStatus, type GuestBookingStatus } from "@/domain/crm/gue
 import { CLEANING_SERVICES, TIME_WINDOWS } from "@/domain/ops/cleaning-options";
 import type { EnquiryStatus } from "@/domain/crm/enquiry-status";
 import { databaseConfigured } from "@/lib/db/server";
+import { demoAllowed } from "@/lib/demo";
 import { whatsappLink } from "@/lib/site";
 import { formatDate, formatTime } from "@/lib/time";
 import { buttonClass } from "@/components/ui/button";
@@ -48,6 +49,8 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
   let demo = false;
   if (databaseConfigured()) {
     data = await getGuestEnquiryStatus(ref, t);
+  } else if (!demoAllowed()) {
+    data = null;
   } else {
     // No database (preview deployments): only the demo token opens a labelled demo status (D-030).
     demo = t === "demo" && /^CC-[2-9A-HJKMNP-TV-Z]{5}$/.test(ref);

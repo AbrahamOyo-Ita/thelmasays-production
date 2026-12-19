@@ -5,6 +5,7 @@ import { cleaningRequestSchema, isOutOfArea } from "@/domain/ops/cleaning-reques
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { makeReference } from "@/lib/reference";
 import { guestStatusPath, newGuestToken } from "@/lib/guest-token";
+import { demoAllowed } from "@/lib/demo";
 
 export type SubscribeState = { status: "idle" } | { status: "success" } | { status: "error"; message: string };
 
@@ -35,7 +36,7 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
   const data = parsed.data;
 
   // No database yet (staging, CI): keep the flow usable and clearly labelled as demo (D-007). Nothing is stored.
-  if (!databaseConfigured()) {
+  if (!databaseConfigured() && demoAllowed()) {
     const prior = demoSeen.get(data.idempotencyKey);
     const reference = prior ?? makeReference("CC");
     if (!prior) {

@@ -1,17 +1,28 @@
 "use client";
 
 import { m, useMotionValue, useTransform, type PanInfo } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import type { NeedsYouItem } from "@/content/admin-demo";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import type { TodayNeedsYou } from "@/domain/rpt/today-types";
+import type { DecideResult } from "@/app/admin/(app)/actions";
 import { StatusBadge } from "@/components/ui/labels";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { formatNaira } from "@/lib/money";
 
 /** Swipe right to approve where allowed (PRD §14). Every approval goes through a confirm dialog that restates object, amount and effect. */
-export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amountKobo"> & { amountKobo?: string })[] }) {
+type Item = TodayNeedsYou;
+
+/**
+ * Live: approval calls `decide` (a server action that re-checks permission, re-auth and state). Demo: nothing is sent,
+ * and the dialog says so.
+ */
+export function NeedsYou({ items: initial, decide }: { items: Item[]; decide?: (id: string) => Promise<DecideResult> }) {
   const [items, setItems] = useState(initial);
-  const [confirm, setConfirm] = useState<(typeof initial)[number] | null>(null);
+  const [confirm, setConfirm] = useState<Item | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
 
   useEffect(() => {
     if (!toast) return;
@@ -38,11 +49,24 @@ export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amoun
       {confirm && (
         <ConfirmDialog
           item={confirm}
+          demo={!decide}
+          pending={pending}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
-            setItems((xs) => xs.filter((x) => x.id !== confirm.id));
-            setToast(`Approved (demo). ${confirm.kind} for ${confirm.title.split(" · ")[0]}.`);
-            setConfirm(null);
+            const it = confirm;
+            if (!decide) {
+              setItems((xs) => xs.filter((x) => x.id !== it.id));
+              setToast(`Approved (demo). ${it.kind} for ${it.title.split(" · ")[0]}.`);
+              setConfirm(null);
+              return;
+            }
+            start(async () => {
+              const res = await decide(it.id);
+              setConfirm(null);
+              setToast(res.message);
+              if (res.ok) setItems((xs) => xs.filter((x) => x.id !== it.id));
+              else if (res.reauth) router.push(res.reauth);
+            });
           }}
         />
       )}
@@ -53,7 +77,7 @@ export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amoun
   );
 }
 
-function Row({ item, onApprove }: { item: Omit<NeedsYouItem, "amountKobo"> & { amountKobo?: string }; onApprove: () => void }) {
+function Row({ item, onApprove }: { item: Item; onApprove: () => void }) {
   const x = useMotionValue(0);
   const bg = useTransform(x, [0, 96], ["rgba(233,245,238,0)", "rgba(233,245,238,1)"]);
   const amount = item.amountKobo ? formatNaira(BigInt(item.amountKobo)) : null;
@@ -92,16 +116,18 @@ function Row({ item, onApprove }: { item: Omit<NeedsYouItem, "amountKobo"> & { a
             Approve
           </Button>
         ) : (
-          <Button variant="ghost" className="shrink-0 px-4" aria-label={`Review ${item.kind}, ${item.title}`}>
-            Review
-          </Button>
+          item.href && (
+            <Link href={item.href} className={buttonClass("ghost", "md", "shrink-0 px-4")} aria-label={`Review ${item.kind}, ${item.title}`}>
+              Review
+            </Link>
+          )
         )}
       </m.div>
     </li>
   );
 }
 
-function ConfirmDialog({ item, onCancel, onConfirm }: { item: Omit<NeedsYouItem, "amountKobo"> & { amountKobo?: string }; onCancel: () => void; onConfirm: () => void }) {
+function ConfirmDialog({ item, demo, pending, onCancel, onConfirm }: { item: Item; demo: boolean; pending: boolean; onCancel: () => void; onConfirm: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -141,12 +167,12 @@ function ConfirmDialog({ item, onCancel, onConfirm }: { item: Omit<NeedsYouItem,
           )}
         </dl>
         <p className="mt-4 text-small text-grey-700">{item.effect}</p>
-        <p className="mt-2 text-micro text-grey-500">Demo: nothing is sent. In production this asks you to confirm it is you if your last sign-in was over 10 minutes ago.</p>
+        {demo && <p className="mt-2 text-micro text-grey-500">Demo: nothing is sent. When live, you confirm it is you if your last sign-in was over 10 minutes ago.</p>}
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={onCancel}>
             Cancel
           </Button>
-          <Button onClick={onConfirm} autoFocus>
+          <Button onClick={onConfirm} autoFocus loading={pending}>
             {verb}
           </Button>
         </div>

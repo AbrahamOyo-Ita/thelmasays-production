@@ -8,6 +8,20 @@
 - Operations board, day view, job detail and quote builder; guest booking status and actions.
 - Money, privacy, acceptance and concurrency tests, plus demo browser checks on mobile and desktop.
 
+## Bank transfer payments with receipt upload (18 Dec 2026)
+
+- FND-PAY-10, D-034: private pay links (`/pay/INV-...`) show the amount, your bank accounts with copy buttons and the narration to use. The customer uploads a receipt; it waits as "Checking our bank".
+- Finance staff get an email, see it in Today's Needs you and in Finance, open the receipt, type the amount that actually arrived and confirm it twice. Only then is it money: invoice balance, Today, reports and (soon) booking confirmation update. Overpayments are capped and flagged. Rejections tell the customer why.
+- Admin: Finance (transfers to confirm, recently decided, create a pay link) and Settings, Bank accounts. No account numbers are seeded.
+- Migration 1200 and pgTAP 010 (23 checks). Receipts are checked by content, 4 MB max, stored in a private bucket.
+
+## Today view on real data (18 Dec 2026)
+
+- D-033: once connected, the admin home shows only real records: collections, outstanding, new enquiries, overdue replies, won this week, 12 month trend, refunds and payment exceptions to act on, overdue enquiries, enquiries to reply to next, and recent activity. Each staff member sees only their businesses; money only with finance access.
+- Refunds can be approved from Needs you (re-auth after 10 minutes). Review buttons now open the record.
+- `LIVE_SITE=1` switches off every demo fallback on the live deployment.
+- pg queries inside one transaction now run one at a time (parallel calls were deprecated).
+
 ## Dashboard redesign (18 Dec 2026)
 
 - D-032: new admin look. Grey canvas, white panels, floating icon rail with tooltips, pill tabs, round header buttons, floating phone tab bar.

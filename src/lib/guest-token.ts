@@ -20,3 +20,7 @@ export function hashGuestToken(token: string | undefined | null): Buffer | null 
 export function guestStatusPath(reference: string, token: string): string {
   return `/r/${encodeURIComponent(reference)}?t=${encodeURIComponent(token)}`;
 }
+
+export function guestInvoicePath(number: string, token: string): string {
+  return `/pay/${encodeURIComponent(number)}?t=${encodeURIComponent(token)}`;
+}

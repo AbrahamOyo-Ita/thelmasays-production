@@ -5,7 +5,7 @@
 | Sprint | Week 1 (if time) |
 | Priority | Should |
 | PRD | §7.4 |
-| Status | [ ] Not started |
+| Status | [~] Customer bank transfers done (D-034); staff-recorded cash with second approver waits for Q8 |
 
 ## Inputs
 - amount, proof file, method
@@ -20,9 +20,11 @@
 - Recorder cannot be the approver
 
 ## Tests that prove it (write first)
-- [ ] pgTAP: same-user approval fails
+- [x] pgTAP 010: approval needs finance.offline.approve in that business and two-step sign-in; anon, managers and other businesses denied; double approval refused
+- [x] Integration: upload, unpaid until approved, staff amount counts, overpayment capped, emails, concurrent approvals record one payment
+- [ ] pgTAP: same-user approval fails (staff-recorded cash, Q8)
 
 ## Done when
 - [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
+- [x] typecheck, lint, test green
 - [ ] Definition of done in CLAUDE.md met

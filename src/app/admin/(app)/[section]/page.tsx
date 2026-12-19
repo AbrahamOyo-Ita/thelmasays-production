@@ -7,7 +7,6 @@ import { buttonClass } from "@/components/ui/button";
 const sections: Record<string, { title: string; when: string; body: string }> = {
   inbox: { title: "Inbox", when: "Week 2", body: "Every alert lands here with read and delivery state, filtered by business and priority." },
   calendar: { title: "Calendar", when: "Week 2", body: "Your one shared calendar: coaching, engagements, travel and blocked time." },
-  finance: { title: "Finance", when: "Week 1 to 2", body: "Verified payments, invoices, refunds and the exception queue." },
   customers: { title: "Customers", when: "Week 1", body: "One record per person across every business." },
   operations: { title: "Operations", when: "Week 2", body: "Crystal Clean board, coaching, engagements and productions." },
   content: { title: "Content", when: "Week 2", body: "Pages, services, articles and media, with review before publish." },

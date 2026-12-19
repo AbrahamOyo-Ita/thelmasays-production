@@ -12,8 +12,14 @@ Do this once the project exists (OPEN-QUESTIONS Q2). Everything in code is ready
 | `SUPABASE_SERVICE_ROLE_KEY` | API keys (secret) | Server only. Not used by sign-in |
 | `RESEND_API_KEY` | resend.com, API keys | Server only. Sends staff invitations |
 | `EMAIL_FROM` | A verified Resend sender, like `ThelmaSays <team@yourdomain>` | Server only |
+| `LIVE_SITE` | Set to `1` on the deployment real customers use. Leave unset on staging | Turns off every demo fallback (D-033) |
 
 Apply migrations: `supabase db push` (or paste `supabase/migrations/*.sql` in order). Do not apply `supabase/tests/_shim`.
+
+## Storage
+
+Create one **private** bucket named `private-files` (Storage, New bucket, Public off). Receipts are saved under
+`receipts/` with the service role key and shown to staff through 5 minute signed links. Uploads are capped at 4 MB.
 
 ## Authentication settings
 

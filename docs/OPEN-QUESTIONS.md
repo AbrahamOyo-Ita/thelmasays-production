@@ -26,7 +26,10 @@ Copied from PRD section 25, plus questions raised during build. Close an item by
 | Q3 | Portrait files for `/public/images/thelma/` (hero.jpg, about-1.jpg, about-2.jpg, press-1.jpg). Until they arrive, the site shows labelled placeholders. | Day 8 | Final visual polish |
 | Q4 | Which media logos may appear in the proof marquee? Staging shows neutral "Media name" placeholders. | Day 8 | Proof strip |
 | Q5 | Thelma's public tagline. Staging uses draft copy marked for review. | Day 8 | Hero copy |
-| Q6 | For Crystal Clean, how many hours of notice qualify for a refund, and what percentage of the paid deposit is refundable? No values are prefilled. | Before paid cancellations | Cancellation policy |
-| Q7 | Which Crystal Clean line prices, extras and transport bands are approved? None are seeded. | Before sending live quotes | Catalogue |
-| Q8 | Which service areas should appear on the public form? None are seeded. | Before launch | Area selection |
-| Q9 | Which office number should field staff call for manager-mediated customer calls? Set `CRYSTAL_CLEAN_OFFICE_PHONE` when approved. | Before field launch | Call button |
+| Q6 | Bank accounts customers pay into (bank, account name, 10-digit number), and whether each business has its own. Enter them in Admin, Settings, Bank accounts. Until then pay links ask customers to message on WhatsApp. | Before the first pay link | Bank transfer payments |
+| Q7 | Automatic reading of the amount on uploaded receipts. It would send receipt images to an AI service (for example Claude) and only pre-fill a suggestion; staff still type and confirm the amount. Approve sending receipts to a third party? | When convenient | Saves typing; not required |
+| Q8 | Staff-recorded cash or POS payments with a second approver above ₦100,000 (FND-PAY-10 as written). Customer-uploaded transfers are built; is staff-recorded cash needed for launch? | Before R1 | Offline payments |
+| Q9 | For Crystal Clean, how many hours of notice qualify for a refund, and what percentage of the paid deposit is refundable? No values are prefilled. | Before paid cancellations | Cancellation policy |
+| Q10 | Which Crystal Clean line prices, extras and transport bands are approved? None are seeded. | Before sending live quotes | Catalogue |
+| Q11 | Which service areas should appear on the public form? None are seeded. | Before launch | Area selection |
+| Q12 | Which office number should field staff call for manager-mediated customer calls? Set `CRYSTAL_CLEAN_OFFICE_PHONE` when approved. | Before field launch | Call button |
