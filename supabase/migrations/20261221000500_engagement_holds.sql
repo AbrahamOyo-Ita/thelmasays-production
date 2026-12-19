@@ -32,7 +32,8 @@ begin
   if exists (select 1 from ops.resource_reservations where id=v_reservation and enquiry_id is not null and enquiry_id<>p_enquiry) then
     perform core.raise_error('IDEMPOTENCY_CONFLICT','This request key belongs to another engagement.');
   end if;
-  update ops.resource_reservations set enquiry_id=p_enquiry where id=v_reservation;
+  update ops.resource_reservations set enquiry_id=p_enquiry,
+    booking_id=(select id from ops.bookings where enquiry_id=p_enquiry) where id=v_reservation;
   perform core.fn_emit_event('engagement.held','enquiry',p_enquiry,e.business_unit_id,
     jsonb_build_object('reservation_id',v_reservation));
   return v_reservation;
