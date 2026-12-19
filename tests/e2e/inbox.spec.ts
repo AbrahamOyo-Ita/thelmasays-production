@@ -68,3 +68,15 @@ test("FND-AUD-03: audit log filters live in the URL", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Clear" })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("FND-AUTH-06: emergency access explains the hour, needs a reason and shows who has access", async ({ page }) => {
+  await page.goto("/admin/settings");
+  await page.getByRole("link", { name: /Emergency access/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Emergency access" })).toBeVisible();
+  await expect(page.getByText("Demo content")).toBeVisible();
+  await expect(page.getByLabel("Business")).toBeVisible();
+  await expect(page.getByLabel("Why do you need access?")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open 1 hour of access" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Active now" })).toContainText("Demo manager · Training");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

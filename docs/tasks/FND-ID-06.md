@@ -22,8 +22,8 @@
 - Refund older than 10 min since auth prompts password or TOTP
 
 ## Tests that prove it (write first)
-- [ ] Unit: requireRecentAuth boundary at 10:00 and 10:01
-- [ ] E2E: idle admin is signed out
+- [x] Unit: requireRecentAuth boundary at 10:00 and 10:01 (`tests/unit/auth-gate.test.ts`)
+- [x] E2E: idle admin is signed out (`tests/e2e/live-auth.spec.ts`, runs with `E2E_LIVE=1` once Supabase is connected)
 
 ## Done when
 - [ ] Tests above pass in CI
