@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { withTx } from "@/lib/db/server";
 import { startCheckout, handlePaymentWebhook } from "@/domain/fin/payments";
 import { FakeProvider } from "@/domain/fin/providers/fake";
+import { holdCoachingSlot, checkoutCoaching } from "@/domain/ops/coaching";
 import { adminDb, signedHeaders } from "./helpers";
 
 async function makeCoachingBooking(start: string, end: string) {
@@ -49,6 +50,26 @@ async function pay(invoiceId: string) {
 }
 
 describe("coaching booking payment", () => {
+  it("uses the public service path to reserve, intake, invoice and start checkout", async () => {
+    const typeKey = randomUUID();
+    const created = await adminDb().query<{ id: string }>(
+      `insert into ops.coaching_session_types(key,name,duration_minutes,mode,fee_kobo,fee_approved,minimum_notice_minutes)
+       values ($1,'Public path test',60,'virtual',5000000,true,0) returning id`, [typeKey],
+    );
+    const resource = await adminDb().query<{ id: string }>("select id from ops.resources where key='thelma'");
+    await adminDb().query(`insert into ops.availability_rules(resource_id,weekday,local_start,local_end)
+      values ($1,3,'09:00','17:00') on conflict (resource_id,weekday,local_start,local_end) do nothing`, [resource.rows[0]!.id]);
+    const typeId = created.rows[0]!.id;
+    const held = await holdCoachingSlot(typeId, new Date("2027-02-10T14:00:00Z"), randomUUID());
+    const provider = new FakeProvider();
+    const result = await checkoutCoaching({ typeId, reservationId: held.reservationId,
+      name: "Public Client", email: `${typeKey}@example.test`, idempotencyKey: randomUUID(), provider,
+      callbackUrl: "https://example.test/return" });
+    expect(result.authorizationUrl).toContain("https://");
+    const replay = await adminDb().query<{ n: string }>("select count(*)::text n from ops.bookings where id=$1 and kind='coaching'", [result.bookingId]);
+    expect(replay.rows[0]!.n).toBe("1");
+  });
+
   it("confirms the held reservation and existing booking after verified payment", async () => {
     const made = await makeCoachingBooking("2027-02-10 10:00+01", "2027-02-10 11:00+01");
     expect((await pay(made.invoiceId)).body.result).toBe("allocated");
