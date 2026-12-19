@@ -144,7 +144,8 @@ select is((select audience || ' ' || deep_link from ntf.notifications where reci
 -- Digest (NTF-006): held items once a day.
 update ntf.notifications set push = 'held', read_at = null where recipient_id = tests.id('fin_co') or id = (select id from ntf.notifications where recipient_id = tests.id('fin') limit 1);
 select tests.act_as_service();
-select ok(exists (select 1 from ntf.fn_digest_candidates(now() + interval '1 day' - (now() at time zone 'Africa/Lagos')::time + time '07:30') where user_id = tests.id('fin')), 'digest due at 7:30');
+-- 7:30 AM Lagos today, or now if later: the run that would pick these up.
+select ok(exists (select 1 from ntf.fn_digest_candidates(greatest(now(), ((now() at time zone 'Africa/Lagos')::date + time '07:30') at time zone 'Africa/Lagos')) where user_id = tests.id('fin')), 'digest due at 7:30');
 select ok((select count(*) from ntf.fn_take_digest(tests.id('fin'))) >= 1, 'digest lists held items');
 select is((select count(*)::int from ntf.fn_take_digest(tests.id('fin'))), 0, 'only once a day');
 select tests.reset_role();

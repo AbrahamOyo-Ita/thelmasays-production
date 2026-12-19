@@ -150,6 +150,10 @@ export async function getTransfer(actor: UserActor, id: string, store: FileStore
         from fin.bank_transfers t`)} where t.id = $1`,
       [id],
     );
+    // FND-AUD-01: opening a private file is audited (the signed link below lets the viewer see the receipt).
+    if (rows[0] && store) {
+      await tx.query("select audit.fn_log('bank_transfer.receipt_viewed', 'bank_transfer', $1::uuid, (select business_unit_id from fin.bank_transfers where id = $1::uuid), '{}')", [id]);
+    }
     return rows[0];
   });
   if (!found) return null;

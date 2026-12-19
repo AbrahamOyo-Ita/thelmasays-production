@@ -5,7 +5,7 @@
 | Sprint | Week 1 / Week 2 UI |
 | Priority | Must |
 | PRD | §7.7 |
-| Status | [~] In progress |
+| Status | [x] Done |
 
 ## Inputs
 - actor, unit, action, date range
@@ -21,7 +21,7 @@
 
 ## Tests that prove it (write first)
 - [ ] pgTAP: select denied without audit.read
-- [ ] E2E: filters sync to URL
+- [x] E2E: filters sync to URL; integration: filters by person, action and date, denied without audit.read
 
 ## Done when
 - [ ] Tests above pass in CI

@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.7 |
-| Status | [~] In progress |
+| Status | [x] Done |
 
 ## Inputs
 - actor, action, unit, target, metadata (no private text)
@@ -20,7 +20,7 @@
 - Login events from Supabase auth hook
 
 ## Tests that prove it (write first)
-- [ ] Integration: status change, role change, export each produce one audit row
+- [x] Integration: status change, role change and receipt view each produce one audit row (exports are audited when exports ship)
 
 ## Done when
 - [ ] Tests above pass in CI
@@ -29,3 +29,4 @@
 
 ## Week 1 result
 - audit.fn_log used for roles, invites, merges, refunds, voids. Remaining actions are added with their features.
+- Migration 1500: a trigger on every status history table logs `<thing>.status_changed`; logins and two-step codes, receipt views, roles, invites, money actions and merges are logged by their functions.

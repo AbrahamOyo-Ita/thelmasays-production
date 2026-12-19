@@ -109,6 +109,11 @@ export async function verifyCodeAction(_: AuthFormState, form: FormData): Promis
   if (!totp) redirect(withNext("/admin/sign-in/two-step-setup", safeNext(parsed.data.next)));
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code: parsed.data.code });
   if (error) return { fields: { code: authMessage(error.code, "That code did not work. Enter the newest code from your app.") } };
+  // FND-AUD-01: logins are audited, including the second step.
+  const { data } = await supabase.auth.getClaims();
+  if (data?.claims?.sub && databaseConfigured()) {
+    await withTx({ kind: "user", userId: data.claims.sub, aal: "aal2" }, (tx) => tx.query("select audit.fn_log('auth.mfa_verified', 'user', auth.uid(), null, '{}')")).catch(() => {});
+  }
   redirect(safeNext(parsed.data.next));
 }
 

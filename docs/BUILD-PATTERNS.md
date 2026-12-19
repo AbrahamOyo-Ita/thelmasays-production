@@ -154,3 +154,10 @@ are not under test. Before `pnpm typecheck`, delete `.next/dev/types` if a dev s
 - Any flow that ends in "pay" issues an invoice, then a pay link: `issuePayLink` in `src/domain/fin/bank-transfers.ts` returns `/pay/INV-...?t=...`. Show it in the confirmation and email it. Never build a second payment screen.
 - Money only exists after staff approve: read `fin.payment_allocations` / `fin.invoice_balance`, never `fin.bank_transfers`, to decide whether something is paid (for example to confirm a booking).
 - Files go through `getFileStore()` in `src/lib/storage.ts` (private bucket, signed URLs) and a route handler, never a server action body. Check content with `sniffReceipt`-style magic bytes.
+
+## Audit and notifications for new modules
+
+- Every new `<thing>_status_history` table gets the audit trigger from migration 1500:
+  `create trigger x_status_audit after insert on <schema>.<thing>_status_history for each row execute function audit.tg_status_history('<thing>', '<thing>', '<thing>_id', '<schema>.<things>');`
+- Alerts are data: insert rows into `ntf.rules` for the events your module emits (no names or amounts in title or body; `{unit}`, `{reference}`, `{id}` placeholders). Call `kickNotifications()` after a server action that emits events.
+- Staff who must read customers for your module get their own RLS policy on `crm.customers` through a security definer helper (see `ops.auth_can_read_registrant`). Never replace `crm.auth_can_read_customer`.

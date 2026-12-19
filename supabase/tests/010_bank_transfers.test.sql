@@ -50,7 +50,7 @@ select tests.reset_role();
 select tests.act_as(tests.id('fin'), 'aal2');
 select is((select count(*)::int from fin.bank_transfers where status = 'submitted' and id = tests.id('t1')), 1, 'finance sees the transfer waiting');
 select throws_ok(format('select * from fin.fn_approve_bank_transfer(%L, 0, current_date)', tests.id('t1')), 'P0001', 'VALIDATION_FAILED', 'amount is required');
-select throws_ok(format('select * from fin.fn_approve_bank_transfer(%L, 5000000, current_date + 1)', tests.id('t1')), 'P0001', 'VALIDATION_FAILED', 'cannot be received in the future');
+select throws_ok(format('select * from fin.fn_approve_bank_transfer(%L, 5000000, %L)', tests.id('t1'), (now() at time zone 'Africa/Lagos')::date + 1), 'P0001', 'VALIDATION_FAILED', 'cannot be received in the future (Lagos date)');
 select is((select allocated_kobo from fin.fn_approve_bank_transfer(tests.id('t1'), 5000000, current_date, 'NIP/123', null)), 5000000::bigint, 'staff amount is what counts');
 select is((select paid_kobo from fin.invoice_balance where invoice_id = tests.id('inv')), 5000000::bigint, 'invoice shows ₦50,000 paid');
 select is((select payment_status::text from fin.invoice_balance where invoice_id = tests.id('inv')), 'partially_paid', 'partially paid');

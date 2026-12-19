@@ -54,3 +54,17 @@ test("cron routes refuse callers without the secret", async ({ request }) => {
     expect((await request.get(path, { headers: { authorization: "Bearer wrong" } })).status()).toBe(401);
   }
 });
+
+test("FND-AUD-03: audit log filters live in the URL", async ({ page }) => {
+  await page.goto("/admin/settings/audit");
+  await expect(page.getByRole("heading", { level: 1, name: "Audit log" })).toBeVisible();
+  await expect(page.getByText("Bank transfer approved")).toBeVisible();
+  await page.getByLabel("Action").selectOption("bank_transfer");
+  await page.getByLabel("From").fill("2026-12-01");
+  await page.getByRole("button", { name: "Filter" }).click();
+  await expect(page).toHaveURL(/action=bank_transfer/);
+  await expect(page).toHaveURL(/from=2026-12-01/);
+  await expect(page.getByLabel("Action")).toHaveValue("bank_transfer");
+  await expect(page.getByRole("link", { name: "Clear" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
