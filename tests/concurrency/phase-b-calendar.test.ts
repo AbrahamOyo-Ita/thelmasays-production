@@ -9,7 +9,11 @@ async function resourceAndUnit() {
   const r = await adminDb().query<{ resource_id: string; unit_id: string }>(
     "select r.id as resource_id, u.id as unit_id from ops.resources r, core.business_units u where r.key = 'thelma' and u.slug = 'coaching'",
   );
-  return r.rows[0]!;
+  const ids = r.rows[0]!;
+  await adminDb().query(`insert into ops.availability_rules(resource_id, weekday, local_start, local_end)
+    values ($1, 3, '09:00', '17:00'), ($1, 4, '09:00', '17:00')
+    on conflict (resource_id, weekday, local_start, local_end) do nothing`, [ids.resource_id]);
+  return ids;
 }
 async function hold(resourceId: string, unitId: string, from = start, to = end) {
   return withTx({ kind: "service" }, async (tx) => {
@@ -52,5 +56,43 @@ describe("shared calendar capacity before booking UI", () => {
        where a.status in ('held','confirmed') and b.status in ('held','confirmed')`,
     );
     expect(overlaps.rows[0]!.n).toBe("0");
+  });
+
+  it("keeps proposed buffers inside Lagos availability and away from existing holds", async () => {
+    const { resource_id, unit_id } = await resourceAndUnit();
+    await hold(resource_id, unit_id, "2027-02-03 14:00+01", "2027-02-03 15:00+01");
+    const { rows } = await adminDb().query<{ slot_start: Date }>(
+      "select slot_start from ops.fn_nearest_open_slots($1, '2027-02-03 13:30+01', $2, 60, 1, 30, 30, 0)",
+      [resource_id, unit_id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(new Date(rows[0]!.slot_start).toISOString()).toBe("2027-02-03T14:30:00.000Z");
+  });
+
+  it("applies minimum notice to generated slots", async () => {
+    const { resource_id, unit_id } = await resourceAndUnit();
+    const { rows } = await adminDb().query<{ slot_start: Date }>(
+      "select slot_start from ops.fn_nearest_open_slots($1, now(), $2, 60, 1, 0, 0, 120)",
+      [resource_id, unit_id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(new Date(rows[0]!.slot_start).getTime()).toBeGreaterThanOrEqual(Date.now() + 119 * 60_000);
+  });
+
+  it("expires due holds through the transition and frees their slot", async () => {
+    const { resource_id, unit_id } = await resourceAndUnit();
+    const id = await hold(resource_id, unit_id, "2027-02-04 14:00+01", "2027-02-04 15:00+01");
+    await adminDb().query("update ops.resource_reservations set expires_at = now() - interval '1 minute' where id = $1", [id]);
+    const expired = await withTx({ kind: "service" }, async (tx) =>
+      tx.query<{ n: number }>("select ops.fn_expire_due_reservations(100) as n"),
+    );
+    expect(expired.rows[0]!.n).toBeGreaterThanOrEqual(1);
+    const { rows } = await adminDb().query<{ status: string; history: string }>(
+      `select r.status::text, (select h.to_status::text from ops.reservation_status_history h
+        where h.reservation_id = r.id order by h.created_at desc limit 1) as history
+       from ops.resource_reservations r where r.id = $1`, [id],
+    );
+    expect(rows[0]).toMatchObject({ status: "expired", history: "expired" });
+    await expect(hold(resource_id, unit_id, "2027-02-04 14:00+01", "2027-02-04 15:00+01")).resolves.toBeTruthy();
   });
 });
