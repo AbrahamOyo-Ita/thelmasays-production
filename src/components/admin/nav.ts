@@ -36,6 +36,7 @@ export const adminModules = [
   { label: "Training", href: "/admin/training" },
   { label: "HerHaven", href: "/admin/herhaven" },
   { label: "Events", href: "/admin/events" },
+  { label: "Reports", href: "/admin/reports" },
 ] as const;
 
 /** Every section, for the More page. */
