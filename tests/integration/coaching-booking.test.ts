@@ -1,0 +1,74 @@
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { withTx } from "@/lib/db/server";
+import { startCheckout, handlePaymentWebhook } from "@/domain/fin/payments";
+import { FakeProvider } from "@/domain/fin/providers/fake";
+import { adminDb, signedHeaders } from "./helpers";
+
+async function makeCoachingBooking(start: string, end: string) {
+  const key = randomUUID();
+  const type = await adminDb().query<{ id: string }>(
+    `insert into ops.coaching_session_types(key,name,duration_minutes,mode,fee_kobo,fee_approved,minimum_notice_minutes)
+     values ($1,'Test coaching session',60,'virtual',5000000,true,0) returning id`, [key],
+  );
+  const sessionTypeId = type.rows[0]!.id;
+  const result = await withTx({ kind: "service" }, async (tx) => {
+    const ids = await tx.query<{ resource_id: string; unit_id: string }>(
+      "select r.id resource_id, u.id unit_id from ops.resources r, core.business_units u where r.key='thelma' and u.slug='coaching'",
+    );
+    const { resource_id, unit_id } = ids.rows[0]!;
+    await tx.query(`insert into ops.availability_rules(resource_id,weekday,local_start,local_end)
+      values ($1,3,'09:00','17:00'),($1,4,'09:00','17:00')
+      on conflict (resource_id,weekday,local_start,local_end) do nothing`, [resource_id]);
+    const hold = await tx.query<{ id: string }>(
+      "select ops.fn_hold_reservation($1,$2,'coaching',$3,$4,0,0,15,$5) id",
+      [resource_id, unit_id, start, end, randomUUID()],
+    );
+    const enquiry = await tx.query<{ enquiry_id: string }>(
+      `select enquiry_id from crm.fn_intake_enquiry('coaching',$1,'web_form','Test Client',$2,null,'{}','{}',$3)`,
+      [key, `${key}@example.test`, randomUUID()],
+    );
+    const booking = await tx.query<{ id: string }>(
+      "select ops.fn_create_coaching_booking($1,$2,$3,$4) id",
+      [enquiry.rows[0]!.enquiry_id, sessionTypeId, hold.rows[0]!.id, randomUUID()],
+    );
+    const invoice = await tx.query<{ invoice_id: string }>(
+      "select deposit_invoice_id invoice_id from ops.bookings where id=$1", [booking.rows[0]!.id],
+    );
+    return { bookingId: booking.rows[0]!.id, reservationId: hold.rows[0]!.id, invoiceId: invoice.rows[0]!.invoice_id };
+  });
+  return result;
+}
+
+async function pay(invoiceId: string) {
+  const provider = new FakeProvider();
+  const checkout = await startCheckout({ actor: { kind: "service" }, provider, invoiceId,
+    idempotencyKey: randomUUID(), callbackUrl: "https://example.test/return" });
+  const body = provider.webhookBody(provider.pay(checkout.reference));
+  return handlePaymentWebhook(provider, body, signedHeaders(provider.sign(body)));
+}
+
+describe("coaching booking payment", () => {
+  it("confirms the held reservation and existing booking after verified payment", async () => {
+    const made = await makeCoachingBooking("2027-02-10 10:00+01", "2027-02-10 11:00+01");
+    expect((await pay(made.invoiceId)).body.result).toBe("allocated");
+    const result = await adminDb().query<{ booking_status: string; reservation_status: string }>(
+      `select b.status::text booking_status, r.status::text reservation_status
+       from ops.bookings b join ops.resource_reservations r on r.booking_id=b.id where b.id=$1`, [made.bookingId],
+    );
+    expect(result.rows[0]).toEqual({ booking_status: "confirmed", reservation_status: "confirmed" });
+  });
+
+  it("opens Resolution when verified payment arrives after the hold expires", async () => {
+    const made = await makeCoachingBooking("2027-02-11 10:00+01", "2027-02-11 11:00+01");
+    await adminDb().query("update ops.resource_reservations set expires_at=now()-interval '1 minute' where id=$1", [made.reservationId]);
+    await withTx({ kind: "service" }, (tx) => tx.query("select ops.fn_expire_due_reservations(100)"));
+    expect((await pay(made.invoiceId)).body.result).toBe("allocated");
+    const result = await adminDb().query<{ booking_status: string; reservation_status: string; tasks: string }>(
+      `select b.status::text booking_status, r.status::text reservation_status,
+        (select count(*)::text from ops.coaching_resolution_tasks t where t.booking_id=b.id) tasks
+       from ops.bookings b join ops.resource_reservations r on r.booking_id=b.id where b.id=$1`, [made.bookingId],
+    );
+    expect(result.rows[0]).toEqual({ booking_status: "awaiting_payment", reservation_status: "resolution", tasks: "1" });
+  });
+});
