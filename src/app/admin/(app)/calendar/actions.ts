@@ -36,6 +36,15 @@ export async function saveWeeklyWindow(_: CalendarState, form: FormData): Promis
   return save("select ops.fn_set_availability_rule($1,$2::time,$3::time,true)",
     [parsed.data.weekday, parsed.data.start, parsed.data.end]);
 }
+export async function toggleWeeklyWindow(form: FormData): Promise<void> {
+  const id = z.uuid().safeParse(form.get("id"));
+  const active = form.get("active") === "true";
+  if (!id.success) return;
+  const session = await getStaffSession();
+  if (session.mode !== "live") return;
+  await withTx(session.actor, (tx) => tx.query("select ops.fn_toggle_availability_rule($1,$2)", [id.data, active]));
+  revalidatePath("/admin/calendar");
+}
 export async function saveDateException(_: CalendarState, form: FormData): Promise<CalendarState> {
   const parsed = z.object({ day: z.iso.date(), closed: z.enum(["true", "false"]),
     start: z.string().optional(), end: z.string().optional(), reason: z.string().trim().max(200).optional() })

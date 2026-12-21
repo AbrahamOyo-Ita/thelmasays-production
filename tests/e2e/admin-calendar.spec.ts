@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 test("admin calendar has day and week views and accessible controls", async ({ page }) => {
   await page.goto("/admin/calendar");
-  await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Calendar", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Calendar views" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Weekly availability" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Date exceptions" })).toBeVisible();

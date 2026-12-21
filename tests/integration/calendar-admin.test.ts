@@ -29,6 +29,13 @@ describe("admin calendar controls", () => {
     await expect(withTx(actor, (tx) => tx.query(
       "select ops.fn_set_availability_rule(2,'10:00','16:00',true)"))).rejects.toMatchObject({ code: "FORBIDDEN" });
     const owner = await createUser("owner");
+    const rule = await withTx(userActor(owner,"aal2"), (tx) => tx.query<{ id: string }>(
+      "select ops.fn_set_availability_rule(2,'10:00','16:00',true) id"));
+    await withTx(userActor(owner,"aal2"), (tx) => tx.query(
+      "select ops.fn_toggle_availability_rule($1,false)", [rule.rows[0]!.id]));
+    const paused = await adminDb().query<{ active: boolean }>(
+      "select active from ops.availability_rules where id=$1", [rule.rows[0]!.id]);
+    expect(paused.rows[0]!.active).toBe(false);
     const changed = await withTx(userActor(owner,"aal2"), (tx) => tx.query<{ id: string }>(
       "select ops.fn_set_availability_exception('2027-03-11',true,null,null,'Travel') id"));
     const { rows } = await adminDb().query("select closed from ops.availability_exceptions where id=$1", [changed.rows[0]!.id]);

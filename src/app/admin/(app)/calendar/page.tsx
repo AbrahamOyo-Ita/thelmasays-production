@@ -7,6 +7,7 @@ import { Panel, PanelTitle } from "@/components/admin/dashboard/panel";
 import { DemoLabel } from "@/components/ui/labels";
 import { BlockForm, DateExceptionForm, WeeklyWindowForm } from "@/components/admin/calendar-forms";
 import { CalendarFeedForm } from "@/components/admin/calendar-feed-form";
+import { releaseBlock, toggleWeeklyWindow } from "./actions";
 
 export const metadata: Metadata = { title: "Calendar" };
 export const dynamic = "force-dynamic";
@@ -56,13 +57,18 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <p>{labelTime(r.starts_at)}–{labelTime(r.ends_at)}</p>
           {r.enquiry_id && <Link href={`/admin/enquiries/${r.enquiry_id}`} className="font-semibold underline">Open enquiry</Link>}
           {r.booking_id && <Link href={r.kind === "coaching" ? `/admin/operations/coaching/${r.booking_id}` : `/admin/operations/engagements/${r.booking_id}`} className="font-semibold underline">Open booking</Link>}
+          {data.canManage && ["travel","personal"].includes(r.kind) && r.status === "confirmed" &&
+            <form action={releaseBlock.bind(null,r.id)} className="mt-2"><button className="text-small font-semibold underline">Remove block</button></form>}
         </div>) : <p className="text-micro text-grey-500">No reservations</p>}</div>
       </section>;
     })}</div>
     <div className="mt-6 grid gap-5 lg:grid-cols-2">
       <Panel><PanelTitle>Block time</PanelTitle>{data.canManage ? <BlockForm requestKey={randomUUID()} /> : <p className="mt-3 text-small text-grey-500">Calendar managers can add blocks here.</p>}</Panel>
       <Panel><PanelTitle>Weekly availability</PanelTitle>
-        <ul className="mt-3 space-y-1 text-small">{data.rules.map((r) => <li key={r.id}>{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][r.weekday]} · {r.local_start.slice(0,5)}–{r.local_end.slice(0,5)} · {r.active ? "Open" : "Paused"}</li>)}</ul>
+        <ul className="mt-3 space-y-1 text-small">{data.rules.map((r) => <li key={r.id} className="flex items-center justify-between gap-2">
+          <span>{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][r.weekday]} · {r.local_start.slice(0,5)}–{r.local_end.slice(0,5)} · {r.active ? "Open" : "Paused"}</span>
+          {data.canManage && <form action={toggleWeeklyWindow}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="active" value={r.active ? "false" : "true"} />
+            <button className="min-h-11 text-burgundy-700 underline">{r.active ? "Pause" : "Resume"}</button></form>}</li>)}</ul>
         {data.canManage && <WeeklyWindowForm />}
       </Panel>
       <Panel className="lg:col-span-2"><PanelTitle>Date exceptions</PanelTitle>
