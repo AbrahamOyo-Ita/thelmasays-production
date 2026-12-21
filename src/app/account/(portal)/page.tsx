@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { payInvoiceAction, resendMyTicketsAction, withdrawApplicationAction } from "./actions";
+import { payInvoiceAction, resendMyTicketsAction, withdrawApplicationAction, withdrawJobApplicationAction } from "./actions";
 import { APPLICATION_STATUS, ENQUIRY_STATUS, ENQUIRY_STEPS, PAYMENT_STATUS, REGISTRATION_STATUS, serviceLabel } from "@/components/account/labels";
 import { one, type Search } from "@/components/account/heading";
 import { AdminIcon, type IconName } from "@/components/admin/icons";
@@ -9,6 +9,8 @@ import { DemoLabel, StatusBadge } from "@/components/ui/labels";
 import { demoPortal } from "@/content/demo-account";
 import { listMyOrders, type MyOrder } from "@/domain/evt/tickets";
 import { listMyVendorApplications, type MyVendorApplication } from "@/domain/evt/vendors";
+import { getMyEmployer, listMyApplications, type MyApplication, type MyEmployer } from "@/domain/rec/recruitment";
+import { STAGE_LABEL, VACANCY_STATUS } from "@/domain/rec/labels";
 import { claimAndLoadPortal, type Portal, type PortalApplication, type PortalEnquiry, type PortalInvoice, type PortalRegistration } from "@/domain/crm/portal";
 import { requireCustomer } from "@/lib/auth/customer";
 import { cn } from "@/lib/cn";
@@ -41,11 +43,13 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
   const portal: Portal = demo ? demoPortal : await claimAndLoadPortal(s.actor);
   const orders: MyOrder[] = demo ? [] : await listMyOrders(s.actor).catch(() => []);
   const stalls: MyVendorApplication[] = demo ? [] : await listMyVendorApplications(s.actor).catch(() => []);
+  const jobs: MyApplication[] = demo ? [] : await listMyApplications(s.actor).catch(() => []);
+  const employer: MyEmployer | null = demo ? null : await getMyEmployer(s.actor).catch(() => null);
   const toPay = portal.invoices.filter((i) => BigInt(i.outstandingKobo) > 0n);
   const settled = portal.invoices.filter((i) => BigInt(i.outstandingKobo) <= 0n);
   const owed = toPay.reduce((sum, i) => sum + BigInt(i.outstandingKobo), 0n);
   const open = portal.enquiries.filter((e) => e.status !== "won" && e.status !== "lost");
-  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length + orders.length + stalls.length === 0;
+  const empty = portal.enquiries.length + portal.registrations.length + portal.applications.length + portal.invoices.length + orders.length + stalls.length + jobs.length === 0 && !employer;
   const first = portal.name?.split(/\s+/)[0];
 
   return (
@@ -125,6 +129,14 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
               <Panel title="Vendor spaces" icon="sparkle" count={stalls.length}>
                 <ul className="flex flex-col gap-3">
                   {stalls.map((v) => <StallCard key={v.id} stall={v} />)}
+                </ul>
+              </Panel>
+            )}
+            {employer && <EmployerPanel employer={employer} />}
+            {jobs.length > 0 && (
+              <Panel title="Job applications" icon="enquiries" count={jobs.length}>
+                <ul className="flex flex-col gap-3">
+                  {jobs.map((j) => <JobCard key={j.id} job={j} />)}
                 </ul>
               </Panel>
             )}
@@ -361,6 +373,68 @@ function StallCard({ stall: v }: { stall: MyVendorApplication }) {
         {s.next}{v.status === "awaiting_payment" && v.payBy ? ` Deadline: ${formatDate(v.payBy)}, ${formatTime(v.payBy)}.` : ""}
       </p>
     </li>
+  );
+}
+
+/** REC-106: the candidate sees a plain label, never internal stages or notes. */
+function JobCard({ job: j }: { job: MyApplication }) {
+  return (
+    <li className="rounded-card bg-porcelain p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link href={`/jobs/${j.slug}`} className="font-semibold underline-offset-4 hover:underline">{j.vacancy}</Link>
+          <p className="text-small text-grey-500">Applied {formatDate(j.createdAt)} · <span className="tabular">{j.reference}</span></p>
+        </div>
+        <StatusBadge status={j.label === "Hired" || j.label === "Offer" ? "success" : j.open ? "info" : "neutral"}>{j.label}</StatusBadge>
+      </div>
+      {j.interview && (
+        <p className="mt-2 text-small text-grey-700">Interview {formatDate(j.interview.startsAt)} at {formatTime(j.interview.startsAt)}, {j.interview.mode === "in_person" ? "in person" : j.interview.mode}{j.interview.location ? ` · ${j.interview.location}` : ""}.</p>
+      )}
+      {j.open && (
+        <form action={withdrawJobApplicationAction} className="mt-2">
+          <input type="hidden" name="applicationId" value={j.id} />
+          <button type="submit" className="min-h-11 text-small font-semibold text-grey-700 underline underline-offset-4">Withdraw my application</button>
+        </form>
+      )}
+    </li>
+  );
+}
+
+/** REC-006, REC-206: the employer sees their vacancies and only the candidates shared with them, while each share lasts. */
+function EmployerPanel({ employer: e }: { employer: MyEmployer }) {
+  return (
+    <Panel title={e.organisation} icon="customers" count={e.shared.length}>
+      {e.status !== "verified" ? (
+        <p className="text-small text-grey-700">We are checking your organisation (reference <span className="tabular">{e.reference}</span>). Once verified, your roles and shortlisted candidates show here.</p>
+      ) : (
+        <>
+          {e.vacancies.length > 0 && (
+            <ul className="mb-5 flex flex-col divide-y divide-grey-200">
+              {e.vacancies.map((v) => (
+                <li key={v.slug} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="min-w-0 truncate font-semibold">{v.title}</span>
+                  <span className="text-small text-grey-500">{v.applications} applied · {VACANCY_STATUS[v.status].label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3 className="mb-2 text-small font-semibold text-grey-500">Shared with you</h3>
+          {e.shared.length === 0 ? <p className="text-small text-grey-700">No candidates shared yet. Your recruiter shares a shortlist here.</p> : (
+            <ul className="flex flex-col gap-3">
+              {e.shared.map((c) => (
+                <li key={c.shareId} className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-porcelain p-4">
+                  <div className="min-w-0">
+                    <p className="font-semibold">{c.name}</p>
+                    <p className="text-small text-grey-500">{c.vacancy}{c.location ? ` · ${c.location}` : ""} · {STAGE_LABEL[c.stage]} · visible until {formatDate(c.expiresAt)}</p>
+                  </div>
+                  {c.scope !== "profile" && <a href={`/account/shared-cv/${c.shareId}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-input bg-white px-4 text-small font-semibold ring-1 ring-grey-200 hover:ring-burgundy-700">Open CV</a>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </Panel>
   );
 }
 

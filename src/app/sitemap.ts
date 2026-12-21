@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { loadArticles } from "@/domain/cms/public-articles";
+import { loadVacancies } from "@/domain/rec/public";
 import { absoluteUrl } from "@/lib/site";
 
 /** WEB-009: static routes plus every published article. Publishing refreshes it; otherwise hourly. */
@@ -16,6 +17,8 @@ const routes: { path: string; priority: number; freq: MetadataRoute.Sitemap[numb
   { path: "/herhaven/conference", priority: 0.7, freq: "weekly" },
   { path: "/services/crystal-clean/request", priority: 0.6, freq: "yearly" },
   { path: "/insights", priority: 0.7, freq: "weekly" },
+  { path: "/jobs", priority: 0.7, freq: "daily" },
+  { path: "/jobs/employers", priority: 0.5, freq: "monthly" },
   { path: "/contact", priority: 0.5, freq: "yearly" },
 ];
 
@@ -30,9 +33,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   // Demo articles are noindex, so they never enter the sitemap.
   const { articles, demo } = await loadArticles({ limit: 500 }).catch(() => ({ articles: [], demo: true }));
-  if (demo) return pages;
+  const jobs = await loadVacancies().catch(() => ({ vacancies: [], demo: true }));
+  const vacancyPages: MetadataRoute.Sitemap = jobs.demo ? [] : jobs.vacancies.map((v) => ({
+    url: absoluteUrl(`/jobs/${v.slug}`), lastModified: v.publishedAt, changeFrequency: "weekly" as const, priority: 0.6,
+    alternates: { languages: { "en-NG": absoluteUrl(`/jobs/${v.slug}`) } },
+  }));
+  if (demo) return [...pages, ...vacancyPages];
   return [
     ...pages,
+    ...vacancyPages,
     ...articles.map((a) => ({
       url: absoluteUrl(`/insights/${a.slug}`),
       lastModified: a.publishedAt,

@@ -1,7 +1,7 @@
 /** FND-ID-02: short human references. Crockford-style alphabet without 0, O, 1, I, L, U. */
 export const REF_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 
-export type RefPrefix = "CC" | "CO" | "EN" | "PR" | "RQ" | "TR" | "HH" | "TK" | "VD" | "PAY" | "TRF";
+export type RefPrefix = "CC" | "CO" | "EN" | "PR" | "RQ" | "TR" | "HH" | "TK" | "VD" | "JA" | "EM" | "PAY" | "TRF";
 
 export function makeReference(prefix: RefPrefix, length = 5, random: (n: number) => Uint8Array = cryptoBytes): string {
   const bytes = random(length);

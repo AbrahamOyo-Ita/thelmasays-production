@@ -6,6 +6,7 @@ import { z } from "zod";
 import { payLinkForMyInvoice } from "@/domain/crm/portal";
 import { resendMyTickets } from "@/domain/evt/tickets";
 import { withdrawMyApplication } from "@/domain/ops/herhaven";
+import { withdrawMyApplication as withdrawJobApplication } from "@/domain/rec/recruitment";
 import { kickNotifications } from "@/domain/ntf/kick";
 import { markCustomerInboxRead } from "@/domain/ntf/inbox";
 import { getCustomerSession } from "@/lib/auth/customer";
@@ -66,4 +67,20 @@ export async function resendMyTicketsAction(form: FormData): Promise<void> {
     throw e;
   }
   redirect(n ? "/account?tickets=sent" : "/account?tickets=failed");
+}
+
+/** REC-105: the candidate withdraws their own job application. */
+export async function withdrawJobApplicationAction(form: FormData): Promise<void> {
+  const s = await getCustomerSession();
+  if (s.mode !== "live") redirect("/account");
+  const id = z.uuid().safeParse(form.get("applicationId"));
+  if (!id.success) redirect("/account?withdraw=failed");
+  try {
+    await withdrawJobApplication(s.actor, id.data);
+  } catch (e) {
+    if (e instanceof DomainError) redirect("/account?withdraw=failed");
+    throw e;
+  }
+  revalidatePath("/account", "layout");
+  redirect("/account?withdraw=done");
 }
