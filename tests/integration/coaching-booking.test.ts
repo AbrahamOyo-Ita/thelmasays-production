@@ -68,6 +68,17 @@ describe("coaching booking payment", () => {
     expect(result.authorizationUrl).toContain("https://");
     const replay = await adminDb().query<{ n: string }>("select count(*)::text n from ops.bookings where id=$1 and kind='coaching'", [result.bookingId]);
     expect(replay.rows[0]!.n).toBe("1");
+    const reminders = await adminDb().query<{ type: string; payload: { reminder_24_at: string; reminder_1_at: string } }>(
+      "select type,payload from core.domain_events where aggregate_id=$1 and type='coaching.reminders_scheduled'",
+      [result.bookingId]);
+    expect(reminders.rows).toHaveLength(1);
+    expect(new Date(reminders.rows[0]!.payload.reminder_1_at).getTime()).toBe(
+      new Date("2027-02-10T14:00:00Z").getTime() - 60 * 60_000);
+    await adminDb().query("update ops.coaching_booking_details set reminder_1_at=reminder_1_at+interval '30 minutes' where booking_id=$1", [result.bookingId]);
+    const changes = await adminDb().query<{ type: string }>(
+      "select type from core.domain_events where aggregate_id=$1 and type like 'coaching.reminders_%' order by occurred_at,id", [result.bookingId]);
+    expect(changes.rows.map((r) => r.type)).toContain("coaching.reminders_cancelled");
+    expect(changes.rows.filter((r) => r.type === "coaching.reminders_scheduled")).toHaveLength(2);
   });
 
   it("confirms the held reservation and existing booking after verified payment", async () => {
@@ -91,5 +102,17 @@ describe("coaching booking payment", () => {
        from ops.bookings b join ops.resource_reservations r on r.booking_id=b.id where b.id=$1`, [made.bookingId],
     );
     expect(result.rows[0]).toEqual({ booking_status: "awaiting_payment", reservation_status: "resolution", tasks: "1" });
+  });
+
+  it("records no-show as a terminal coaching outcome", async () => {
+    const made = await makeCoachingBooking("2027-02-10 12:00+01", "2027-02-10 13:00+01");
+    await pay(made.invoiceId);
+    await adminDb().query("update ops.bookings set scheduled_start_at=now()-interval '2 hours', scheduled_end_at=now()-interval '1 hour' where id=$1", [made.bookingId]);
+    await withTx({ kind: "service" }, (tx) => tx.query("select ops.fn_finish_coaching_booking($1,true)", [made.bookingId]));
+    const result = await adminDb().query<{ status: string }>("select status::text from ops.bookings where id=$1", [made.bookingId]);
+    expect(result.rows[0]!.status).toBe("no_show");
+    await expect(withTx({ kind: "service" }, (tx) => tx.query(
+      "select ops.fn_booking_transition($1,'completed')", [made.bookingId])))
+      .rejects.toMatchObject({ code: "INVALID_TRANSITION" });
   });
 });
