@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/settings/notifications", label: "Notifications and devices", sub: "Quiet hours, morning digest, which alerts reach your phone." },
   { href: "/admin/settings/staff", label: "Staff and invitations", sub: "Invite people and choose what each person can do." },
   { href: "/admin/settings/bank-accounts", label: "Bank accounts for transfers", sub: "The accounts customers see on their pay links." },
+  { href: "/admin/settings/crystal-clean", label: "Crystal Clean", sub: "Service areas, quote catalogue, deposit and cancellation rules." },
   { href: "/admin/settings/audit", label: "Audit log", sub: "Who changed what, and when." },
   { href: "/admin/settings/emergency-access", label: "Emergency access", sub: "One hour of access to a business you do not manage. The owner is alerted." },
 ];

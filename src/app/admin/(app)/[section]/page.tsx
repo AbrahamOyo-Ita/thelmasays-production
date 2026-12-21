@@ -6,7 +6,6 @@ import { buttonClass } from "@/components/ui/button";
 
 const sections: Record<string, { title: string; when: string; body: string }> = {
   calendar: { title: "Calendar", when: "Week 2", body: "Your one shared calendar: coaching, engagements, travel and blocked time." },
-  operations: { title: "Operations", when: "Week 2", body: "Crystal Clean board, coaching, engagements and productions." },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {

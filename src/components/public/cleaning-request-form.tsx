@@ -85,7 +85,7 @@ function tomorrowInLagos(): string {
 }
 
 /** Client-only (see cleaning-request-loader): reads the saved draft in its initial state (CLN-001). */
-export function CleaningRequestForm() {
+export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }: { areas?: readonly string[]; demoAreas?: boolean }) {
   const [initialDraft] = useState(loadDraft);
   const [step, setStep] = useState(initialDraft?.step ?? 0);
   const [v, setV] = useState<Values>(() => initialDraft?.values ?? empty());
@@ -325,11 +325,12 @@ export function CleaningRequestForm() {
             <Field id="area" label="Area" error={errors.area} hint={v.area === AREA_OTHER ? "We will check if we can reach you and confirm in your quote." : undefined} className="sm:col-span-2">
               <Select id="area" value={v.area} onChange={(e) => set("area", e.target.value)} aria-invalid={!!errors.area || undefined} aria-describedby={errors.area ? "area-error" : v.area === AREA_OTHER ? "area-hint" : undefined}>
                 <option value="">Choose your area</option>
-                {SERVICE_AREAS.map((a) => (
+                {areas.map((a) => (
                   <option key={a}>{a}</option>
                 ))}
               </Select>
             </Field>
+            {demoAreas && <p className="sm:col-span-2 text-small text-grey-500">Demo service areas. The team will confirm availability with your quote.</p>}
             <Field id="address" label="Street address" error={errors.address} className="sm:col-span-2">
               <Input id="address" autoComplete="street-address" value={v.address} onChange={(e) => set("address", e.target.value)} aria-invalid={!!errors.address || undefined} aria-describedby={errors.address ? "address-error" : undefined} />
             </Field>

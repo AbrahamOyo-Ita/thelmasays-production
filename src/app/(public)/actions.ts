@@ -74,14 +74,19 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
       );
       const row = rows[0];
       if (!row) throw new Error("No enquiry returned");
+      await tx.query("select ops.fn_create_booking($1, $2)", [row.enquiry_id, data.idempotencyKey]);
+      const active = await tx.query<{ available: boolean }>(
+        "select exists (select 1 from core.fn_public_service_areas('crystal-clean') where lower(area) = lower($1)) as available",
+        [data.area],
+      );
       // FND-ID-02: a fresh status link each time (a replay cannot recover the old token, which is stored hashed).
       const { token, hash } = newGuestToken();
       await tx.query("select core.fn_issue_guest_token('enquiry', $1, $2)", [row.enquiry_id, hash]);
-      return { ...row, token };
+      return { ...row, token, outOfArea: !active.rows[0]?.available };
     });
     kickNotifications();
     return {
-      ok: true, reference: result.reference, outOfArea: isOutOfArea(data.area), replay: !result.created, demo: false,
+      ok: true, reference: result.reference, outOfArea: result.outOfArea, replay: !result.created, demo: false,
       statusPath: guestStatusPath(result.reference, result.token),
     };
   } catch (error) {
