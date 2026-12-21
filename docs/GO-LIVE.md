@@ -1,0 +1,42 @@
+# Go-live checklist
+
+The order to follow once the production Supabase project exists. Details for each Supabase step are in
+`SUPABASE-SETUP.md`. Tick each line as you go.
+
+## 1. Database
+- [ ] Create the Supabase project in the region closest to Nigeria (eu-west or eu-central)
+- [ ] Apply every migration in `supabase/migrations` in order (`supabase db push`), never edited after applying
+- [ ] Run `pnpm test:db` against a fresh local copy first: all pgTAP files pass
+- [ ] Storage: bucket `private-files` (private) and bucket `public-media` (public, images only, 4 MB)
+- [ ] Auth: settings, URL configuration and email templates as in SUPABASE-SETUP
+- [ ] Cron: the every-minute call to `/api/cron/notifications` with the `CRON_SECRET`
+
+## 2. Vercel environment (Production)
+- [ ] Every variable in `.env.example` set; `LIVE_SITE=1`; `STAGING_NOINDEX` unset; `PAYMENTS_PROVIDER` unset
+- [ ] `vercel env pull .env.production.local` then `pnpm check:env .env.production.local` shows no ✗ (delete the file afterwards)
+- [ ] Paystack secret key entered by the owner, webhook URL `https://<domain>/api/webhooks/paystack` set in Paystack
+- [ ] Resend domain verified (SPF, DKIM), `EMAIL_FROM` on that domain
+
+## 3. People
+- [ ] First owner account (SUPABASE-SETUP "First owner account"), two-step sign-in on
+- [ ] Invite staff from `/admin/settings`: business managers, content editor and publisher, events and door staff
+- [ ] Owner sets the bank account shown on pay pages (`/admin/settings/bank-accounts`)
+
+## 4. Content
+- [ ] Thelma's approved bio, portraits (`public/images/thelma/`), unit logos, service descriptions
+- [ ] Policies reviewed by a Nigerian lawyer, then linked in the footer
+- [ ] First articles written in `/admin/content` and published
+- [ ] Real events, ticket types and HerHaven programmes created; the demo ones never exist in production
+
+## 5. Checks on the live URL
+- [ ] `GET /api/health` returns `{"status":"ok","db":"ok"}`
+- [ ] No "Demo content" label anywhere (`tests/e2e/admin-auth-live.spec.ts` with the live test account)
+- [ ] A ₦100 test payment by transfer and by card, approved, receipted, then refunded
+- [ ] A free ticket registration, its QR scanned at `/admin/events/<id>/check-in`
+- [ ] Lighthouse mobile on `/`, `/insights`, `/services/crystal-clean`: Performance 90+, the rest 100
+- [ ] `robots.txt` allows the site; `sitemap.xml` lists published articles; Search Console verified
+- [ ] Uptime monitor on `/api/health` every 5 minutes
+
+## 6. Code
+- [ ] Merge the Codex branches (Phase A Crystal Clean bookings, Phase B calendar and coaching) and run `pnpm ci`
+- [ ] Rename `sprint-0/showcase` and push; Vercel production deploy from `main`

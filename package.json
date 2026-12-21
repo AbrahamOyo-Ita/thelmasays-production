@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:secrets": "node scripts/check-client-secrets.mjs",
+    "check:env": "node scripts/check-env.mjs",
     "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:db && pnpm test:integration && pnpm check:contrast && pnpm build && pnpm check:secrets",
     "test:db": "node scripts/db/run-pgtap.mjs",
     "test:integration": "vitest run --config vitest.db.config.ts"
