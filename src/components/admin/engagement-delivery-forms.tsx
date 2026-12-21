@@ -22,7 +22,8 @@ export function DeliveryForm({ value }: { value: Delivery }) {
 export function RunSheetForm({ id, requestKey }: { id: string; requestKey: string }) {
   const [state, action, pending] = useActionState(uploadEngagementRunSheet,null);
   return <form action={action} className="mt-4 grid gap-3"><input type="hidden" name="id" value={id} /><input type="hidden" name="key" value={requestKey} />
-    <label className="text-small">Run sheet PDF or image<input name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp" className={input} /></label>
+    <label className="text-small">Run sheet PDF or image<input name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.webp"
+      className={`${input} file:rounded-card file:border-0 file:bg-burgundy-700 file:px-4 file:py-2 file:font-semibold file:text-white`} /></label>
     <button disabled={pending} className="min-h-11 rounded-pill bg-burgundy-700 px-5 text-small font-semibold text-white">{pending ? "Uploading…" : "Upload run sheet"}</button>
     {state && <p role="status" className={state.ok ? "text-success-700" : "text-danger-700"}>{state.message}</p>}
   </form>;
