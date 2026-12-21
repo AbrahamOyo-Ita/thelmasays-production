@@ -55,7 +55,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <p className="font-semibold capitalize">{r.kind} · {r.status}</p>
           <p>{labelTime(r.starts_at)}–{labelTime(r.ends_at)}</p>
           {r.enquiry_id && <Link href={`/admin/enquiries/${r.enquiry_id}`} className="font-semibold underline">Open enquiry</Link>}
-          {r.booking_id && <Link href={r.kind === "coaching" ? `/admin/operations/coaching/${r.booking_id}` : `/admin/operations/${r.booking_id}`} className="font-semibold underline">Open booking</Link>}
+          {r.booking_id && <Link href={r.kind === "coaching" ? `/admin/operations/coaching/${r.booking_id}` : `/admin/operations/engagements/${r.booking_id}`} className="font-semibold underline">Open booking</Link>}
         </div>) : <p className="text-micro text-grey-500">No reservations</p>}</div>
       </section>;
     })}</div>
