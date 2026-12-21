@@ -47,7 +47,10 @@ export default async function ContentAdmin() {
             Write, review and publish articles for the Insights page. {rights.publish ? "You can publish." : "A publisher reviews before anything goes live."}
           </p>
         </div>
-        <ButtonLink href="/admin/content/new" arrow>New article</ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/admin/content/site" variant="secondary">Site, prices and policies</ButtonLink>
+          <ButtonLink href="/admin/content/new" arrow>New article</ButtonLink>
+        </div>
       </header>
 
       <Panel aria-labelledby="articles-title" className="mt-6">

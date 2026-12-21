@@ -1,5 +1,7 @@
 import { StackController } from "./stack-controller";
-import { personalServices, type Tint } from "@/content/demo";
+import { personalServices as defaults, type Tint } from "@/content/demo";
+
+type Service = (typeof defaults)[number] & { price: string };
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { AbstractArt } from "./abstract-art";
@@ -15,10 +17,10 @@ const bg: Record<Tint, string> = {
 const isDark = (t: Tint) => t === "burgundy" || t === "wine";
 
 /** Services stack and slide over each other on scroll (CSS sticky + a tiny scale controller). A plain list under reduced motion. */
-export function StackedServices() {
+export function StackedServices({ services = defaults.map((s) => ({ ...s, price: "Request a quote" })) }: { services?: Service[] }) {
   return (
     <div id="service-stack" className="container-x flex flex-col gap-6 pb-[var(--section-y)] md:gap-10">
-      {personalServices.map((s, i) => (
+      {services.map((s, i) => (
         <Card key={s.id} i={i} service={s} />
       ))}
       <StackController containerId="service-stack" />
@@ -26,7 +28,7 @@ export function StackedServices() {
   );
 }
 
-function Card({ i, service: s }: { i: number; service: (typeof personalServices)[number] }) {
+function Card({ i, service: s }: { i: number; service: Service }) {
   const dark = isDark(s.tint);
   return (
     <section
@@ -39,7 +41,7 @@ function Card({ i, service: s }: { i: number; service: (typeof personalServices)
         <div className="flex flex-col justify-between gap-10 p-8 md:col-span-7 md:p-14">
           <div className="flex items-center justify-between">
             <span className={cn("tabular font-display text-[1.25rem]", dark ? "text-pink-300" : "text-burgundy-700")}>{s.index}</span>
-            <span className={cn("eyebrow", dark ? "text-pink-100" : "text-grey-700")}>Request a quote</span>
+            <span className={cn("eyebrow tabular", dark ? "text-pink-100" : "text-grey-700")}>{s.price}</span>
           </div>
           <div>
             <h2 id={`${s.id}-title`} className="text-display">

@@ -1,5 +1,6 @@
 import { Header } from "@/components/public/header";
 import { Footer } from "@/components/public/footer";
+import { AnnouncementBar } from "@/components/public/announcement-bar";
 import { JsonLd } from "@/components/public/json-ld";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { RevealObserver } from "@/components/motion/reveal-observer";
@@ -16,6 +17,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         {children}
       </main>
       <Footer />
+      <AnnouncementBar />
       <RevealObserver />
       <SmoothScroll />
       <Cursor />

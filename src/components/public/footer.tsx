@@ -45,11 +45,12 @@ export function Footer() {
           </div>
           <div className="md:col-span-2">
             <h2 className="eyebrow mb-4 font-sans text-pink-300">Policies</h2>
-            <ul className="space-y-2 text-small text-pink-100">
-              <li>Privacy</li>
-              <li>Terms</li>
-              <li>Booking and refunds</li>
-              <li className="text-pink-300">In legal review</li>
+            <ul className="space-y-1 text-small">
+              {[["privacy", "Privacy"], ["terms", "Terms"], ["booking-and-refunds", "Booking and refunds"]].map(([slug, label]) => (
+                <li key={slug}>
+                  <Link href={`/policies/${slug}`} className="inline-flex min-h-11 items-center text-pink-100 underline-offset-4 hover:text-white hover:underline">{label}</Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

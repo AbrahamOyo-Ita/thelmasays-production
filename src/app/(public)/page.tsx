@@ -5,6 +5,7 @@ import { Businesses } from "@/components/public/businesses";
 import { FeaturedWork, Insights, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
 import { JsonLd } from "@/components/public/json-ld";
 import { loadArticles } from "@/domain/cms/public-articles";
+import { loadBusinessCards } from "@/domain/cms/site-content";
 import { ld, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -16,14 +17,14 @@ export const metadata = pageMetadata({
 export const revalidate = 600;
 
 export default async function HomePage() {
-  const insights = await loadArticles({ limit: 3 });
+  const [insights, cards] = await Promise.all([loadArticles({ limit: 3 }), loadBusinessCards()]);
   return (
     <>
       <IntroCurtain />
       <JsonLd data={ld.person()} />
       <Hero />
       <ProofMarquee />
-      <Businesses />
+      <Businesses items={cards} />
       <FeaturedWork />
       <Upcoming />
       <Stats />

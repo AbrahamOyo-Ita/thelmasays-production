@@ -19,6 +19,9 @@ const routes: { path: string; priority: number; freq: MetadataRoute.Sitemap[numb
   { path: "/insights", priority: 0.7, freq: "weekly" },
   { path: "/jobs", priority: 0.7, freq: "daily" },
   { path: "/jobs/employers", priority: 0.5, freq: "monthly" },
+  { path: "/policies/privacy", priority: 0.2, freq: "yearly" },
+  { path: "/policies/terms", priority: 0.2, freq: "yearly" },
+  { path: "/policies/booking-and-refunds", priority: 0.2, freq: "yearly" },
   { path: "/contact", priority: 0.5, freq: "yearly" },
 ];
 

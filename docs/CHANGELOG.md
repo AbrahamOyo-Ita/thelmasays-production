@@ -1,5 +1,11 @@
 # Changelog
 
+## Site content, prices and policies (21 Dec 2026)
+
+- WEB-005, WEB-006, WEB-013, D-051: edit the business and service cards, their prices, the privacy, terms and booking policies, and a site banner from Admin, Content, Site. Prices go live only when a publisher approves them; otherwise the card says Request a quote.
+- Footer policy links now open real pages. Fixed a desktop crash when leaving the home page by a link.
+- Migration 2600, pgTAP 023 (18), integration and e2e tests.
+
 ## Phase A: Crystal Clean bookings (18 Dec 2026)
 
 - Service areas, quote catalogue and configurable deposit, validity and cancellation rules, with no prices or service areas seeded.

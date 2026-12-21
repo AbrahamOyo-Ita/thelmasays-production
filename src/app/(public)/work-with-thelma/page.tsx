@@ -1,7 +1,7 @@
 import { PageHero } from "@/components/public/page-hero";
 import { StackedServices } from "@/components/public/stacked-services";
 import { JsonLd } from "@/components/public/json-ld";
-import { personalServices } from "@/content/demo";
+import { loadServiceCards } from "@/domain/cms/site-content";
 import { ld, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -10,7 +10,11 @@ export const metadata = pageMetadata({
   path: "/work-with-thelma",
 });
 
-export default function WorkWithThelmaPage() {
+/** WEB-005: card words and approved prices come from the content screen. */
+export const revalidate = 600;
+
+export default async function WorkWithThelmaPage() {
+  const personalServices = await loadServiceCards();
   return (
     <>
       <JsonLd
@@ -30,7 +34,7 @@ export default function WorkWithThelmaPage() {
         title={["Bring Thelma ", { em: "into the room." }]}
         intro="Four ways to work with her directly. Every engagement starts with a short request, then a clear quote. No back and forth in the DMs."
       />
-      <StackedServices />
+      <StackedServices services={personalServices} />
     </>
   );
 }
