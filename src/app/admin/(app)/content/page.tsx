@@ -48,6 +48,7 @@ export default async function ContentAdmin() {
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/admin/content/pages" variant="secondary">Pages</ButtonLink>
           <ButtonLink href="/admin/content/site" variant="secondary">Site, prices and policies</ButtonLink>
           <ButtonLink href="/admin/content/new" arrow>New article</ButtonLink>
         </div>

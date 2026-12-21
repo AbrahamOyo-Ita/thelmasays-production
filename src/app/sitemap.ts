@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { publicPageSlugs } from "@/domain/cms/pages";
 import { loadArticles } from "@/domain/cms/public-articles";
 import { loadVacancies } from "@/domain/rec/public";
 import { absoluteUrl } from "@/lib/site";
@@ -41,10 +42,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: absoluteUrl(`/jobs/${v.slug}`), lastModified: v.publishedAt, changeFrequency: "weekly" as const, priority: 0.6,
     alternates: { languages: { "en-NG": absoluteUrl(`/jobs/${v.slug}`) } },
   }));
-  if (demo) return [...pages, ...vacancyPages];
+  // WEB-001: pages built in the content screen.
+  const built = (await publicPageSlugs()).map((p) => ({ url: absoluteUrl(`/${p.slug}`), lastModified: p.publishedAt, changeFrequency: "monthly" as const, priority: 0.6 }));
+  if (demo) return [...pages, ...vacancyPages, ...built];
   return [
     ...pages,
     ...vacancyPages,
+    ...built,
     ...articles.map((a) => ({
       url: absoluteUrl(`/insights/${a.slug}`),
       lastModified: a.publishedAt,
