@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { formatNgPhone } from "@/lib/phone";
 import { formatDate, formatTime } from "@/lib/time";
 import { getEnquiryRepo } from "@/domain/crm/enquiries";
+import { listProductionBriefFiles } from "@/domain/ops/production-projects";
 import { ENQUIRY_STATUS_LABEL, ENQUIRY_STATUS_TONE, SOURCE_LABEL, slaLabel } from "@/domain/crm/enquiry-status";
 import { humanise, type TimelineItem } from "@/domain/crm/enquiry-types";
 
@@ -76,7 +77,7 @@ function TimelineEntry({ item, unitName }: { item: TimelineItem; unitName: strin
 }
 
 export default async function EnquiryPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireStaff();
+  const session = await requireStaff();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const repo = await getEnquiryRepo();
@@ -87,6 +88,8 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
   const sla = slaLabel(e, now);
   const details = Object.entries(e.details);
   const phone = e.customer?.phone ?? null;
+  const productionFiles = e.unitSlug === "productions" && session.mode === "live"
+    ? await listProductionBriefFiles(session.actor, e.id) : [];
 
   return (
     <div className="w-full pt-3 pb-6 md:pt-5">
@@ -133,6 +136,13 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
             )}
           </Card>
 
+          {productionFiles.length > 0 && <Card title="Reference files">
+            <ul className="space-y-2 text-small">{productionFiles.map((file) => <li key={file.id}>
+              <a href={`/api/admin/productions/files/${file.id}`} target="_blank" rel="noopener noreferrer"
+                className="font-semibold text-burgundy-700 underline">{file.filename}<span className="sr-only"> (opens in a new tab)</span></a>
+            </li>)}</ul>
+          </Card>}
+
           <section aria-labelledby="timeline-title">
             <h2 id="timeline-title" className="font-display text-[1.375rem] leading-tight">
               Timeline
@@ -151,7 +161,7 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="flex flex-col gap-4" aria-label="Enquiry actions">
-          {e.canWrite && ["crystal-clean", "compere", "speaking"].includes(e.unitSlug) && <Card title="Quotation">
+          {e.canWrite && ["crystal-clean", "compere", "speaking", "productions"].includes(e.unitSlug) && <Card title="Quotation">
             <Link href={`/admin/operations/quotes/${e.id}`} className="inline-flex min-h-11 items-center rounded-pill bg-pink-300 px-5 text-small font-semibold text-burgundy-900">Build quote</Link>
           </Card>}
           {e.canWrite && (

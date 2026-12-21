@@ -20,7 +20,7 @@ export async function getQuoteBuilder(actor: Actor, enquiryId: string): Promise<
          e.business_unit_id as unit_id, u.slug as unit_slug
        from crm.enquiries e join crm.customers c on c.id = e.customer_id
        join core.business_units u on u.id=e.business_unit_id
-       where e.id = $1 and u.slug in ('crystal-clean','compere','speaking')
+       where e.id = $1 and u.slug in ('crystal-clean','compere','speaking','productions')
          and core.auth_has_permission('quote.write', e.business_unit_id)`, [enquiryId],
     );
     const enquiry = rows[0];

@@ -32,7 +32,7 @@ begin
   if q.deposit_kobo>0 then
     v_deposit_invoice:=fin.fn_issue_invoice(v_order,'deposit',q.deposit_kobo,q.expires_at);
   end if;
-  if q.total_kobo-q.deposit_kobo>0 then
+  if q.total_kobo-q.deposit_kobo>0 and b.kind::text<>'production' then
     perform fin.fn_issue_invoice(v_order,
       case when q.deposit_kobo=0 then 'full'::fin.invoice_kind else 'balance'::fin.invoice_kind end,
       q.total_kobo-q.deposit_kobo);

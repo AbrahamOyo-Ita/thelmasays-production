@@ -21,6 +21,7 @@ export default async function QuoteBuilderPage({ params }: { params: Promise<{ e
   if (session.mode === "live" && !data) notFound();
   const quote = data?.quote;
   const isEngagement = data?.enquiry.unit_slug === "compere" || data?.enquiry.unit_slug === "speaking";
+  const needsTerms = isEngagement || data?.enquiry.unit_slug === "productions";
   const hasHold = data?.engagement?.reservation_status === "held" || data?.engagement?.reservation_status === "confirmed";
   const total = data?.lines.reduce((n, l) => n + BigInt(l.amount_kobo), 0n) ?? 0n;
   return <div className="pt-3 pb-6 md:pt-5">
@@ -37,7 +38,7 @@ export default async function QuoteBuilderPage({ params }: { params: Promise<{ e
           <p className="mt-3 text-small text-grey-700">Calendar: {data.engagement?.calendar_label.replaceAll("_", " ") ?? "Unavailable"} · Reservation: {data.engagement?.reservation_status ?? "none"}</p>
           {!hasHold && <HoldEngagementForm enquiryId={enquiryId} keyValue={randomUUID()} />}
         </Panel>}
-        {isEngagement && <Panel><PanelTitle sub="Set approved deposit terms for this business before sending a quote.">Quotation settings</PanelTitle>
+        {needsTerms && <Panel><PanelTitle sub="Set approved deposit terms for this business before sending a quote.">Quotation settings</PanelTitle>
           <EngagementTermsSettingsForm enquiryId={enquiryId} settings={data.termsSettings} />
         </Panel>}
         <Panel><PanelTitle sub="Use approved line prices or enter a custom amount. No prices are assumed.">Quotation</PanelTitle>
