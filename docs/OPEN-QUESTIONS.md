@@ -33,3 +33,8 @@ Copied from PRD section 25, plus questions raised during build. Close an item by
 | Q10 | Which Crystal Clean line prices, extras and transport bands are approved? None are seeded. | Before sending live quotes | Catalogue |
 | Q11 | Which service areas should appear on the public form? None are seeded. | Before launch | Area selection |
 | Q12 | Which office number should field staff call for manager-mediated customer calls? Set `CRYSTAL_CLEAN_OFFICE_PHONE` when approved. | Before field launch | Call button |
+| Q13 | Which coaching session names, durations, modes, fees, preparation notes and cancellation terms does Thelma approve? Nothing is seeded; Admin → Operations → Coaching sessions holds the settings. | Before public coaching launch | Bookable sessions and prices |
+| Q14 | Please supply the approved short and long bio, headshots and speaking topic list for the press kit. | Before press kit launch | Downloads |
+| Q15 | What should the customer account invite and booking claim experience be? FND-ID-03 has no claim flow yet, so guest coaching booking currently ends with its private tracking link. | Before customer self-service | Account management and self-rescheduling |
+| Q16 | Who owns delivery of scheduled coaching reminders from the notification router, and which email or push templates are approved? Phase B emits schedule and cancellation events with the 24-hour and 1-hour times. | Before first live coaching booking | Reminder delivery |
+| Q17 | Which deposit terms, travel buffers and portfolio consent wording should Compere and Speaking use by default? Admin can set terms per quote and buffer per hold; no values are seeded. | Before first live engagement | Quotations and publication |

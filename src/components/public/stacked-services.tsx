@@ -58,7 +58,9 @@ function Card({ i, service: s }: { i: number; service: Service }) {
             </ul>
           </div>
           <div>
-            <ButtonLink href={`/contact?need=${s.id}`} variant={dark ? "inverse" : "primary"} size="lg" arrow>
+            <ButtonLink href={s.id === "coaching" ? "/services/coaching" :
+              s.id === "speaking" || s.id === "compere" || s.id === "productions" ? `/work-with-thelma/${s.id}` : `/contact?need=${s.id}`}
+              variant={dark ? "inverse" : "primary"} size="lg" arrow>
               {s.cta}
             </ButtonLink>
           </div>

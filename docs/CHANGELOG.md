@@ -11,6 +11,16 @@
 - Footer policy links now open real pages. Fixed a desktop crash when leaving the home page by a link.
 - Migration 2600, pgTAP 023 (18), integration and e2e tests.
 
+## Phase B: calendar, coaching, engagements and productions (21 Dec 2026)
+
+- One Lagos calendar resource with exclusion enforced capacity, buffer-aware slots, availability rules, date exceptions, admin day and week views, manual blocks and a revocable owner ICS feed. Concurrent holds are serialised per resource to avoid a PostgreSQL exclusion index deadlock.
+- Coaching session types, public slots and timed holds, checkout through the Phase A payment path, confirmed bookings after verified payment, late payment Resolution tasks, private notes, staff delivery controls, meeting links and reminder schedule events. Session fees remain hidden until approved.
+- Compere and Speaking request forms, staff-only conflict labels, 72-hour tentative holds, accepted quotes and deposits through Phase A, engagement delivery details, private run sheets and organiser consent for public portfolio items.
+- Press kit with named empty content slots and a Demo content label until approved material is supplied.
+- Production briefs with up to five private files, automatic Won-to-project conversion, Phase A quote versions, milestone invoices with individual Lagos due dates and consent-gated portfolio items.
+- Money, capacity and privacy tests preceded implementation. Admin calendar, coaching settings, production brief, coaching booking, engagement forms and press kit have mobile and desktop browser coverage.
+
+
 ## Phase A: Crystal Clean bookings (18 Dec 2026)
 
 - Service areas, quote catalogue and configurable deposit, validity and cancellation rules, with no prices or service areas seeded.

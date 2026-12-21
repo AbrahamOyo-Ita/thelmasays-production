@@ -79,3 +79,41 @@ export async function sendQuote(_: QuoteState, form: FormData): Promise<QuoteSta
     return "Quote sent. The private status page now shows it.";
   });
 }
+
+export async function holdEngagementDate(_: QuoteState, form: FormData): Promise<QuoteState> {
+  const parsed = z.object({ enquiryId: uuid, key: uuid, before: z.coerce.number().int().min(0).max(1440),
+    after: z.coerce.number().int().min(0).max(1440) }).safeParse({
+    enquiryId: form.get("enquiryId"), key: form.get("key"), before: form.get("before"), after: form.get("after"),
+  });
+  if (!parsed.success) return state(false, "Check the travel time and try again.");
+  return run(parsed.data.enquiryId, async (actor) => {
+    await withTx(actor, (tx) => tx.query("select ops.fn_hold_engagement($1,$2,$3,$4)",
+      [parsed.data.enquiryId, parsed.data.before, parsed.data.after, parsed.data.key]));
+    return "Date held for 72 hours.";
+  });
+}
+
+export async function saveEngagementQuoteSettings(_: QuoteState, form: FormData): Promise<QuoteState> {
+  const parsed = z.object({ enquiryId: uuid, mode: z.enum(["none","percentage","fixed"]),
+    percent: z.coerce.number().int().min(0).max(100), fixed: z.string(),
+    validDays: z.coerce.number().int().min(1).max(90) }).safeParse({
+    enquiryId: form.get("enquiryId"), mode: form.get("mode"), percent: form.get("percent"),
+    fixed: form.get("fixed") ?? "", validDays: form.get("validDays"),
+  });
+  if (!parsed.success) return state(false, "Check the deposit terms and quote validity.");
+  let fixed: bigint | null = null;
+  if (parsed.data.mode === "fixed") {
+    try { fixed = parseNairaInput(parsed.data.fixed); }
+    catch { return state(false, "Enter a valid fixed deposit in naira."); }
+  }
+  return run(parsed.data.enquiryId, async (actor) => {
+    await withTx(actor, async (tx) => {
+      const { rows } = await tx.query<{ business_unit_id: string }>(
+        "select business_unit_id from crm.enquiries where id=$1", [parsed.data.enquiryId]);
+      if (!rows[0]) throw new Error("Enquiry not found");
+      await tx.query("select ops.fn_save_quote_terms_settings($1,$2::ops.deposit_mode,$3,$4,$5)",
+        [rows[0].business_unit_id, parsed.data.mode, parsed.data.percent, fixed?.toString() ?? null, parsed.data.validDays]);
+    });
+    return "Quotation terms saved for this business.";
+  });
+}

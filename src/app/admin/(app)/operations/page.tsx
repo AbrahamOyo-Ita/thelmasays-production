@@ -16,7 +16,8 @@ export default async function OperationsPage() {
   const data = session.mode === "live" ? await getOperationsBoard(session.actor) : null;
   return <div className="pt-3 pb-6 md:pt-5">
     <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="font-display text-[1.75rem] md:text-[2rem]">Operations</h1><p className="mt-1 text-small text-grey-700">Crystal Clean bookings and field jobs.</p></div>{!data && <DemoLabel />}
-      <Link href="/admin/operations/day" className="text-small font-semibold text-burgundy-700 underline underline-offset-4">Day view</Link></header>
+      <div className="flex gap-4"><Link href="/admin/operations/coaching" className="text-small font-semibold text-burgundy-700 underline underline-offset-4">Coaching sessions</Link><Link href="/admin/operations/day" className="text-small font-semibold text-burgundy-700 underline underline-offset-4">Day view</Link>
+        <Link href="/admin/operations/productions" className="text-small font-semibold text-burgundy-700 underline underline-offset-4">Productions</Link></div></header>
     {data?.jobs && data.jobs.length > 0 && <Panel className="mt-6"><PanelTitle>Your jobs</PanelTitle><ul className="mt-3 grid gap-2">{data.jobs.map((j) => <li key={j.booking_id}><Link className="font-semibold text-burgundy-700 underline underline-offset-4" href={`/admin/operations/jobs/${j.booking_id}`}>{j.reference} · {j.customer_first_name}</Link></li>)}</ul></Panel>}
     {!data && <Panel className="mt-6"><p className="text-small text-grey-700">Demo preview. Connect the database to see live bookings.</p><div className="mt-4 flex gap-2"><StatusBadge status="info">Confirmed</StatusBadge><StatusBadge status="warning">Partially paid</StatusBadge></div></Panel>}
     <div className="mt-6 grid gap-4 xl:grid-cols-2">{columns.map((status) => <Panel key={status}><PanelTitle>{label(status)}</PanelTitle>
