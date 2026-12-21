@@ -197,7 +197,7 @@ export function PageEditor({ page, canEdit }: { page: EditorPage; canEdit: boole
         {blocks.map((b, i) => (
           <li key={i} className={cn("rounded-panel border bg-white p-5", f[`block.${i}`] ? "border-danger-700" : "border-grey-200")}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold">{i + 1}. {BLOCK_LABEL[b.type]}</h3>
+              <h2 className="font-semibold">{i + 1}. {BLOCK_LABEL[b.type]}</h2>
               {canEdit && (
                 <div className="flex gap-1">
                   <Button type="button" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move block ${i + 1} up`}>↑</Button>
