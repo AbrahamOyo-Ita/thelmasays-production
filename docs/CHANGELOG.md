@@ -1,5 +1,13 @@
 # Changelog
 
+## Phase A: Crystal Clean bookings (18 Dec 2026)
+
+- Service areas, quote catalogue and configurable deposit, validity and cancellation rules, with no prices or service areas seeded.
+- Versioned quotations, guest acceptance and invoice creation, guest checkout, quote expiry, booking transitions and payment-triggered confirmation.
+- Staff assignment with overlap protection, field jobs, private completion photos or manager waiver, reviews, change requests and disputes.
+- Operations board, day view, job detail and quote builder; guest booking status and actions.
+- Money, privacy, acceptance and concurrency tests, plus demo browser checks on mobile and desktop.
+
 ## Receipt upload shape alignment (18 Dec 2026)
 
 - Matched the gray receipt file control to its burgundy file-picker button with the shared pill radius. Audited the other nested controls against the input, card and dashboard panel radius tokens.

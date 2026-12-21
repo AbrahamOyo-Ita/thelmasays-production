@@ -13,6 +13,9 @@ export default async function SettingsPage() {
         <span>Staff and invitations</span>
         <span aria-hidden="true">→</span>
       </Link>
+      <Link href="/admin/settings/crystal-clean" className="mt-3 flex min-h-16 items-center justify-between rounded-panel bg-white px-5 font-semibold text-grey-950 shadow-panel hover:text-burgundy-700">
+        <span>Crystal Clean</span><span aria-hidden="true">→</span>
+      </Link>
       <Link href="/admin/settings/bank-accounts" className="mt-3 flex min-h-16 items-center justify-between rounded-panel bg-white shadow-panel px-5 font-semibold text-grey-950 hover:text-burgundy-700">
         <span>Bank accounts for transfers</span>
         <span aria-hidden="true">→</span>
