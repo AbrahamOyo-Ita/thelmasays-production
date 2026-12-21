@@ -177,6 +177,8 @@ begin
     perform core.raise_error('NOT_FOUND', 'Calendar resource not found.');
   end if;
   perform core.require_permission('calendar.manage', p_unit);
+  -- One shared resource: serialise competing inserts before the exclusion check to avoid a GIST deadlock.
+  perform pg_advisory_xact_lock(hashtextextended('calendar-resource:' || p_resource::text, 0));
   if p_start is null or p_end is null or p_start < now() or p_end <= p_start or p_before not between 0 and 1440
     or p_after not between 0 and 1440 or p_ttl not between 1 and 4320 then
     perform core.raise_error('VALIDATION_FAILED', 'Choose a future time and valid hold length.');
