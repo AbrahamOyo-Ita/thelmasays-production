@@ -7,8 +7,19 @@ import { ButtonLink } from "@/components/ui/button";
 import { SplitWords } from "@/components/motion/split-words";
 import { CountUp } from "@/components/motion/count-up";
 import { SubscribeForm } from "./subscribe-form";
+import { VideoPlayer } from "./cms/video-player";
+import { featuredVideos } from "@/domain/cms/media-library";
+import type { ResolvedVideo } from "@/domain/cms/media-types";
 
-export function FeaturedWork() {
+const radioVideo: ResolvedVideo = {
+  kind: "video", source: "youtube", title: "Friday Turnup with Thelma Benson on Unical Radio International",
+  externalId: "RK5SynzkE00", url: "https://www.youtube.com/watch?v=RK5SynzkE00",
+  orientation: "landscape", poster: "https://i.ytimg.com/vi/RK5SynzkE00/hqdefault.jpg",
+};
+
+export async function FeaturedWork() {
+  const added = (await featuredVideos()).filter((v) => !(v.source === "youtube" && v.externalId === radioVideo.externalId));
+  const videos = [radioVideo, ...added];
   return (
     <section aria-labelledby="work-title" className="section-y-lg bg-porcelain">
       <div className="container-x">
@@ -18,25 +29,14 @@ export function FeaturedWork() {
             <SplitWords as="h2" id="work-title" className="mt-6 text-h1" parts={["Rooms she has ", { em: "held." }]} />
           </div>
         </div>
-        <div>
-          <figure>
-            {/* Real item: Thelma on Unical Radio International. Lazy so it never costs the first load. */}
-            <div data-image-reveal className="aspect-video overflow-hidden rounded-media bg-grey-950">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/RK5SynzkE00"
-                title="Friday Turnup with Thelma Benson on Unical Radio International"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="h-full w-full border-0"
-              />
-            </div>
+        <div className={videos.length > 1 ? "grid gap-8 lg:grid-cols-2" : ""}>
+          {videos.map((video, i) => <figure key={video.externalId ?? video.src ?? i}>
+            <VideoPlayer video={video} className="rounded-media" />
             <figcaption className="mt-5 flex items-baseline justify-between gap-6 border-t hairline pt-4">
-              <span className="font-display text-h3">Friday Turnup</span>
-              <span className="text-small text-grey-500">Broadcast · Unical Radio International</span>
+              <span className="font-display text-h3">{i === 0 ? "Friday Turnup" : video.title}</span>
+              <span className="text-small text-grey-500">{i === 0 ? "Broadcast · Unical Radio International" : video.source}</span>
             </figcaption>
-          </figure>
+          </figure>)}
         </div>
       </div>
     </section>

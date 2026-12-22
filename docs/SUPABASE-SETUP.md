@@ -40,7 +40,9 @@ Create one **private** bucket named `private-files` (Storage, New bucket, Public
 
 Create a second bucket named `public-media` with **Public on** (D-045). Article covers are saved under `articles/` with random
 names by the service role only; the site serves them through `/api/media/...` with a one-year cache. Set the bucket's
-allowed MIME types to `image/jpeg, image/png, image/webp` and its file size limit to 4 MB.
+allowed MIME types to `image/jpeg, image/png, image/webp, image/avif, video/mp4, video/webm` and its file size limit to
+200 MB. The project-wide Storage upload limit must also allow 200 MB for direct video uploads. The app still caps
+article covers at 4 MB and media library images at 15 MB.
 
 ## Authentication settings
 

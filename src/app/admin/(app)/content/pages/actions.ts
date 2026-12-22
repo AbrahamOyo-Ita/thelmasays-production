@@ -7,7 +7,7 @@ import { savePage, transitionPage } from "@/domain/cms/pages";
 import { getStaffSession } from "@/lib/auth/staff";
 import { fromDatabaseError } from "@/lib/db/errors";
 
-export type PageState = { ok: boolean; message: string; fields?: Record<string, string>; id?: string } | null;
+export type PageState = { ok: boolean; message: string; fields?: Record<string, string>; id?: string; preview?: boolean } | null;
 const fail = (message: string, fields?: Record<string, string>): PageState => ({ ok: false, message, fields });
 const NOT_LIVE = "Connect the database to save pages. The editor works in the preview.";
 
@@ -47,7 +47,7 @@ export async function savePageAction(_: PageState, form: FormData): Promise<Page
   try {
     const id = await savePage(actor, d.id || null, { slug: d.slug, title: d.title, seoTitle: d.seoTitle, seoDescription: d.seoDescription, blocks: blocks.data });
     revalidatePath("/admin/content/pages");
-    return { ok: true, message: d.id ? "Draft saved." : "Page created as a draft.", id };
+    return { ok: true, message: d.id ? "Draft saved." : "Page created as a draft.", id, preview: form.get("intent") === "preview" };
   } catch (error) {
     const e = fromDatabaseError(error);
     if (e.code === "VALIDATION_FAILED" && /address/.test(e.message)) return fail("Check the highlighted fields.", { slug: e.message });
