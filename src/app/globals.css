@@ -292,7 +292,7 @@
     clip-path: inset(18% 22% 18% 22% round 999px);
   }
   100% {
-    clip-path: inset(0 0 0 0 round var(--radius-media));
+    clip-path: var(--portrait-shape);
   }
 }
 
@@ -482,4 +482,111 @@ html.lenis body {
   .cursor-dot {
     display: none !important;
   }
+}
+
+/* ------------------------------------------------------------------ Admin: her office, not a database */
+
+/* Deep burgundy panel lit from the top with pink light, with a whisper of grain so it never reads flat. */
+.admin-panel {
+  background:
+    radial-gradient(80% 45% at 15% -5%, color-mix(in oklab, var(--color-pink-300) 26%, transparent), transparent 70%),
+    radial-gradient(70% 40% at 110% 105%, color-mix(in oklab, var(--color-burgundy-500) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-burgundy-900), var(--color-burgundy-950));
+}
+.admin-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.admin-marker {
+  background: color-mix(in oklab, var(--color-white) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-white) 6%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-marker[data-ready] {
+    transition: transform var(--duration-micro) var(--ease-out), height var(--duration-micro) var(--ease-out);
+  }
+}
+.admin-arch-mark {
+  background: color-mix(in oklab, var(--color-pink-300) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-pink-300) 38%, transparent);
+}
+.admin-glass {
+  background: color-mix(in oklab, var(--color-white) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-white) 7%, transparent);
+}
+
+/* White surface on the porcelain canvas. Lift comes from a burgundy-tinted shadow, not an outline. */
+.surface {
+  background: var(--color-white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lift);
+}
+
+/* The one admin entrance: the greeting arch unveils once. Reduced motion shows it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .arch-reveal {
+    animation: arch-reveal var(--duration-standard) var(--ease-out) both;
+  }
+  .rise-in {
+    animation: rise-in var(--duration-standard) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+  }
+}
+@keyframes arch-reveal {
+  from {
+    clip-path: inset(100% 0 0 0 round 999px 999px 12px 12px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px 999px 12px 12px);
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.greeting-glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-pink-100) 90%, transparent), transparent);
+  filter: blur(8px);
+}
+
+/* Hero portrait: the brand arch on wide screens (tall frame), a soft rounded frame on phones (short frame). */
+.hero-portrait {
+  --portrait-shape: inset(0 0 0 0 round var(--radius-media));
+  border-radius: var(--radius-media);
+}
+@media (min-width: 64rem) {
+  .hero-portrait,
+  .hero-echo {
+    --portrait-shape: inset(0 0 0 0 round 999px 999px var(--radius-media) var(--radius-media));
+    border-radius: 999px 999px var(--radius-media) var(--radius-media);
+  }
+}
+.hero-halo {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-pink-100) 95%, transparent), transparent);
+}
+
+/* "Next up" invitation: blush ground lit from one corner, with a fine arch line as texture. */
+.upcoming-band {
+  background:
+    radial-gradient(60% 90% at 100% 0%, color-mix(in oklab, var(--color-pink-100) 90%, transparent), transparent 70%),
+    var(--color-pink-50);
+}
+.upcoming-band::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -6rem;
+  bottom: -14rem;
+  width: 26rem;
+  height: 34rem;
+  border: 1px solid var(--color-pink-300);
+  border-radius: 999px 999px 0 0;
+  opacity: 0.6;
 }

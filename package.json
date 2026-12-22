@@ -17,6 +17,7 @@
     "check:secrets": "node scripts/check-client-secrets.mjs",
     "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:db && pnpm test:integration && pnpm check:contrast && pnpm build && pnpm check:secrets",
     "test:db": "node scripts/db/run-pgtap.mjs",
+    "db:dev": "node scripts/db/dev.mjs",
     "test:integration": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {

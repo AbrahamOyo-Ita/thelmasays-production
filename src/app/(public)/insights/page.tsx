@@ -1,8 +1,14 @@
-import { ComingSoon } from "@/components/public/coming-soon";
-import { pageMetadata } from "@/lib/seo";
+import { RenderPage } from "@/components/public/blocks/render";
+import { loadPage } from "@/domain/cms/public";
+import { cmsMetadata } from "@/lib/cms-metadata";
 
-export const metadata = pageMetadata({ title: "Insights", description: "Articles and resources from Thelma Benson on events, hiring, leadership and running a business in Nigeria.", path: "/insights", noindex: true });
+export const revalidate = 3600;
 
-export default function Page() {
-  return <ComingSoon label="Insights" title={["Notes from ", { em: "the work." }]} intro="Practical articles on events, hiring, leadership and business, written from experience." when="First articles publish with the CMS in Week 2." />;
+export function generateMetadata() {
+  return cmsMetadata("insights");
+}
+
+export default async function Page() {
+  const { doc, media } = await loadPage("insights");
+  return <RenderPage doc={doc} media={media} />;
 }

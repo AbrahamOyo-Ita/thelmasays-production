@@ -1,10 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import { demoActivity, demoCollections, demoNeedsYou, demoNextUp } from "@/content/admin-demo";
+import { CollectionsCard } from "@/components/admin/collections-card";
 import { DeviceSetup } from "@/components/admin/device-setup";
 import { NeedsYou } from "@/components/admin/needs-you";
-import { DemoLabel, StatusBadge } from "@/components/ui/labels";
-import { formatNaira } from "@/lib/money";
-import { formatDate, TZ } from "@/lib/time";
+import { DemoLabel, type Status } from "@/components/ui/labels";
+import { Select } from "@/components/ui/select";
+import { TZ } from "@/lib/time";
+import { cn } from "@/lib/cn";
 
 export const dynamic = "force-dynamic";
 
@@ -13,113 +16,130 @@ function greeting(now: Date) {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
+const toneDot: Record<Status, string> = {
+  success: "bg-success-700",
+  warning: "bg-warning-700",
+  danger: "bg-danger-700",
+  info: "bg-info-700",
+  neutral: "bg-grey-300",
+};
+
+const units = [
+  { value: "all", label: "All businesses" },
+  { value: "crystal-clean", label: "Crystal Clean" },
+  { value: "coaching", label: "Coaching" },
+  { value: "speaking", label: "Speaking" },
+  { value: "compere", label: "Compere" },
+  { value: "productions", label: "Productions" },
+];
+
 export default function TodayPage() {
   const now = new Date();
+  const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: TZ }).format(now);
   const c = demoCollections;
+  const needs = demoNeedsYou.length;
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 md:px-8 md:pt-8">
-      {/* Header */}
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-small text-grey-500">{formatDate(now)}</p>
-          <h1 className="mt-1 font-display text-[1.75rem] leading-tight tracking-[-0.02em] md:text-[2rem]">
-            {greeting(now)}, <em className="serif-em">Thelma</em>
-          </h1>
+    <div className="mx-auto w-full max-w-[76rem] px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-12 md:px-8 md:pt-10 lg:px-10">
+      {/* Greeting: the one memorable moment. Her portrait in the arch from the public site. */}
+      <header className="relative">
+        <div aria-hidden="true" className="greeting-glow pointer-events-none absolute -top-24 -left-24 h-72 w-[36rem] max-w-[120vw]" />
+        <div className="relative flex flex-wrap items-end gap-x-5 gap-y-5 md:flex-nowrap md:gap-x-8">
+          <div className="arch-reveal relative h-[7.25rem] w-[5.75rem] shrink-0 overflow-hidden rounded-t-full rounded-b-[14px] bg-burgundy-700 shadow-[var(--shadow-glow)] md:h-[10.5rem] md:w-[8.25rem]">
+            <Image src="/images/thelma/hero.jpg" alt="Thelma Benson" fill priority sizes="132px" className="object-cover" style={{ objectPosition: "50% 20%" }} />
+          </div>
+          <div className="min-w-0 flex-1 pb-1">
+            <p className="rise-in text-small text-grey-500" style={{ ["--i" as string]: 0 }}>
+              {day}
+            </p>
+            <h1 className="rise-in mt-1.5 font-display text-[2.125rem] leading-[1.02] tracking-[-0.025em] text-grey-950 md:text-[3.5rem]" style={{ ["--i" as string]: 1 }}>
+              {greeting(now)}, Thelma
+            </h1>
+            <p className="rise-in mt-3 max-w-[36rem] text-grey-700 md:text-[1.0625rem]" style={{ ["--i" as string]: 2 }}>
+              {needs} {needs === 1 ? "thing needs" : "things need"} you, and {demoNextUp.length} bookings are on today.
+            </p>
+          </div>
+          <div className="flex shrink-0 basis-full items-center justify-between gap-3 md:basis-auto md:flex-col md:items-end md:pb-1">
+            <Select variant="pill" aria-label="Show one business" defaultValue="all" options={units} />
+            <DemoLabel />
+          </div>
         </div>
-        <label className="relative mt-2">
-          <span className="sr-only">Filter by business</span>
-          <select className="min-h-11 appearance-none rounded-pill bg-grey-100 py-2 pr-9 pl-4 text-small font-semibold text-grey-950" defaultValue="all">
-            <option value="all">All units</option>
-            <option>Crystal Clean</option>
-            <option>Coaching</option>
-            <option>Speaking</option>
-            <option>Compere</option>
-            <option>Productions</option>
-          </select>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2">
-            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </label>
       </header>
 
-      <div className="mt-3">
-        <DemoLabel />
-      </div>
-
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="flex flex-col gap-6">
-          {/* Collections: the banking-app moment */}
-          <Link href="/admin/finance" className="on-dark group block overflow-hidden rounded-card bg-burgundy-900 p-6 text-white transition-[transform] duration-[200ms] active:scale-[0.99]">
-            <div className="flex items-center justify-between">
-              <p className="text-small text-pink-100">Verified today</p>
-              <span className="text-micro text-pink-100 group-hover:text-white">Open Finance →</span>
-            </div>
-            <p className="tabular mt-2 text-[2.75rem] leading-none font-semibold tracking-[-0.02em]">{formatNaira(c.todayKobo)}</p>
-            <p className="mt-2 text-small text-pink-100">
-              <span className="text-pink-300">+{c.deltaPct}%</span> on the same day last week · by payment date
-            </p>
-            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-4">
-              <div>
-                <dt className="text-micro text-pink-100">This week</dt>
-                <dd className="tabular mt-1 text-lg font-semibold">{formatNaira(c.weekKobo)}</dd>
-              </div>
-              <div>
-                <dt className="text-micro text-pink-100">Outstanding receivables</dt>
-                <dd className="tabular mt-1 text-lg font-semibold">{formatNaira(c.outstandingKobo)}</dd>
-              </div>
-            </dl>
-          </Link>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:mt-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="flex flex-col gap-8">
+          <CollectionsCard
+            todayKobo={c.todayKobo.toString()}
+            weekKobo={c.weekKobo.toString()}
+            outstandingKobo={c.outstandingKobo.toString()}
+            deltaPct={c.deltaPct}
+            days={c.days.map((d) => ({ label: d.label, kobo: d.kobo.toString() }))}
+          />
 
           <section aria-labelledby="needs-title">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 id="needs-title" className="font-sans text-base font-semibold">
-                Needs you <span className="tabular ml-1 rounded-pill bg-pink-100 px-2 py-0.5 text-micro text-burgundy-700">{demoNeedsYou.length}</span>
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h2 id="needs-title" className="font-display text-[1.5rem] leading-tight">
+                Needs you <span className="tabular ml-1.5 align-middle font-sans text-small font-semibold text-burgundy-700">{needs}</span>
               </h2>
               <span className="text-micro text-grey-500 lg:hidden">Swipe right to approve</span>
             </div>
             <NeedsYou items={demoNeedsYou.map((i) => ({ ...i, amountKobo: i.amountKobo?.toString() }))} />
           </section>
-
-          <section aria-labelledby="next-title">
-            <h2 id="next-title" className="mb-3 font-sans text-base font-semibold">
-              Next up
-            </h2>
-            <ul className="divide-y divide-grey-200 rounded-card border border-grey-200">
-              {demoNextUp.map((n) => (
-                <li key={n.meta}>
-                  <a href="#" className="flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-porcelain">
-                    <span className="tabular w-[4.5rem] shrink-0 text-small font-semibold text-burgundy-700">{n.time}</span>
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{n.title}</span>
-                      <span className="block truncate text-small text-grey-500">{n.meta}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
 
-        <div className="flex flex-col gap-6">
-          <DeviceSetup />
+        <div className="flex flex-col gap-8">
+          <section aria-labelledby="today-title" className="surface p-5 md:p-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="today-title" className="font-display text-[1.5rem] leading-tight">
+                On today
+              </h2>
+              <Link href="/admin/calendar" className="text-small font-semibold text-burgundy-700 hover:underline">
+                Calendar
+              </Link>
+            </div>
+            <ol className="relative mt-5">
+              <span aria-hidden="true" className="absolute top-2 bottom-2 left-[5.25rem] w-px bg-grey-200" />
+              {demoNextUp.map((n, i) => {
+                const [where, ref] = n.meta.split(" · ");
+                return (
+                  <li key={n.meta} className="relative grid grid-cols-[4.5rem_1.5rem_minmax(0,1fr)] items-start gap-x-1.5 py-3">
+                    <span className="tabular pt-0.5 text-small font-semibold text-burgundy-700">{n.time}</span>
+                    <span aria-hidden="true" className="relative flex justify-center pt-1.5">
+                      <span className={cn("size-2.5 rounded-full ring-4 ring-white", i === 0 ? "bg-burgundy-700" : "bg-pink-300")} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{n.title}</span>
+                      <span className="mt-0.5 flex flex-wrap gap-x-3 text-small text-grey-500">
+                        <span>{n.unit}</span>
+                        <span className="truncate">{where}</span>
+                        {ref && <span className="tabular">{ref}</span>}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
           <section aria-labelledby="activity-title">
-            <h2 id="activity-title" className="mb-3 font-sans text-base font-semibold">
-              Activity
+            <h2 id="activity-title" className="font-display text-[1.5rem] leading-tight">
+              Latest
             </h2>
-            <ol className="rounded-card border border-grey-200">
-              {demoActivity.map((a, i) => (
-                <li key={i} className="flex items-start gap-3 border-b border-grey-200 px-4 py-3 last:border-b-0">
-                  <span className="tabular w-[4.5rem] shrink-0 pt-0.5 text-micro text-grey-500">{a.at}</span>
-                  <span className="min-w-0 flex-1 text-small">
-                    <span className="block">{a.text}</span>
-                    <span className="mt-1 inline-flex">
-                      <StatusBadge status={a.tone}>{a.unit}</StatusBadge>
+            <ol className="mt-3">
+              {demoActivity.slice(0, 6).map((a, i) => (
+                <li key={i} className="flex items-start gap-3 py-2.5">
+                  <span aria-hidden="true" className={cn("mt-[0.5rem] size-1.5 shrink-0 rounded-full", toneDot[a.tone])} />
+                  <span className="min-w-0 flex-1 text-small text-grey-950">
+                    {a.text}
+                    <span className="mt-0.5 block text-micro text-grey-500">
+                      {a.unit}, {a.at}
                     </span>
                   </span>
                 </li>
               ))}
             </ol>
           </section>
+
+          <DeviceSetup />
         </div>
       </div>
     </div>

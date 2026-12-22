@@ -1,5 +1,22 @@
 # Changelog
 
+## Week 2: site content management (18 Dec 2026, branch feat/web-cms)
+
+Local gate: typecheck, lint, 95 unit, 205 pgTAP, 22 integration, 46 Playwright (public and CMS). CI and Lighthouse not yet run.
+
+- WEB-001: every public page is built from typed blocks with code defaults. A broken stored block falls back to its default and an unknown one is dropped. Text formats never emit HTML.
+- WEB-002: draft, in review, scheduled, published, unpublished, through cms.fn_entry_transition with history and domain events. Owner and publishers publish directly; content editors submit for review. Stale saves get EDIT_CONFLICT.
+- WEB-003: /preview/<page> at phone, tablet and desktop widths inside the editor. Editors only, 404 for everyone else, noindex, framed same-origin only (D-029).
+- WEB-004: every publish stores an append-only revision. Restore or discard copies a version into the draft.
+- WEB-007: page title, description and share image, falling back field by field. Share images follow the page.
+- WEB-010: media library with upload (images 15 MB, MP4 and WebM 200 MB) straight to Supabase Storage with progress, required alt text, archive refused while live.
+- WEB-013: announcement banner with exact Lagos start and end times, in Site settings.
+- WEB-014: publishing revalidates the page's cache tag, so the next visit shows the change.
+- WEB-015: paste a YouTube, TikTok or Facebook link (short links resolved), or upload a video. Players load only on play. Each item shows every page and section it is on, live or draft, with a link to that section.
+- Admin: /admin/content (pages, site settings, media library), page editor with section outline, reorder, hide, add and remove, Ctrl+S, unsaved-changes warning.
+- Local review: `pnpm db:dev` runs a persistent Postgres with a seeded owner (D-028). Routes: GET /api/cron/content, dev-only PUT /api/uploads/local and GET /api/media/*.
+- Decisions D-025 to D-029.
+
 ## Week 1: shared foundation (18 Dec 2026)
 
 Release gate: typecheck, lint, 51 unit, 143 pgTAP, 14 integration and concurrency, 60 Playwright, secret scan. All green.

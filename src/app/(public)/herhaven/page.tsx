@@ -1,8 +1,14 @@
-import { ComingSoon } from "@/components/public/coming-soon";
-import { pageMetadata } from "@/lib/seo";
+import { RenderPage } from "@/components/public/blocks/render";
+import { loadPage } from "@/domain/cms/public";
+import { cmsMetadata } from "@/lib/cms-metadata";
 
-export const metadata = pageMetadata({ title: "HerHaven", description: "HerHaven: mentorship, leadership and membership programmes for women, led by Thelma Benson.", path: "/herhaven", noindex: true });
+export const revalidate = 3600;
 
-export default function Page() {
-  return <ComingSoon label="HerHaven" title={["A haven for women ", { em: "who build." }]} intro="Mentorship, leadership and membership programmes, plus the annual HerHaven Conference." when="Programmes open in Release 3." />;
+export function generateMetadata() {
+  return cmsMetadata("herhaven");
+}
+
+export default async function Page() {
+  const { doc, media } = await loadPage("herhaven");
+  return <RenderPage doc={doc} media={media} />;
 }

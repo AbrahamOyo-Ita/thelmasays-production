@@ -29,7 +29,7 @@ test("reduced motion: no curtain, no pinning, every section visible", async ({ p
   await page.goto("/");
   await expect(page.locator(".intro-curtain")).toBeHidden();
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  for (const id of ["biz-title", "work-title", "stats-title", "voices-title", "insights-title"]) {
+  for (const id of ["businesses-title", "work-title", "stats-title", "voices-title", "insights-title"]) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
@@ -37,7 +37,8 @@ test("reduced motion: no curtain, no pinning, every section visible", async ({ p
 
 test("every demo number and testimonial block carries a Demo content label", async ({ page }) => {
   await page.goto("/");
-  for (const id of ["stats-title", "voices-title", "work-title", "proof-title"]) {
+  // Featured work holds a real broadcast now, so it carries no demo label.
+  for (const id of ["stats-title", "voices-title", "proof-title"]) {
     const section = page.locator(`section[aria-labelledby="${id}"]`);
     await expect(section.getByText("Demo content")).toBeVisible();
   }

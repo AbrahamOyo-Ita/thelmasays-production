@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Actor } from "@/lib/db/server";
+import { devActor } from "./dev-actor";
 
 /**
  * Resolve the signed-in user from the Supabase session cookie. getClaims() verifies the JWT signature
@@ -9,6 +10,8 @@ import type { Actor } from "@/lib/db/server";
  * reads them per query, so a revoked role stops working on the next request (FND-AUTH-05).
  */
 export async function getActor(): Promise<Actor> {
+  // D-028: local review only. dev-actor refuses to run in production.
+  if (process.env.NODE_ENV === "development" && process.env.DEV_ACTOR_EMAIL) return devActor(process.env.DEV_ACTOR_EMAIL);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return { kind: "anon" };

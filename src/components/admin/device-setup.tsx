@@ -119,10 +119,10 @@ export function DeviceSetup() {
   const installed = standalone;
 
   return (
-    <section aria-labelledby="setup-title" className="rounded-card border border-grey-200 p-5">
+    <section aria-labelledby="setup-title" className="surface p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="setup-title" className="font-sans text-base font-semibold">
+          <h2 id="setup-title" className="font-display text-[1.375rem] leading-tight">
             Set up this phone
           </h2>
           <p className="mt-1 text-small text-grey-500">Install the app, then turn on alerts for payments and requests.</p>

@@ -5,7 +5,10 @@ import Link from "next/link";
 import { CLEANING_SERVICES, PROPERTY_TYPES, SERVICE_AREAS, TIME_WINDOWS, AREA_OTHER } from "@/domain/ops/cleaning-options";
 import { submitCleaningRequest, type CleaningResult } from "@/app/(public)/actions";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
-import { Field, Input, RadioCard, Select, Textarea } from "@/components/ui/field";
+import { Field, Input, RadioCard, Textarea } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Checkbox } from "@/components/ui/controls";
 import { DemoLabel } from "@/components/ui/labels";
 import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -296,18 +299,21 @@ export function CleaningRequestForm() {
         {step === 1 && (
           <div className="grid gap-6 sm:grid-cols-2">
             <Field id="propertyType" label="Property type" error={errors.propertyType}>
-              <Select id="propertyType" value={v.propertyType} onChange={(e) => set("propertyType", e.target.value)} aria-invalid={!!errors.propertyType || undefined} aria-describedby={errors.propertyType ? "propertyType-error" : undefined}>
-                <option value="">Choose one</option>
-                {PROPERTY_TYPES.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </Select>
+              <Select
+                id="propertyType"
+                placeholder="Choose one"
+                value={v.propertyType}
+                onChange={(x) => set("propertyType", x)}
+                options={PROPERTY_TYPES.map((p) => ({ value: p, label: p }))}
+                aria-invalid={!!errors.propertyType || undefined}
+                aria-describedby={errors.propertyType ? "propertyType-error" : undefined}
+              />
             </Field>
             <Field id="rooms" label="Number of rooms" hint="Count bedrooms, living areas, offices and kitchens." error={errors.rooms}>
               <Input id="rooms" inputMode="numeric" pattern="[0-9]*" value={v.rooms} onChange={(e) => set("rooms", e.target.value.replace(/\D/g, ""))} aria-invalid={!!errors.rooms || undefined} aria-describedby={errors.rooms ? "rooms-error" : "rooms-hint"} />
             </Field>
             <Field id="preferredDate" label="Preferred date" error={errors.preferredDate}>
-              <Input id="preferredDate" type="date" min={minDate} value={v.preferredDate} onChange={(e) => set("preferredDate", e.target.value)} aria-invalid={!!errors.preferredDate || undefined} aria-describedby={errors.preferredDate ? "preferredDate-error" : undefined} />
+              <DatePicker id="preferredDate" min={minDate} value={v.preferredDate} onChange={(d) => set("preferredDate", d)} aria-invalid={!!errors.preferredDate || undefined} aria-describedby={errors.preferredDate ? "preferredDate-error" : undefined} />
             </Field>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-small font-semibold text-grey-950">Time window</legend>
@@ -321,12 +327,15 @@ export function CleaningRequestForm() {
               {errors.timeWindow && <p className="text-small text-danger-700">{errors.timeWindow}</p>}
             </fieldset>
             <Field id="area" label="Area" error={errors.area} hint={v.area === AREA_OTHER ? "We will check if we can reach you and confirm in your quote." : undefined} className="sm:col-span-2">
-              <Select id="area" value={v.area} onChange={(e) => set("area", e.target.value)} aria-invalid={!!errors.area || undefined} aria-describedby={errors.area ? "area-error" : v.area === AREA_OTHER ? "area-hint" : undefined}>
-                <option value="">Choose your area</option>
-                {SERVICE_AREAS.map((a) => (
-                  <option key={a}>{a}</option>
-                ))}
-              </Select>
+              <Select
+                id="area"
+                placeholder="Choose your area"
+                value={v.area}
+                onChange={(x) => set("area", x)}
+                options={SERVICE_AREAS.map((x) => ({ value: x, label: x }))}
+                aria-invalid={!!errors.area || undefined}
+                aria-describedby={errors.area ? "area-error" : v.area === AREA_OTHER ? "area-hint" : undefined}
+              />
             </Field>
             <Field id="address" label="Street address" error={errors.address} className="sm:col-span-2">
               <Input id="address" autoComplete="street-address" value={v.address} onChange={(e) => set("address", e.target.value)} aria-invalid={!!errors.address || undefined} aria-describedby={errors.address ? "address-error" : undefined} />
@@ -373,12 +382,18 @@ export function CleaningRequestForm() {
               <Input id="email" type="email" inputMode="email" autoComplete="email" value={v.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!errors.email || undefined} aria-describedby={errors.email ? "email-error" : "email-hint"} />
             </Field>
             <div className="flex flex-col gap-2">
-              <label htmlFor="consent" className="flex cursor-pointer items-start gap-3 rounded-card border border-grey-200 p-4 has-[:checked]:border-burgundy-700 has-[:checked]:bg-pink-50">
-                <input id="consent" type="checkbox" checked={v.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--color-burgundy-700)]" aria-invalid={!!errors.consent || undefined} aria-describedby={errors.consent ? "consent-error" : undefined} />
+              <Checkbox
+                id="consent"
+                checked={v.consent}
+                onChange={(c) => set("consent", c)}
+                aria-invalid={!!errors.consent || undefined}
+                aria-describedby={errors.consent ? "consent-error" : undefined}
+                className="rounded-card border border-grey-200 p-4 transition-colors duration-[200ms] has-[:checked]:border-burgundy-700 has-[:checked]:bg-pink-50"
+              >
                 <span className="text-small text-grey-700">
                   Contact me about this cleaning request by phone, WhatsApp or email. We use your details only for this request.
                 </span>
-              </label>
+              </Checkbox>
               {errors.consent && (
                 <p id="consent-error" className="text-small text-danger-700">
                   {errors.consent}

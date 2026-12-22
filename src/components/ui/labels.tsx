@@ -53,6 +53,24 @@ export function StatusBadge({ status, children, className }: { status: Status; c
   );
 }
 
+const textTone: Record<Status, string> = {
+  success: "text-success-700",
+  warning: "text-warning-700",
+  danger: "text-danger-700",
+  info: "text-info-700",
+  neutral: "text-neutral-700",
+};
+
+/** Quiet status for dense lists: dot plus label, no pill. */
+export function StatusDot({ status, children, className }: { status: Status; children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 text-small font-semibold whitespace-nowrap", textTone[status], className)}>
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", dotStyles[status])} />
+      {children}
+    </span>
+  );
+}
+
 export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
   return <span className={cn("inline-flex items-center rounded-pill bg-pink-100 px-3 py-1 text-small font-medium text-burgundy-700", className)}>{children}</span>;
 }

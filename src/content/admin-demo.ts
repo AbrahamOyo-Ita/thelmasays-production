@@ -6,6 +6,16 @@ export const demoCollections = {
   weekKobo: 124_000_000n,
   outstandingKobo: 46_000_000n,
   deltaPct: 12,
+  /** Verified per day, last 7 days ending today. Sums to weekKobo. */
+  days: [
+    { label: "Sat", kobo: 14_000_000n },
+    { label: "Sun", kobo: 9_500_000n },
+    { label: "Mon", kobo: 21_000_000n },
+    { label: "Tue", kobo: 16_500_000n },
+    { label: "Wed", kobo: 24_000_000n },
+    { label: "Thu", kobo: 20_500_000n },
+    { label: "Today", kobo: 18_500_000n },
+  ],
 };
 
 export type NeedsYouItem = {

@@ -1,19 +1,31 @@
 import Link from "next/link";
 import { primaryNav } from "@/lib/site";
-import { businesses } from "@/content/demo";
+import type { SiteSettings } from "@/domain/cms/pages";
 import { SignOff } from "./sign-off";
 import { Wordmark } from "./wordmark";
 
-export function Footer() {
+export function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
   return (
     <footer className="on-dark relative overflow-hidden bg-burgundy-900 text-pink-100">
       <div className="container-x section-y">
-        <SignOff />
+        <SignOff text={settings.signoff} cta={settings.signoffCta} />
         <div className="mt-20 grid gap-12 border-t border-white/10 pt-12 md:grid-cols-12">
           <div className="md:col-span-4">
             <Wordmark tone="light" className="text-[2rem]" />
-            <p className="mt-4 max-w-xs text-small text-pink-100">One home for Thelma Benson&apos;s businesses, her stage and her community.</p>
+            <p className="mt-4 max-w-xs text-small text-pink-100">{settings.footerLine}</p>
+            {settings.social.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-small">
+                {settings.social.map((s, i) => (
+                  <li key={`${i}-${s.link.href}`}>
+                    <a href={s.link.href} rel="noopener noreferrer me" target="_blank" className="inline-block py-1.5 text-white underline decoration-pink-300/50 underline-offset-4 hover:text-pink-300">
+                      {s.link.label}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <nav aria-label="Footer" className="md:col-span-3">
             <h2 className="eyebrow mb-4 font-sans text-pink-300">Explore</h2>
@@ -30,10 +42,10 @@ export function Footer() {
           <div className="md:col-span-3">
             <h2 className="eyebrow mb-4 font-sans text-pink-300">Contacts by business</h2>
             <ul className="space-y-2 text-small">
-              {businesses.slice(0, 4).map((b) => (
-                <li key={b.slug} className="flex justify-between gap-4">
-                  <span className="text-white">{b.name}</span>
-                  <span className="text-pink-100">Coming soon</span>
+              {settings.contacts.map((c, i) => (
+                <li key={`${i}-${c.name}`} className="flex justify-between gap-4">
+                  <span className="text-white">{c.name}</span>
+                  <span className="text-right text-pink-100">{c.value}</span>
                 </li>
               ))}
             </ul>
@@ -50,7 +62,7 @@ export function Footer() {
         </div>
         <div className="mt-16 flex flex-col justify-between gap-3 text-micro text-pink-100 md:flex-row">
           <p>© {year} ThelmaSays. All rights reserved.</p>
-          <p>Calabar, Nigeria</p>
+          <p>{settings.place}</p>
         </div>
       </div>
     </footer>

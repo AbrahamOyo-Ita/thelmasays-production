@@ -49,3 +49,12 @@
 | [FND-PAY-09](FND-PAY-09.md) | Refunds with approval and limits | Week 1 (service), Week 2 (UI) | Must |
 | [FND-PAY-10](FND-PAY-10.md) | Offline payments with proof and second approver | Week 1 (if time) | Should |
 | [FND-PAY-11](FND-PAY-11.md) | Payment provider interface | Week 1, day 5 | Must |
+| [WEB-001](WEB-001.md) | Every public page is built from typed blocks | Week 2 (CMS) | Must |
+| [WEB-002](WEB-002.md) | Editorial states with approval | Week 2 (CMS) | Must |
+| [WEB-003](WEB-003.md) | Preview at mobile and desktop widths | Week 2 (CMS) | Must |
+| [WEB-004](WEB-004.md) | Revisions and restore | Week 2 (CMS) | Must |
+| [WEB-007](WEB-007.md) | Page title, description and share image | Week 2 (CMS) | Must |
+| [WEB-010](WEB-010.md) | Media library, responsive images, alt text | Week 2 (CMS) | Must |
+| [WEB-013](WEB-013.md) | Announcement banner | Week 2 (CMS) | Should |
+| [WEB-014](WEB-014.md) | Static pages revalidated on publish | Week 2 (CMS) | Must |
+| [WEB-015](WEB-015.md) | Videos: YouTube, TikTok, Facebook, uploads, placements | Week 2 (CMS) | Must |

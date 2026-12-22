@@ -1,8 +1,14 @@
-import { ComingSoon } from "@/components/public/coming-soon";
-import { pageMetadata } from "@/lib/seo";
+import { RenderPage } from "@/components/public/blocks/render";
+import { loadPage } from "@/domain/cms/public";
+import { cmsMetadata } from "@/lib/cms-metadata";
 
-export const metadata = pageMetadata({ title: "Jobs", description: "Open roles placed by the ThelmaSays Recruitment Academy. Apply once, track your status, keep your data private.", path: "/jobs", noindex: true });
+export const revalidate = 3600;
 
-export default function Page() {
-  return <ComingSoon label="Jobs" title={["Your next role, ", { em: "fairly found." }]} intro="Vacancies from employers we have vetted. Apply once from your phone and follow every step." when="Vacancies open in Release 2." />;
+export function generateMetadata() {
+  return cmsMetadata("jobs");
+}
+
+export default async function Page() {
+  const { doc, media } = await loadPage("jobs");
+  return <RenderPage doc={doc} media={media} />;
 }

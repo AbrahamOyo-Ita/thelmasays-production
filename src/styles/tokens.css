@@ -26,6 +26,7 @@
   --color-burgundy-500: #8e2a47;
   --color-burgundy-700: #6d1a33;
   --color-burgundy-900: #3f0b1c;
+  --color-burgundy-950: #2a0712; /* depth only: gradient floor of dark panels */
 
   /* Semantic status (admin). Always paired with a label. */
   --color-success-700: #1f7a4d;
@@ -97,8 +98,10 @@
   --duration-reveal: 800ms;
   --duration-intro: 1200ms;
 
-  /* Elevation: one level, menus and dialogs only */
+  /* Elevation: burgundy-tinted, never plain grey. Lift for surfaces on the admin canvas, overlay for menus and dialogs. */
+  --shadow-lift: 0 1px 1px rgb(63 11 28 / 0.04), 0 2px 6px -2px rgb(63 11 28 / 0.06), 0 16px 32px -20px rgb(63 11 28 / 0.18);
   --shadow-overlay: 0 1px 2px rgb(17 17 19 / 0.06), 0 12px 32px -8px rgb(63 11 28 / 0.18);
+  --shadow-glow: 0 24px 60px -24px rgb(109 26 51 / 0.55);
 }
 
 :root {

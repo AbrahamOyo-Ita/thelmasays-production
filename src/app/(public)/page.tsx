@@ -1,29 +1,24 @@
-import { Hero } from "@/components/public/hero";
 import { IntroCurtain } from "@/components/public/intro-curtain";
-import { ProofMarquee } from "@/components/public/proof-marquee";
-import { Businesses } from "@/components/public/businesses";
-import { FeaturedWork, Insights, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
 import { JsonLd } from "@/components/public/json-ld";
-import { ld, pageMetadata } from "@/lib/seo";
+import { RenderPage } from "@/components/public/blocks/render";
+import { loadPage } from "@/domain/cms/public";
+import { cmsMetadata } from "@/lib/cms-metadata";
+import { ld } from "@/lib/seo";
 
-export const metadata = pageMetadata({
-  description: "Thelma Benson: entrepreneur, speaker and host in Calabar, Nigeria. Book her for your event, hire her teams or join HerHaven.",
-  path: "/",
-});
+// WEB-014: static, refreshed when Thelma publishes. The hourly revalidate is a safety net only.
+export const revalidate = 3600;
 
-export default function HomePage() {
+export function generateMetadata() {
+  return cmsMetadata("home");
+}
+
+export default async function HomePage() {
+  const { doc, media } = await loadPage("home");
   return (
     <>
       <IntroCurtain />
       <JsonLd data={ld.person()} />
-      <Hero />
-      <ProofMarquee />
-      <Businesses />
-      <FeaturedWork />
-      <Upcoming />
-      <Stats />
-      <Testimonials />
-      <Insights />
+      <RenderPage doc={doc} media={media} />
     </>
   );
 }
