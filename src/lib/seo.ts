@@ -88,6 +88,21 @@ export const ld = {
     address: { "@type": "PostalAddress", addressLocality: site.city, addressRegion: site.region, addressCountry: site.country },
     areaServed: demoServiceAreas.map((name) => ({ "@type": "AdministrativeArea", name: `${name}, ${site.region}` })),
   }),
+  /** WEB-008 Article. Demo articles are noindex and carry no author Person. */
+  article: (a: { title: string; description: string; path: string; image: string | null; publishedAt: Date; updatedAt: Date; author: string }) => ({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    url: absoluteUrl(a.path),
+    mainEntityOfPage: absoluteUrl(a.path),
+    ...(a.image ? { image: [absoluteUrl(a.image)] } : {}),
+    datePublished: a.publishedAt.toISOString(),
+    dateModified: a.updatedAt.toISOString(),
+    author: a.author === site.person ? { "@id": PERSON_ID } : { "@type": "Organization", "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    inLanguage: "en-NG",
+  }),
   breadcrumbs: (items: { name: string; path: string }[]) => ({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

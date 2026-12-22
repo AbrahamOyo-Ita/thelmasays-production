@@ -26,8 +26,7 @@ test("Today view: demo label, collections in naira, axe clean, noindex", async (
   const res = await page.goto("/admin");
   expect(res?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.getByText("Demo content").first()).toBeVisible();
-  // The figure, plus the screen-reader table behind the trend line.
-  await expect(page.getByText("₦185,000").first()).toBeVisible();
+  await expect(page.getByText("₦185,000")).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious, JSON.stringify(serious.map((v) => v.id))).toEqual([]);

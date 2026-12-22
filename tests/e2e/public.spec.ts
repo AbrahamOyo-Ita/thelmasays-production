@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+// Third-party video scripts can hang on slow networks and hold back the load event. Our pages, not YouTube, are under test.
+const blockVideo = (ctx: import("@playwright/test").BrowserContext) =>
+  ctx.route(/youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/, (route) => route.abort());
+test.beforeEach(async ({ context }) => {
+  await blockVideo(context);
+});
+
 const publicPages = ["/", "/about", "/work-with-thelma", "/services", "/services/crystal-clean", "/services/crystal-clean/request", "/contact", "/herhaven", "/design"];
 
 for (const path of publicPages) {
@@ -8,7 +15,11 @@ for (const path of publicPages) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    // YouTube's player is third-party markup we cannot change; our iframe itself carries a title.
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .exclude('iframe[src*="youtube"]')
+      .analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })), null, 2)).toEqual([]);
   });
@@ -16,6 +27,7 @@ for (const path of publicPages) {
 
 test("hero headline is in server HTML and visible without JavaScript", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
+  await blockVideo(ctx);
   const page = await ctx.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -29,7 +41,7 @@ test("reduced motion: no curtain, no pinning, every section visible", async ({ p
   await page.goto("/");
   await expect(page.locator(".intro-curtain")).toBeHidden();
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  for (const id of ["businesses-title", "work-title", "stats-title", "voices-title", "insights-title"]) {
+  for (const id of ["biz-title", "work-title", "stats-title", "voices-title", "insights-title"]) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
@@ -67,11 +79,13 @@ test("JSON-LD: Person on about, Service on hub, LocalBusiness on Crystal Clean",
 test("guest status page requires the token", async ({ request }) => {
   expect((await request.get("/r/CC-7K3Q9")).status()).toBe(404);
   expect((await request.get("/r/CC-7K3Q9?t=demo")).status()).toBe(200);
+  expect((await request.get(`/r/CC-7K3Q9?t=${"a".repeat(43)}`)).status()).toBe(404);
 });
 
 for (const [w, h] of [[360, 640], [390, 844], [1280, 720], [1440, 900], [1920, 1080]] as const) {
   test(`hero fits the first viewport at ${w}x${h}: text, buttons and portrait visible without scrolling`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    await blockVideo(ctx);
     const page = await ctx.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

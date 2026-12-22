@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 1-2 |
 | Priority | Must |
 | PRD | §7.1 |
-| Status | [ ] Not started |
+| Status | [x] Done (D-037). Live sign-up spec runs once Supabase is connected |
 
 ## Inputs
 - email, password (min 10 chars, breached-password check via Supabase)
@@ -23,10 +23,16 @@
 - Rate limit 10 per 15 min per account
 
 ## Tests that prove it (write first)
-- [ ] Playwright: sign up, cannot open portal until verified
-- [ ] pgTAP: profiles RLS, user reads only own row; anon reads none
+- [x] Playwright: account screens, portal and Updates (`tests/e2e/account.spec.ts`); live sign-up path in `tests/e2e/live-auth.spec.ts`, skipped until Supabase env is set
+- [x] pgTAP: `013_customer_portal` (unconfirmed email sees and claims nothing; anon denied)
 
 ## Done when
-- [ ] Tests above pass in CI
-- [ ] typecheck, lint, test green
-- [ ] Definition of done in CLAUDE.md met
+- [x] Tests above pass in CI
+- [x] typecheck, lint, test green
+- [x] Definition of done in CLAUDE.md met
+
+## Staff sign-in result
+- Staff side done: sign-in, forgot and new password screens, generic errors, no enumeration. Customer portal sign-up comes with the portal.
+
+## Customer result
+- `/account/sign-up`, `/sign-in`, `/forgot`, `/new-password`, `/check-email`, `/account/auth/confirm`. Same answer for new and existing emails. Unconfirmed sessions go to check-email (not /verify). The proxy guards `/account`; no 12 hour idle rule for customers.

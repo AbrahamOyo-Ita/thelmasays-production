@@ -1,27 +1,46 @@
-export type IconName = "home" | "inbox" | "calendar" | "finance" | "more" | "customers" | "operations" | "content" | "settings" | "site";
+/** Admin navigation (D-032). The rail lists every section; the top pills the five used most; mobile keeps PRD §6 tabs. */
+export const adminRail = [
+  { label: "Today", href: "/admin", icon: "home" },
+  { label: "Inbox", href: "/admin/inbox", icon: "inbox" },
+  { label: "Enquiries", href: "/admin/enquiries", icon: "enquiries" },
+  { label: "Customers", href: "/admin/customers", icon: "customers" },
+  { label: "Operations", href: "/admin/operations", icon: "operations" },
+  { label: "Calendar", href: "/admin/calendar", icon: "calendar" },
+  { label: "Finance", href: "/admin/finance", icon: "finance" },
+  { label: "Content", href: "/admin/content", icon: "content" },
+] as const;
 
-/** Mobile bottom bar (PRD §6: Home, Inbox, Calendar, Finance, More). */
-export const adminTabs: readonly { label: string; href: string; icon: IconName }[] = [
+export const adminRailFooter = [
+  { label: "Settings", href: "/admin/settings", icon: "settings" },
+  { label: "More", href: "/admin/more", icon: "help" },
+] as const;
+
+export const adminTopTabs = [
+  { label: "Today", href: "/admin" },
+  { label: "Enquiries", href: "/admin/enquiries" },
+  { label: "Calendar", href: "/admin/calendar" },
+  { label: "Finance", href: "/admin/finance" },
+  { label: "Content", href: "/admin/content" },
+] as const;
+
+export const adminTabs = [
   { label: "Home", href: "/admin", icon: "home" },
   { label: "Inbox", href: "/admin/inbox", icon: "inbox" },
   { label: "Calendar", href: "/admin/calendar", icon: "calendar" },
   { label: "Finance", href: "/admin/finance", icon: "finance" },
   { label: "More", href: "/admin/more", icon: "more" },
-];
+] as const;
 
-/** Desktop sidebar, in groups separated by space: the day, the businesses, the site. */
-export const adminSidebar: readonly (readonly { label: string; href: string; icon: IconName }[])[] = [
-  [
-    { label: "Today", href: "/admin", icon: "home" },
-    { label: "Inbox", href: "/admin/inbox", icon: "inbox" },
-    { label: "Calendar", href: "/admin/calendar", icon: "calendar" },
-  ],
-  [
-    { label: "Customers", href: "/admin/customers", icon: "customers" },
-    { label: "Operations", href: "/admin/operations", icon: "operations" },
-    { label: "Finance", href: "/admin/finance", icon: "finance" },
-  ],
-  [{ label: "Content", href: "/admin/content", icon: "content" }],
-];
+/** Business modules (PRD §6: one tap away under More). */
+export const adminModules = [
+  { label: "Training", href: "/admin/training" },
+  { label: "HerHaven", href: "/admin/herhaven" },
+  { label: "Events", href: "/admin/events" },
+  { label: "Recruitment", href: "/admin/recruitment" },
+  { label: "Reports", href: "/admin/reports" },
+] as const;
 
-export const adminFooterNav = { label: "Settings", href: "/admin/settings", icon: "settings" as IconName };
+/** Every section, for the More page. */
+export const adminSidebar = [...adminRail, ...adminModules, ...adminRailFooter].map(({ label, href }) => ({ label, href }));
+
+export const isActivePath = (pathname: string, href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));

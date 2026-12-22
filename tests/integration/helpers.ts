@@ -15,11 +15,11 @@ export async function closeAdmin() {
   admin = undefined;
 }
 
-export async function createUser(role?: string, unitSlug?: string): Promise<{ id: string; email: string }> {
+export async function createUser(role?: string, unitSlug?: string, name = "Test Staff"): Promise<{ id: string; email: string }> {
   const email = `${randomUUID().slice(0, 8)}@example.test`;
   const { rows } = await adminDb().query<{ id: string }>(
-    "insert into auth.users (email, email_confirmed_at) values ($1, now()) returning id",
-    [email],
+    "insert into auth.users (email, email_confirmed_at, raw_user_meta_data) values ($1, now(), jsonb_build_object('full_name', $2::text)) returning id",
+    [email, name],
   );
   const id = rows[0]!.id;
   if (role) {

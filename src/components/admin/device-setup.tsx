@@ -30,6 +30,13 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+/** Save this device on the server so real alerts reach it. Preview without sign-in (503 or 401) keeps the test push only. */
+async function register(sub: PushSubscription): Promise<void> {
+  const res = await fetch("/api/push/subscriptions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: sub.toJSON() }) });
+  if (res.ok || res.status === 503 || res.status === 401) return;
+  throw new Error("register failed");
+}
+
 /**
  * ADM-002 install onboarding and ADM-003 enable notifications.
  * Permission is only ever requested from the button tap, never on load.
@@ -58,6 +65,7 @@ export function DeviceSetup() {
       if (Notification.permission === "denied") return setPush("denied");
       const reg = await navigator.serviceWorker.getRegistration("/admin");
       const sub = await reg?.pushManager.getSubscription();
+      if (sub) await register(sub).catch(() => {});
       setPush(sub ? "subscribed" : "ready");
     }).catch(() => setPush("error"));
 
@@ -77,7 +85,8 @@ export function DeviceSetup() {
       await navigator.serviceWorker.ready;
       const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!key) throw new Error("missing key");
-      await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
+      await register(sub);
       setPush("subscribed");
       setMessage({ tone: "ok", text: "Notifications are on for this device." });
     } catch {
@@ -111,7 +120,12 @@ export function DeviceSetup() {
 
   async function disable() {
     const reg = await navigator.serviceWorker.getRegistration("/admin");
-    await (await reg?.pushManager.getSubscription())?.unsubscribe();
+    const sub = await reg?.pushManager.getSubscription();
+    if (sub) {
+      // Tell the server first, so no alert is sent to a device that turned them off.
+      await fetch("/api/push/subscriptions", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+      await sub.unsubscribe();
+    }
     setPush("ready");
     setMessage({ tone: "ok", text: "Notifications are off for this device." });
   }
@@ -119,10 +133,10 @@ export function DeviceSetup() {
   const installed = standalone;
 
   return (
-    <section aria-labelledby="setup-title" className="surface p-5 md:p-6">
+    <section aria-labelledby="setup-title" className="rounded-panel bg-white p-5 shadow-panel md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="setup-title" className="font-display text-[1.375rem] leading-tight">
+          <h2 id="setup-title" className="font-sans text-base font-semibold">
             Set up this phone
           </h2>
           <p className="mt-1 text-small text-grey-500">Install the app, then turn on alerts for payments and requests.</p>

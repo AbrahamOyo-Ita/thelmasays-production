@@ -1,128 +1,138 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
-import { adminFooterNav, adminSidebar, adminTabs, type IconName } from "./nav";
-import { AdminIcon } from "./icons";
-import { Wordmark } from "@/components/public/wordmark";
+import { adminRail, adminRailFooter, adminTabs, adminTopTabs, isActivePath } from "./nav";
+import { AdminIcon, type IconName } from "./icons";
+import { NotificationBell } from "./inbox/notification-bell";
 
 /**
- * Desktop: a deep burgundy panel lit from the top with pink, icon navigation in three groups and a sliding
- * active marker. Mobile: a floating tab bar (PRD §6: Home, Inbox, Calendar, Finance, More).
+ * D-032 dashboard shell. Soft grey canvas, a floating white icon rail (desktop), centred pill tabs,
+ * round icon buttons, and a floating tab bar on phones (PRD §6: Home, Inbox, Calendar, Finance, More).
  */
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  user,
+  signOut,
+  unread = null,
+}: {
+  children: React.ReactNode;
+  /** null in demo mode (no sign-in yet). */
+  user: { name: string } | null;
+  signOut: () => Promise<void>;
+  /** Unread notifications for the bell; null when unknown. */
+  unread?: number | null;
+}) {
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
-  const nav = useRef<HTMLElement>(null);
-  const marker = useRef<HTMLSpanElement>(null);
-
-  // The marker glides to the active item: transform only, 200 ms (admin motion rule).
-  useLayoutEffect(() => {
-    const m = marker.current;
-    const el = nav.current?.querySelector<HTMLElement>('a[aria-current="page"]');
-    if (!m) return;
-    if (!el) {
-      m.style.opacity = "0";
-      return;
-    }
-    m.style.height = `${el.offsetHeight}px`;
-    m.style.transform = `translateY(${el.offsetTop}px)`;
-    m.style.opacity = "1";
-    requestAnimationFrame(() => m.setAttribute("data-ready", ""));
-  }, [pathname]);
-
-  const item = (it: { label: string; href: string; icon: IconName }) => {
-    const active = isActive(it.href);
-    return (
-      <li key={it.href}>
-        <Link
-          href={it.href}
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            "group relative z-10 flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium transition-colors duration-[200ms]",
-            active ? "text-white" : "text-pink-100/75 hover:text-white",
-          )}
-        >
-          <AdminIcon name={it.icon} size={20} className={cn("shrink-0 transition-colors duration-[200ms]", active ? "text-pink-300" : "text-pink-100/60 group-hover:text-pink-100")} />
-          {it.label}
-        </Link>
-      </li>
-    );
-  };
+  const active = (href: string) => isActivePath(pathname, href);
+  const initials = (user?.name ?? "Thelma")
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <div className="min-h-svh bg-porcelain text-ui text-grey-950 lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-input focus:bg-white focus:px-4 focus:py-2">
+    <div className="min-h-svh bg-grey-100 text-ui text-grey-950">
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-pill focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
 
-      <aside className="on-dark admin-panel sticky top-0 hidden h-svh flex-col overflow-hidden px-4 pt-7 pb-4 lg:flex">
-        <Link href="/admin" className="relative flex items-center gap-3 rounded-input px-2 py-1">
-          <span aria-hidden="true" className="admin-arch-mark relative grid h-11 w-9 place-items-center overflow-hidden rounded-t-full pt-1.5">
-            <em className="serif-em text-[1.25rem] leading-none">T</em>
-          </span>
-          <span>
-            <Wordmark tone="light" />
-            <span className="mt-0.5 block text-micro text-pink-100/70">Business</span>
-          </span>
-        </Link>
+      <header className="sticky top-0 z-30 bg-grey-100/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1536px] items-center gap-4 px-4 md:h-[4.5rem] md:px-6">
+          <Link href="/admin" className="flex shrink-0 items-center gap-2.5 rounded-pill pr-2">
+            <span aria-hidden="true" className="grid size-10 place-items-center rounded-tile bg-burgundy-900 font-display text-[1.375rem] text-pink-300 italic">
+              t
+            </span>
+            <span className="sr-only leading-tight sm:not-sr-only sm:block">
+              <span className="block font-display text-[1.0625rem] tracking-[-0.01em]">ThelmaSays</span>
+              <span className="block text-micro text-grey-500">Business</span>
+            </span>
+          </Link>
 
-        <nav ref={nav} aria-label="Admin" className="relative mt-9 flex-1">
-          <span ref={marker} aria-hidden="true" className="admin-marker pointer-events-none absolute inset-x-0 top-0 rounded-[10px] opacity-0">
-            <span className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-pink-300" />
-          </span>
-          {adminSidebar.map((group, i) => (
-            <ul key={i} className={cn("flex flex-col gap-0.5", i > 0 && "mt-5 border-t border-white/[0.07] pt-5")}>
-              {group.map(item)}
+          <nav aria-label="Main" className="mx-auto hidden md:block">
+            <ul className="flex items-center gap-1 rounded-pill bg-white/70 p-1 shadow-panel">
+              {adminTopTabs.map((t) => (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    aria-current={active(t.href) ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-10 items-center rounded-pill px-4 text-small font-semibold transition-colors duration-[200ms]",
+                      active(t.href) ? "bg-grey-950 text-white" : "text-grey-700 hover:bg-grey-100 hover:text-grey-950",
+                    )}
+                  >
+                    {t.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          ))}
-          <ul className="mt-5 flex flex-col gap-0.5 border-t border-white/[0.07] pt-5">
-            {item(adminFooterNav)}
-            <li>
-              <a href="/" target="_blank" rel="noopener" className="group flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[0.9375rem] font-medium text-pink-100/75 transition-colors duration-[200ms] hover:text-white">
-                <AdminIcon name="site" size={20} className="shrink-0 text-pink-100/60 group-hover:text-pink-100" />
-                View the website
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
+          </nav>
 
-        <div className="admin-glass relative mt-6 flex items-center gap-3 rounded-[14px] p-2.5">
-          <span className="relative h-11 w-9 shrink-0 overflow-hidden rounded-t-full rounded-b-[6px] bg-burgundy-700">
-            <Image src="/images/thelma/hero.jpg" alt="" fill sizes="36px" className="object-cover" style={{ objectPosition: "50% 18%" }} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-small font-semibold text-white">Thelma Benson</span>
-            <span className="block truncate text-micro text-pink-100/70">Owner, preview with demo data</span>
-          </span>
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
+            {!user && (
+              <span className="hidden rounded-pill bg-white px-3 py-1.5 text-micro font-semibold text-grey-700 lg:inline">Preview · demo data</span>
+            )}
+            <NotificationBell initial={unread} />
+            <RoundLink href="/admin/settings" label="Settings" icon="settings" className="hidden sm:grid" />
+            <Link
+              href="/admin/more"
+              className="grid size-11 place-items-center rounded-full bg-pink-300 text-small font-bold text-burgundy-900 ring-4 ring-white transition-transform duration-[200ms] hover:scale-105"
+            >
+              <span aria-hidden="true">{initials}</span>
+              <span className="sr-only">{user ? `${user.name}, account and more` : "Account and more"}</span>
+            </Link>
+          </div>
         </div>
-      </aside>
+      </header>
 
-      <div className="flex min-h-svh min-w-0 flex-col pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <main id="admin-main" className="flex-1">
+      <div className="mx-auto flex max-w-[1536px] gap-6 px-4 md:px-6">
+        <aside aria-label="Sections" className="sticky top-[5.5rem] hidden h-[calc(100svh-7rem)] w-16 shrink-0 flex-col justify-between lg:flex">
+          <nav aria-label="All sections">
+            <ul className="flex flex-col items-center gap-1.5 rounded-pill bg-white p-2.5 shadow-panel">
+              {adminRail.map((i) => (
+                <RailItem key={i.href} href={i.href} label={i.label} icon={i.icon} current={active(i.href)} />
+              ))}
+            </ul>
+          </nav>
+          <ul className="flex flex-col items-center gap-1.5 rounded-pill bg-white p-2.5 shadow-panel">
+            {adminRailFooter.map((i) => (
+              <RailItem key={i.href} href={i.href} label={i.label} icon={i.icon} current={active(i.href)} />
+            ))}
+            {user && (
+              <li>
+                <form action={signOut}>
+                  <button type="submit" aria-label="Sign out" className="group relative grid size-11 place-items-center rounded-tile text-grey-500 transition-colors duration-[200ms] hover:bg-grey-100 hover:text-grey-950">
+                    <AdminIcon name="signout" size={22} />
+                    <Tip>Sign out</Tip>
+                  </button>
+                </form>
+              </li>
+            )}
+          </ul>
+        </aside>
+
+        <main id="admin-main" className="min-w-0 flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
           {children}
         </main>
       </div>
 
-      <nav aria-label="Admin tabs" className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-[22px] border border-white/70 bg-white/85 shadow-[var(--shadow-overlay)] backdrop-blur-xl lg:hidden">
-        <ul className="grid grid-cols-5 p-1.5">
+      <nav aria-label="Admin tabs" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
+        <ul className="mx-auto grid max-w-md grid-cols-5 rounded-pill bg-white p-1.5 shadow-overlay">
           {adminTabs.map((t) => {
-            const active = isActive(t.href);
+            const on = active(t.href);
             return (
               <li key={t.href}>
                 <Link
                   href={t.href}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[16px] text-micro font-semibold transition-colors duration-[200ms]",
-                    active ? "bg-pink-50 text-burgundy-700" : "text-grey-500",
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-[0.6875rem] font-semibold transition-colors duration-[200ms]",
+                    on ? "bg-burgundy-900 text-pink-100" : "text-grey-500",
                   )}
                 >
-                  <AdminIcon name={t.icon} size={22} />
+                  <AdminIcon name={t.icon} size={22} className={on ? "text-pink-300" : undefined} />
                   {t.label}
                 </Link>
               </li>
@@ -131,5 +141,47 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
     </div>
+  );
+}
+
+function Tip({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-x-1 -translate-y-1/2 rounded-pill bg-grey-950 px-3 py-1.5 text-micro font-semibold whitespace-nowrap text-white opacity-0 transition-[opacity,transform] duration-[200ms] group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+    >
+      {children}
+    </span>
+  );
+}
+
+function RailItem({ href, label, icon, current }: { href: string; label: string; icon: IconName; current: boolean }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        aria-label={label}
+        aria-current={current ? "page" : undefined}
+        className={cn(
+          "group relative grid size-11 place-items-center rounded-tile transition-colors duration-[200ms]",
+          current ? "bg-burgundy-900 text-pink-300" : "text-grey-500 hover:bg-grey-100 hover:text-grey-950",
+        )}
+      >
+        <AdminIcon name={icon} size={22} />
+        <Tip>{label}</Tip>
+      </Link>
+    </li>
+  );
+}
+
+function RoundLink({ href, label, icon, className }: { href: string; label: string; icon: IconName; className?: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      className={cn("relative grid size-11 place-items-center rounded-full bg-white text-grey-700 shadow-panel transition-colors duration-[200ms] hover:text-grey-950", className)}
+    >
+      <AdminIcon name={icon} size={20} />
+    </Link>
   );
 }

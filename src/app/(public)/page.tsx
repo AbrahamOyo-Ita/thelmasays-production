@@ -1,24 +1,35 @@
+import { Hero } from "@/components/public/hero";
 import { IntroCurtain } from "@/components/public/intro-curtain";
+import { ProofMarquee } from "@/components/public/proof-marquee";
+import { Businesses } from "@/components/public/businesses";
+import { FeaturedWork, Insights, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
 import { JsonLd } from "@/components/public/json-ld";
-import { RenderPage } from "@/components/public/blocks/render";
-import { loadPage } from "@/domain/cms/public";
-import { cmsMetadata } from "@/lib/cms-metadata";
-import { ld } from "@/lib/seo";
+import { loadArticles } from "@/domain/cms/public-articles";
+import { loadBusinessCards } from "@/domain/cms/site-content";
+import { ld, pageMetadata } from "@/lib/seo";
 
-// WEB-014: static, refreshed when Thelma publishes. The hourly revalidate is a safety net only.
-export const revalidate = 3600;
+export const metadata = pageMetadata({
+  description: "Thelma Benson: entrepreneur, speaker and host in Calabar, Nigeria. Book her for your event, hire her teams or join HerHaven.",
+  path: "/",
+});
 
-export function generateMetadata() {
-  return cmsMetadata("home");
-}
+/** WEB-014: the three latest articles refresh on publish and at least every 10 minutes. */
+export const revalidate = 600;
 
 export default async function HomePage() {
-  const { doc, media } = await loadPage("home");
+  const [insights, cards] = await Promise.all([loadArticles({ limit: 3 }), loadBusinessCards()]);
   return (
     <>
       <IntroCurtain />
       <JsonLd data={ld.person()} />
-      <RenderPage doc={doc} media={media} />
+      <Hero />
+      <ProofMarquee />
+      <Businesses items={cards} />
+      <FeaturedWork />
+      <Upcoming />
+      <Stats />
+      <Testimonials />
+      <Insights articles={insights.articles} demo={insights.demo} />
     </>
   );
 }

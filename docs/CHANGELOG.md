@@ -1,21 +1,98 @@
 # Changelog
 
-## Week 2: site content management (18 Dec 2026, branch feat/web-cms)
+## Pages from blocks (21 Dec 2026)
 
-Local gate: typecheck, lint, 95 unit, 205 pgTAP, 22 integration, 46 Playwright (public and CMS). CI and Lighthouse not yet run.
+- WEB-001, D-052: build new pages in Admin, Content, Pages from ten blocks (hero, text, image, cards, call to action, FAQ, testimonials, stats, form, events). Publishers publish numbered versions; drafts never show.
+- Migration 2700, pgTAP 024 (14), unit, integration and e2e tests.
 
-- WEB-001: every public page is built from typed blocks with code defaults. A broken stored block falls back to its default and an unknown one is dropped. Text formats never emit HTML.
-- WEB-002: draft, in review, scheduled, published, unpublished, through cms.fn_entry_transition with history and domain events. Owner and publishers publish directly; content editors submit for review. Stale saves get EDIT_CONFLICT.
-- WEB-003: /preview/<page> at phone, tablet and desktop widths inside the editor. Editors only, 404 for everyone else, noindex, framed same-origin only (D-029).
-- WEB-004: every publish stores an append-only revision. Restore or discard copies a version into the draft.
-- WEB-007: page title, description and share image, falling back field by field. Share images follow the page.
-- WEB-010: media library with upload (images 15 MB, MP4 and WebM 200 MB) straight to Supabase Storage with progress, required alt text, archive refused while live.
-- WEB-013: announcement banner with exact Lagos start and end times, in Site settings.
-- WEB-014: publishing revalidates the page's cache tag, so the next visit shows the change.
-- WEB-015: paste a YouTube, TikTok or Facebook link (short links resolved), or upload a video. Players load only on play. Each item shows every page and section it is on, live or draft, with a link to that section.
-- Admin: /admin/content (pages, site settings, media library), page editor with section outline, reorder, hide, add and remove, Ctrl+S, unsaved-changes warning.
-- Local review: `pnpm db:dev` runs a persistent Postgres with a seeded owner (D-028). Routes: GET /api/cron/content, dev-only PUT /api/uploads/local and GET /api/media/*.
-- Decisions D-025 to D-029.
+## Site content, prices and policies (21 Dec 2026)
+
+- WEB-005, WEB-006, WEB-013, D-051: edit the business and service cards, their prices, the privacy, terms and booking policies, and a site banner from Admin, Content, Site. Prices go live only when a publisher approves them; otherwise the card says Request a quote.
+- Footer policy links now open real pages. Fixed a desktop crash when leaving the home page by a link.
+- Migration 2600, pgTAP 023 (18), integration and e2e tests.
+
+## Phase B: calendar, coaching, engagements and productions (21 Dec 2026)
+
+- One Lagos calendar resource with exclusion enforced capacity, buffer-aware slots, availability rules, date exceptions, admin day and week views, manual blocks and a revocable owner ICS feed. Concurrent holds are serialised per resource to avoid a PostgreSQL exclusion index deadlock.
+- Coaching session types, public slots and timed holds, checkout through the Phase A payment path, confirmed bookings after verified payment, late payment Resolution tasks, private notes, staff delivery controls, meeting links and reminder schedule events. Session fees remain hidden until approved.
+- Compere and Speaking request forms, staff-only conflict labels, 72-hour tentative holds, accepted quotes and deposits through Phase A, engagement delivery details, private run sheets and organiser consent for public portfolio items.
+- Press kit with named empty content slots and a Demo content label until approved material is supplied.
+- Production briefs with up to five private files, automatic Won-to-project conversion, Phase A quote versions, milestone invoices with individual Lagos due dates and consent-gated portfolio items.
+- Money, capacity and privacy tests preceded implementation. Admin calendar, coaching settings, production brief, coaching booking, engagement forms and press kit have mobile and desktop browser coverage.
+
+
+## Phase A: Crystal Clean bookings (18 Dec 2026)
+
+- Service areas, quote catalogue and configurable deposit, validity and cancellation rules, with no prices or service areas seeded.
+- Versioned quotations, guest acceptance and invoice creation, guest checkout, quote expiry, booking transitions and payment-triggered confirmation.
+- Staff assignment with overlap protection, field jobs, private completion photos or manager waiver, reviews, change requests and disputes.
+- Operations board, day view, job detail and quote builder; guest booking status and actions.
+- Money, privacy, acceptance and concurrency tests, plus demo browser checks on mobile and desktop.
+
+## Training registration (18 Dec 2026)
+
+- TRN-001..003, D-036: `/services/training` lists open cohorts with dates, fee and seats left. Register in one form; paid cohorts hold your seat for 30 minutes and open the pay page with the bank details showing. Free cohorts confirm at once; full cohorts take a waitlist.
+- The seat stays yours while your receipt is checked, and confirms itself when Finance confirms the payment. Freed seats are offered to the waitlist for 24 hours by email.
+- Admin, More, Training: programmes, cohorts with seat bars, class lists, open and close registration, cancel a registration.
+- Migration 1400, pgTAP 012 (37), integration and a concurrency test (20 people, 5 seats).
+
+## Notifications (18 Dec 2026)
+
+- NTF-001..012, D-035: alerts for new enquiries, receipts to check, payments, refunds and registrations reach the right people's phones by push, and always land in the admin Inbox with read, opened and delivery state.
+- Quiet hours (10 PM to 7 AM by default) hold Normal alerts for a 7 AM email digest; Critical always comes through. Choose per kind and per business in Settings, Notifications, and remove old devices there.
+- Bell with unread count in the admin header. Background failures alert the technical admin.
+
+## Receipt upload shape alignment (18 Dec 2026)
+
+- Matched the gray receipt file control to its burgundy file-picker button with the shared pill radius. Audited the other nested controls against the input, card and dashboard panel radius tokens.
+- Added a browser assertion for both computed radii; receipt upload and axe checks pass on mobile and desktop.
+
+## Bank transfer payments with receipt upload (18 Dec 2026)
+
+- FND-PAY-10, D-034: private pay links (`/pay/INV-...`) show the amount, your bank accounts with copy buttons and the narration to use. The customer uploads a receipt; it waits as "Checking our bank".
+- Finance staff get an email, see it in Today's Needs you and in Finance, open the receipt, type the amount that actually arrived and confirm it twice. Only then is it money: invoice balance, Today, reports and (soon) booking confirmation update. Overpayments are capped and flagged. Rejections tell the customer why.
+- Admin: Finance (transfers to confirm, recently decided, create a pay link) and Settings, Bank accounts. No account numbers are seeded.
+- Migration 1200 and pgTAP 010 (23 checks). Receipts are checked by content, 4 MB max, stored in a private bucket.
+
+## Today view on real data (18 Dec 2026)
+
+- D-033: once connected, the admin home shows only real records: collections, outstanding, new enquiries, overdue replies, won this week, 12 month trend, refunds and payment exceptions to act on, overdue enquiries, enquiries to reply to next, and recent activity. Each staff member sees only their businesses; money only with finance access.
+- Refunds can be approved from Needs you (re-auth after 10 minutes). Review buttons now open the record.
+- `LIVE_SITE=1` switches off every demo fallback on the live deployment.
+- pg queries inside one transaction now run one at a time (parallel calls were deprecated).
+
+## Dashboard redesign (18 Dec 2026)
+
+- D-032: new admin look. Grey canvas, white panels, floating icon rail with tooltips, pill tabs, round header buttons, floating phone tab bar.
+- Today: greeting with search, Collections card with business tiles, four KPI cards, interactive 12 month chart (Collections, Bookings, Enquiries; hover or arrow keys), dark weekly card, quick actions, businesses row, Needs you, Next up, Activity. All demo data labelled.
+- Enquiries, Settings, Staff, More and placeholders moved onto panels.
+- Public e2e no longer waits on YouTube scripts (they hung the load event on slow networks).
+
+## Guest status links (18 Dec 2026)
+
+- FND-ID-02: every Crystal Clean request gets a private 90 day tracking link. /r/CC-XXXXX needs its token; the reference alone, a wrong token, an expired or revoked link all return 404 (D-031).
+- Migration 1100 and pgTAP 009. "Track my request" is back on the confirmation.
+
+## Staff invitations and real Crystal Clean intake (18 Dec 2026)
+
+- FND-ID-04: /admin/settings/staff. Invite by role and business, resend, cancel, remove access with a confirm step. Email sent only after the invite commits; failed email cancels it. Link points at the site you are on.
+- Migrations 0900 and 1000: safe invite rules, invitable roles from one column, fn_revoke_invite, one live invite per person and role, last owner cannot be removed (D-028, D-029). pgTAP 007, 008.
+- CLN-001/002: the request form now creates a real enquiry through crm.fn_intake_enquiry. Without a database it shows a labelled demo reference (D-030). Failures log the error code only.
+- Gate: 80 unit, 177 pgTAP, 28 integration, 86 Playwright. Typecheck, lint and secret scan clean.
+
+## Staff sign-in (18 Dec 2026)
+
+- FND-ID-01/04/05/06: sign in, two-step code, two-step setup with QR, forgot and new password, invitation acceptance, no-access screen, sign out.
+- Proxy session refresh and 12 hour idle sign-out; requireStaff() gate on every admin page; MFA required for owner, finance, private records and staff managers.
+- docs/SUPABASE-SETUP.md lists the dashboard settings to switch it on.
+- Gate: 80 unit, 160 pgTAP, 20 integration, 98 Playwright (live sign-in spec waits for Supabase). Typecheck, lint and secret scan clean.
+
+## Admin enquiry inbox (18 Dec 2026)
+
+- FND-CRM-04/06: /admin/enquiries list and detail. Overdue and due-soon timers, status tabs, filters, search, paging, status moves with reasons, assignment, unit-scoped notes, call, WhatsApp and email shortcuts.
+- Migration 20261218000700: core.fn_staff_names and crm.fn_assignable_staff (staff names only, to staff only). pgTAP 005.
+- Admin "More" tab is now a real menu; admin not-found screen added.
+- Gate: 58 unit, 149 pgTAP, 20 integration and concurrency, 70 Playwright. Typecheck, lint and secret scan clean.
 
 ## Week 1: shared foundation (18 Dec 2026)
 

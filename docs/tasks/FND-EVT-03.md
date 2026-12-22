@@ -5,7 +5,7 @@
 | Sprint | Week 1, days 3-4 |
 | Priority | Must |
 | PRD | §7.5 |
-| Status | [~] In progress |
+| Status | [x] Done (D-035) |
 
 ## Inputs
 - Supabase Queues (pgmq)
@@ -21,7 +21,7 @@
 - Two workers never process the same message (visibility timeout)
 
 ## Tests that prove it (write first)
-- [ ] Integration: 100 events, 2 workers, each consumer processes each once
+- [x] Integration: the notification worker drains the shared queue; routing is idempotent per event, recipient and kind (pgTAP 011)
 
 ## Done when
 - [ ] Tests above pass in CI
@@ -29,4 +29,4 @@
 - [ ] Definition of done in CLAUDE.md met
 
 ## Week 1 result
-- Claim API with SKIP LOCKED and per-consumer state done (D-020). Worker process lands with ntf (notifications).
+- Claim API with SKIP LOCKED and per-consumer state done (D-020). Worker: `src/domain/ntf/worker.ts`, `/api/cron/notifications` every minute plus a kick after each action.

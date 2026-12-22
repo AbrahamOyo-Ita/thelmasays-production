@@ -1,13 +1,10 @@
 import { StackController } from "./stack-controller";
-import type { Tint } from "@/content/demo";
-import type { BlockOf } from "@/domain/cms/blocks";
-import type { MediaMap } from "@/domain/cms/media-types";
+import { personalServices as defaults, type Tint } from "@/content/demo";
+
+type Service = (typeof defaults)[number] & { price: string };
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { CmsImage, pick } from "./cms/media";
-import { VideoPlayer } from "./cms/video-player";
-
-type Service = BlockOf<"personal_services">["items"][number];
+import { AbstractArt } from "./abstract-art";
 
 const bg: Record<Tint, string> = {
   pink: "bg-pink-100 text-grey-950",
@@ -20,37 +17,34 @@ const bg: Record<Tint, string> = {
 const isDark = (t: Tint) => t === "burgundy" || t === "wine";
 
 /** Services stack and slide over each other on scroll (CSS sticky + a tiny scale controller). A plain list under reduced motion. */
-export function StackedServices({ block, media }: { block: BlockOf<"personal_services">; media: MediaMap }) {
-  const stackId = `${block.id}-stack`;
+export function StackedServices({ services = defaults.map((s) => ({ ...s, price: "Request a quote" })) }: { services?: Service[] }) {
   return (
-    <div id={stackId} className="container-x flex flex-col gap-6 pb-[var(--section-y)] md:gap-10">
-      {block.items.map((s, i) => (
-        <Card key={`${i}-${s.anchor}`} i={i} service={s} media={media} />
+    <div id="service-stack" className="container-x flex flex-col gap-6 pb-[var(--section-y)] md:gap-10">
+      {services.map((s, i) => (
+        <Card key={s.id} i={i} service={s} />
       ))}
-      <StackController containerId={stackId} />
+      <StackController containerId="service-stack" />
     </div>
   );
 }
 
-function Card({ i, service: s, media }: { i: number; service: Service; media: MediaMap }) {
+function Card({ i, service: s }: { i: number; service: Service }) {
   const dark = isDark(s.tint);
-  const m = pick(media, s.media);
-  const anchor = s.anchor.toLowerCase().replace(/[^a-z0-9-]/g, "-");
   return (
     <section
-      id={anchor}
-      aria-labelledby={`${anchor}-title`}
+      id={s.id}
+      aria-labelledby={`${s.id}-title`}
       className="sticky scroll-mt-24 motion-reduce:static"
       style={{ top: `calc(var(--header-h) + ${i * 28}px)` }}
     >
       <div data-stack-card className={cn("grid origin-top overflow-hidden rounded-media md:min-h-[34rem] md:grid-cols-12", bg[s.tint])}>
         <div className="flex flex-col justify-between gap-10 p-8 md:col-span-7 md:p-14">
           <div className="flex items-center justify-between">
-            <span className={cn("tabular font-display text-[1.25rem]", dark ? "text-pink-300" : "text-burgundy-700")}>{String(i + 1).padStart(2, "0")}</span>
-            <span className={cn("eyebrow", dark ? "text-pink-100" : "text-grey-700")}>Request a quote</span>
+            <span className={cn("tabular font-display text-[1.25rem]", dark ? "text-pink-300" : "text-burgundy-700")}>{s.index}</span>
+            <span className={cn("eyebrow tabular", dark ? "text-pink-100" : "text-grey-700")}>{s.price}</span>
           </div>
           <div>
-            <h2 id={`${anchor}-title`} className="text-display">
+            <h2 id={`${s.id}-title`} className="text-display">
               {s.name}
             </h2>
             <p className={cn("mt-5 max-w-[32ch] text-lead", dark ? "text-pink-100" : "text-grey-700")}>{s.promise}</p>
@@ -64,17 +58,15 @@ function Card({ i, service: s, media }: { i: number; service: Service; media: Me
             </ul>
           </div>
           <div>
-            <ButtonLink href={s.cta.href} variant={dark ? "inverse" : "primary"} size="lg" arrow>
-              {s.cta.label}
+            <ButtonLink href={s.id === "coaching" ? "/services/coaching" :
+              s.id === "speaking" || s.id === "compere" || s.id === "productions" ? `/work-with-thelma/${s.id}` : `/contact?need=${s.id}`}
+              variant={dark ? "inverse" : "primary"} size="lg" arrow>
+              {s.cta}
             </ButtonLink>
           </div>
         </div>
-        <div className={cn("relative md:col-span-5", m?.kind === "video" ? "flex items-center p-6 md:p-10" : "hidden md:block")}>
-          {m?.kind === "video" ? (
-            <VideoPlayer video={m} title={s.name} className="rounded-card" />
-          ) : (
-            <CmsImage media={m} tint={s.tint} variant={(["arch", "orb", "bands", "arch"] as const)[i % 4] ?? "arch"} sizes="(min-width: 768px) 40vw, 100vw" />
-          )}
+        <div className="relative hidden md:col-span-5 md:block">
+          <AbstractArt tint={s.tint} variant={(["arch", "orb", "bands", "arch"] as const)[i] ?? "arch"} />
         </div>
       </div>
     </section>

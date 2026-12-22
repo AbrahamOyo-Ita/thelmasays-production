@@ -1,29 +1,28 @@
 "use client";
 
 import { m, useMotionValue, useTransform, type PanInfo } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import type { NeedsYouItem } from "@/content/admin-demo";
-import { StatusDot } from "@/components/ui/labels";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import type { TodayNeedsYou } from "@/domain/rpt/today-types";
+import type { DecideResult } from "@/app/admin/(app)/actions";
+import { StatusBadge } from "@/components/ui/labels";
+import { Button, buttonClass } from "@/components/ui/button";
 import { formatNaira } from "@/lib/money";
-import { cn } from "@/lib/cn";
-
-/** Each business keeps one monogram and one token pairing everywhere in the admin. */
-export const unitMark: Record<string, { mark: string; className: string }> = {
-  "Crystal Clean": { mark: "Cc", className: "bg-pink-100 text-burgundy-700" },
-  Speaking: { mark: "Sp", className: "bg-burgundy-700 text-white" },
-  Compere: { mark: "Cm", className: "bg-pink-300 text-burgundy-900" },
-  Coaching: { mark: "Co", className: "bg-grey-100 text-burgundy-700" },
-  Productions: { mark: "Pr", className: "bg-burgundy-900 text-pink-100" },
-  Training: { mark: "Tr", className: "bg-pink-50 text-burgundy-700" },
-  HerHaven: { mark: "Hh", className: "bg-pink-100 text-burgundy-900" },
-};
 
 /** Swipe right to approve where allowed (PRD §14). Every approval goes through a confirm dialog that restates object, amount and effect. */
-export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amountKobo"> & { amountKobo?: string })[] }) {
+type Item = TodayNeedsYou;
+
+/**
+ * Live: approval calls `decide` (a server action that re-checks permission, re-auth and state). Demo: nothing is sent,
+ * and the dialog says so.
+ */
+export function NeedsYou({ items: initial, decide }: { items: Item[]; decide?: (id: string) => Promise<DecideResult> }) {
   const [items, setItems] = useState(initial);
-  const [confirm, setConfirm] = useState<(typeof initial)[number] | null>(null);
+  const [confirm, setConfirm] = useState<Item | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
 
   useEffect(() => {
     if (!toast) return;
@@ -42,7 +41,7 @@ export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amoun
 
   return (
     <>
-      <ul className="surface divide-y divide-grey-100 overflow-hidden">
+      <ul className="space-y-2">
         {items.map((it) => (
           <Row key={it.id} item={it} onApprove={() => setConfirm(it)} />
         ))}
@@ -50,11 +49,24 @@ export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amoun
       {confirm && (
         <ConfirmDialog
           item={confirm}
+          demo={!decide}
+          pending={pending}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
-            setItems((xs) => xs.filter((x) => x.id !== confirm.id));
-            setToast(`Approved (demo). ${confirm.kind} for ${confirm.title.split(" · ")[0]}.`);
-            setConfirm(null);
+            const it = confirm;
+            if (!decide) {
+              setItems((xs) => xs.filter((x) => x.id !== it.id));
+              setToast(`Approved (demo). ${it.kind} for ${it.title.split(" · ")[0]}.`);
+              setConfirm(null);
+              return;
+            }
+            start(async () => {
+              const res = await decide(it.id);
+              setConfirm(null);
+              setToast(res.message);
+              if (res.ok) setItems((xs) => xs.filter((x) => x.id !== it.id));
+              else if (res.reauth) router.push(res.reauth);
+            });
           }}
         />
       )}
@@ -65,13 +77,12 @@ export function NeedsYou({ items: initial }: { items: (Omit<NeedsYouItem, "amoun
   );
 }
 
-function Row({ item, onApprove }: { item: Omit<NeedsYouItem, "amountKobo"> & { amountKobo?: string }; onApprove: () => void }) {
+function Row({ item, onApprove }: { item: Item; onApprove: () => void }) {
   const x = useMotionValue(0);
   const bg = useTransform(x, [0, 96], ["rgba(233,245,238,0)", "rgba(233,245,238,1)"]);
   const amount = item.amountKobo ? formatNaira(BigInt(item.amountKobo)) : null;
-  const [ref, headline] = item.title.includes(" · ") ? (item.title.split(" · ") as [string, string]) : [null, item.title];
   return (
-    <li className="relative overflow-hidden">
+    <li className="relative overflow-hidden rounded-card">
       {item.approvable && (
         <m.div aria-hidden="true" style={{ backgroundColor: bg }} className="absolute inset-0 flex items-center pl-5 text-small font-semibold text-success-700">
           Approve
@@ -86,50 +97,37 @@ function Row({ item, onApprove }: { item: Omit<NeedsYouItem, "amountKobo"> & { a
         onDragEnd={(_e, info: PanInfo) => {
           if (info.offset.x > 96) onApprove();
         }}
-        className="relative flex items-start gap-4 bg-white px-4 py-4 md:items-center md:px-5"
+        className="relative flex items-start gap-3 bg-pink-50 p-4"
       >
-        <span aria-hidden="true" className={cn("grid size-11 shrink-0 place-items-center rounded-[12px] font-display text-[1.0625rem]", unitMark[item.unit]?.className ?? "bg-pink-50 text-burgundy-700")}>
-          {unitMark[item.unit]?.mark ?? item.unit.slice(0, 2)}
-        </span>
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 font-semibold first-letter:uppercase md:truncate">{headline}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-grey-500">
-            <span>{item.unit}</span>
-            <span>{item.kind}</span>
-            {ref && <span className="tabular">{ref}</span>}
-            <StatusDot status={item.status.tone}>{item.status.label}</StatusDot>
-          </p>
-          <div className="mt-3 flex items-center justify-between gap-3 md:hidden">
-          {amount && <span className="tabular shrink-0 text-right font-semibold text-grey-950">{amount}</span>}
-          {item.approvable ? (
-            <Button variant="secondary" className="shrink-0 px-4" onClick={onApprove} aria-label={`Approve ${item.kind}, ${item.title}`}>
-              Approve
-            </Button>
-          ) : (
-            <Button variant="ghost" className="shrink-0 px-4" aria-label={`Review ${item.kind}, ${item.title}`}>
-              Review
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-micro font-semibold text-grey-500">
+              {item.kind} · {item.unit}
+            </span>
+          </div>
+          <p className="mt-1 truncate font-semibold">{item.title}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <StatusBadge status={item.status.tone}>{item.status.label}</StatusBadge>
+            {amount && <span className="tabular text-small font-semibold text-grey-950">{amount}</span>}
           </div>
         </div>
-        <div className="hidden shrink-0 items-center gap-4 md:flex">
-          {amount && <span className="tabular shrink-0 text-right font-semibold text-grey-950">{amount}</span>}
-          {item.approvable ? (
-            <Button variant="secondary" className="shrink-0 px-4" onClick={onApprove} aria-label={`Approve ${item.kind}, ${item.title}`}>
-              Approve
-            </Button>
-          ) : (
-            <Button variant="ghost" className="shrink-0 px-4" aria-label={`Review ${item.kind}, ${item.title}`}>
+        {item.approvable ? (
+          <Button variant="secondary" className="shrink-0 px-4" onClick={onApprove} aria-label={`Approve ${item.kind}, ${item.title}`}>
+            Approve
+          </Button>
+        ) : (
+          item.href && (
+            <Link href={item.href} className={buttonClass("ghost", "md", "shrink-0 px-4")} aria-label={`Review ${item.kind}, ${item.title}`}>
               Review
-            </Button>
-          )}
-        </div>
+            </Link>
+          )
+        )}
       </m.div>
     </li>
   );
 }
 
-function ConfirmDialog({ item, onCancel, onConfirm }: { item: Omit<NeedsYouItem, "amountKobo"> & { amountKobo?: string }; onCancel: () => void; onConfirm: () => void }) {
+function ConfirmDialog({ item, demo, pending, onCancel, onConfirm }: { item: Item; demo: boolean; pending: boolean; onCancel: () => void; onConfirm: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -169,12 +167,12 @@ function ConfirmDialog({ item, onCancel, onConfirm }: { item: Omit<NeedsYouItem,
           )}
         </dl>
         <p className="mt-4 text-small text-grey-700">{item.effect}</p>
-        <p className="mt-2 text-micro text-grey-500">Demo: nothing is sent. In production this asks you to confirm it is you if your last sign-in was over 10 minutes ago.</p>
+        {demo && <p className="mt-2 text-micro text-grey-500">Demo: nothing is sent. When live, you confirm it is you if your last sign-in was over 10 minutes ago.</p>}
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={onCancel}>
             Cancel
           </Button>
-          <Button onClick={onConfirm} autoFocus>
+          <Button onClick={onConfirm} autoFocus loading={pending}>
             {verb}
           </Button>
         </div>

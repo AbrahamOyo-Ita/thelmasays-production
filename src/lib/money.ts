@@ -28,3 +28,15 @@ export function percentageOf(kobo: Kobo, percent: number): Kobo {
   const num = kobo * BigInt(percent);
   return num % 100n === 0n ? num / 100n : num / 100n + 1n;
 }
+
+/**
+ * Parses what a person types for an amount in naira ("60000", "₦60,000", "60,000.50") into kobo.
+ * Null for anything else. String arithmetic only: no floats touch money.
+ */
+export function parseNairaInput(input: string): Kobo | null {
+  const s = input.trim().replace(/^₦|^NGN\s*/i, "").replace(/,/g, "").trim();
+  const m = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m) return null;
+  const kobo = BigInt(m[1]!) * KOBO_PER_NAIRA + BigInt((m[2] ?? "").padEnd(2, "0") || "0");
+  return kobo > 0n ? kobo : null;
+}

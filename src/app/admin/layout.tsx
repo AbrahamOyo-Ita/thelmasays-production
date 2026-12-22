@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { AdminShell } from "@/components/admin/shell";
 import { SwRegister } from "@/components/admin/sw-register";
 import { MotionProvider } from "@/components/motion/motion-provider";
 
@@ -14,10 +13,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#FFFFFF", viewportFit: "cover" };
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <MotionProvider>
-      <AdminShell>{children}</AdminShell>
+      {children}
       <SwRegister />
     </MotionProvider>
   );

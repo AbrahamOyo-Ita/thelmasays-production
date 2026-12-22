@@ -25,7 +25,9 @@ try {
         }
       }
     } catch (error) {
-      lines.push(`not ok - ${file} crashed: ${error.message}${error.detail ? ` (${error.detail})` : ""}`);
+      const sql = readFileSync(join(testsDir, file), "utf8");
+      const at = error.position ? ` at line ${sql.slice(0, Number(error.position)).split("\n").length}` : "";
+      lines.push(`not ok - ${file} crashed${at}: ${error.message}${error.detail ? ` (${error.detail})` : ""}${error.where ? ` [${error.where.split("\n")[0]}]` : ""}`);
       await client.query("rollback").catch(() => {});
     } finally {
       await client.end();

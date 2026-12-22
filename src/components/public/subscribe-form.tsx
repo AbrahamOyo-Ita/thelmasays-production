@@ -18,6 +18,10 @@ export function SubscribeForm() {
   }
   return (
     <form action={action} noValidate className="flex flex-col gap-3">
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="subscribe-company">Leave this empty</label>
+        <input id="subscribe-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="subscribe-email" className="sr-only">
           Email address

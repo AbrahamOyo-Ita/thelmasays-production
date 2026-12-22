@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, Input, Textarea } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
-import { ControlsDemo } from "@/components/ui/controls-demo";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { DemoLabel, SectionLabel, StatusBadge, Tag } from "@/components/ui/labels";
 import { AbstractArt } from "@/components/public/art";
 import { Wordmark } from "@/components/public/wordmark";
@@ -140,7 +138,10 @@ export default function DesignPage() {
             <Input id="d-phone" defaultValue="0803 12" aria-invalid aria-describedby="d-phone-error" />
           </Field>
           <Field id="d-area" label="Area" optional>
-            <Select id="d-area" placeholder="Choose your area" options={[{ value: "calabar-municipal", label: "Calabar Municipal" }, { value: "calabar-south", label: "Calabar South" }]} />
+            <Select id="d-area" defaultValue="">
+              <option value="">Choose your area</option>
+              <option>Calabar Municipal</option>
+            </Select>
           </Field>
           <Field id="d-notes" label="Access notes" optional>
             <Textarea id="d-notes" />
@@ -148,12 +149,6 @@ export default function DesignPage() {
           <Field id="d-dis" label="Disabled input" hint="Locked after the quote is accepted.">
             <Input id="d-dis" disabled defaultValue="₦120,000" aria-describedby="d-dis-hint" />
           </Field>
-        </div>
-
-        <h3 className="mt-12 text-h3">Custom controls</h3>
-        <p className="mt-2 text-small text-grey-500">Dropdown, date, date and time, number, search and checkbox. Built here, not browser defaults. Keyboard: arrows, Home, End, Page Up and Down, Enter, Escape.</p>
-        <div className="mt-4">
-          <ControlsDemo />
         </div>
       </section>
 

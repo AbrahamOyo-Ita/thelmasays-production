@@ -4,11 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { CLEANING_SERVICES, PROPERTY_TYPES, SERVICE_AREAS, TIME_WINDOWS, AREA_OTHER } from "@/domain/ops/cleaning-options";
 import { submitCleaningRequest, type CleaningResult } from "@/app/(public)/actions";
-import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
-import { Field, Input, RadioCard, Textarea } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Checkbox } from "@/components/ui/controls";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Field, Input, RadioCard, Select, Textarea } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -88,11 +85,10 @@ function tomorrowInLagos(): string {
 }
 
 /** Client-only (see cleaning-request-loader): reads the saved draft in its initial state (CLN-001). */
-export function CleaningRequestForm() {
+export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }: { areas?: readonly string[]; demoAreas?: boolean }) {
   const [initialDraft] = useState(loadDraft);
   const [step, setStep] = useState(initialDraft?.step ?? 0);
   const [v, setV] = useState<Values>(() => initialDraft?.values ?? empty());
-  const [photos, setPhotos] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [restored, setRestored] = useState(initialDraft !== null);
   const [minDate] = useState(tomorrowInLagos);
@@ -131,7 +127,7 @@ export function CleaningRequestForm() {
   async function validate(s: number): Promise<Record<string, string>> {
     const mod = await loadSchema();
     const schema = [mod.stepService, mod.stepSpace, mod.stepContact][s]!;
-    const payload = { ...v, photoCount: photos.length, email: v.email || undefined, accessNotes: v.accessNotes || undefined };
+    const payload = { ...v, photoCount: 0, email: v.email || undefined, accessNotes: v.accessNotes || undefined };
     const r = schema.safeParse(payload);
     if (r.success) return {};
     const out: Record<string, string> = {};
@@ -177,7 +173,7 @@ export function CleaningRequestForm() {
           ...v,
           email: v.email || undefined,
           accessNotes: v.accessNotes || undefined,
-          photoCount: photos.length,
+          photoCount: 0,
         });
         if (res.ok) {
           setResult(res);
@@ -186,6 +182,10 @@ export function CleaningRequestForm() {
           } catch {}
           window.scrollTo({ top: 0 });
         } else {
+          if (res.code === "SERVICE_UNAVAILABLE") {
+            setServerError(res.message);
+            return;
+          }
           showErrors(res.fields);
           const k = Object.keys(res.fields)[0] ?? "";
           if (["service"].includes(k)) setStep(0);
@@ -204,7 +204,6 @@ export function CleaningRequestForm() {
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
     setV(empty());
-    setPhotos([]);
     setStep(0);
     setErrors({});
     setRestored(false);
@@ -299,21 +298,18 @@ export function CleaningRequestForm() {
         {step === 1 && (
           <div className="grid gap-6 sm:grid-cols-2">
             <Field id="propertyType" label="Property type" error={errors.propertyType}>
-              <Select
-                id="propertyType"
-                placeholder="Choose one"
-                value={v.propertyType}
-                onChange={(x) => set("propertyType", x)}
-                options={PROPERTY_TYPES.map((p) => ({ value: p, label: p }))}
-                aria-invalid={!!errors.propertyType || undefined}
-                aria-describedby={errors.propertyType ? "propertyType-error" : undefined}
-              />
+              <Select id="propertyType" value={v.propertyType} onChange={(e) => set("propertyType", e.target.value)} aria-invalid={!!errors.propertyType || undefined} aria-describedby={errors.propertyType ? "propertyType-error" : undefined}>
+                <option value="">Choose one</option>
+                {PROPERTY_TYPES.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </Select>
             </Field>
             <Field id="rooms" label="Number of rooms" hint="Count bedrooms, living areas, offices and kitchens." error={errors.rooms}>
               <Input id="rooms" inputMode="numeric" pattern="[0-9]*" value={v.rooms} onChange={(e) => set("rooms", e.target.value.replace(/\D/g, ""))} aria-invalid={!!errors.rooms || undefined} aria-describedby={errors.rooms ? "rooms-error" : "rooms-hint"} />
             </Field>
             <Field id="preferredDate" label="Preferred date" error={errors.preferredDate}>
-              <DatePicker id="preferredDate" min={minDate} value={v.preferredDate} onChange={(d) => set("preferredDate", d)} aria-invalid={!!errors.preferredDate || undefined} aria-describedby={errors.preferredDate ? "preferredDate-error" : undefined} />
+              <Input id="preferredDate" type="date" min={minDate} value={v.preferredDate} onChange={(e) => set("preferredDate", e.target.value)} aria-invalid={!!errors.preferredDate || undefined} aria-describedby={errors.preferredDate ? "preferredDate-error" : undefined} />
             </Field>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-small font-semibold text-grey-950">Time window</legend>
@@ -327,16 +323,14 @@ export function CleaningRequestForm() {
               {errors.timeWindow && <p className="text-small text-danger-700">{errors.timeWindow}</p>}
             </fieldset>
             <Field id="area" label="Area" error={errors.area} hint={v.area === AREA_OTHER ? "We will check if we can reach you and confirm in your quote." : undefined} className="sm:col-span-2">
-              <Select
-                id="area"
-                placeholder="Choose your area"
-                value={v.area}
-                onChange={(x) => set("area", x)}
-                options={SERVICE_AREAS.map((x) => ({ value: x, label: x }))}
-                aria-invalid={!!errors.area || undefined}
-                aria-describedby={errors.area ? "area-error" : v.area === AREA_OTHER ? "area-hint" : undefined}
-              />
+              <Select id="area" value={v.area} onChange={(e) => set("area", e.target.value)} aria-invalid={!!errors.area || undefined} aria-describedby={errors.area ? "area-error" : v.area === AREA_OTHER ? "area-hint" : undefined}>
+                <option value="">Choose your area</option>
+                {areas.map((a) => (
+                  <option key={a}>{a}</option>
+                ))}
+              </Select>
             </Field>
+            {demoAreas && <p className="sm:col-span-2 text-small text-grey-500">Demo service areas. The team will confirm availability with your quote.</p>}
             <Field id="address" label="Street address" error={errors.address} className="sm:col-span-2">
               <Input id="address" autoComplete="street-address" value={v.address} onChange={(e) => set("address", e.target.value)} aria-invalid={!!errors.address || undefined} aria-describedby={errors.address ? "address-error" : undefined} />
             </Field>
@@ -345,22 +339,6 @@ export function CleaningRequestForm() {
             </Field>
             <Field id="accessNotes" label="Access notes" optional hint="Gate codes, parking, pets, anything the team should know." error={errors.accessNotes} className="sm:col-span-2">
               <Textarea id="accessNotes" value={v.accessNotes} onChange={(e) => set("accessNotes", e.target.value)} aria-describedby={errors.accessNotes ? "accessNotes-error" : "accessNotes-hint"} />
-            </Field>
-            <Field id="photos" label="Photos of the space" optional hint={photos.length ? `${photos.length} of 6 photos chosen.` : "Up to 6 photos help us quote accurately. JPG, PNG or WEBP, up to 8 MB each."} className="sm:col-span-2">
-              <input
-                id="photos"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                aria-describedby="photos-hint"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? [])
-                    .filter((f) => f.size <= 8 * 1024 * 1024)
-                    .slice(0, 6);
-                  setPhotos(files);
-                }}
-                className="block w-full rounded-input bg-grey-100 p-3 text-small text-grey-700 file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-input file:border-0 file:bg-white file:px-4 file:font-semibold file:text-burgundy-700"
-              />
             </Field>
           </div>
         )}
@@ -382,18 +360,12 @@ export function CleaningRequestForm() {
               <Input id="email" type="email" inputMode="email" autoComplete="email" value={v.email} onChange={(e) => set("email", e.target.value)} aria-invalid={!!errors.email || undefined} aria-describedby={errors.email ? "email-error" : "email-hint"} />
             </Field>
             <div className="flex flex-col gap-2">
-              <Checkbox
-                id="consent"
-                checked={v.consent}
-                onChange={(c) => set("consent", c)}
-                aria-invalid={!!errors.consent || undefined}
-                aria-describedby={errors.consent ? "consent-error" : undefined}
-                className="rounded-card border border-grey-200 p-4 transition-colors duration-[200ms] has-[:checked]:border-burgundy-700 has-[:checked]:bg-pink-50"
-              >
+              <label htmlFor="consent" className="flex cursor-pointer items-start gap-3 rounded-card border border-grey-200 p-4 has-[:checked]:border-burgundy-700 has-[:checked]:bg-pink-50">
+                <input id="consent" type="checkbox" checked={v.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--color-burgundy-700)]" aria-invalid={!!errors.consent || undefined} aria-describedby={errors.consent ? "consent-error" : undefined} />
                 <span className="text-small text-grey-700">
                   Contact me about this cleaning request by phone, WhatsApp or email. We use your details only for this request.
                 </span>
-              </Checkbox>
+              </label>
               {errors.consent && (
                 <p id="consent-error" className="text-small text-danger-700">
                   {errors.consent}
@@ -451,7 +423,7 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
             <p className="text-small text-grey-700">Your reference</p>
             <p className="tabular font-display text-[2.5rem] leading-none tracking-wide text-burgundy-700">{result.reference}</p>
           </div>
-          <DemoLabel className="ml-auto" />
+          {result.demo && <DemoLabel className="ml-auto" />}
         </div>
         {result.outOfArea && (
           <p className="mt-6 rounded-card bg-white p-4 text-small text-grey-950">
@@ -473,15 +445,15 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           </div>
         </dl>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "lg")}>
+          <Link href={result.statusPath} className={buttonClass("primary", "lg")}>
+            Track my request
+          </Link>
+          <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "lg")}>
             Message us on WhatsApp
           </a>
-          <ButtonLink href={result.statusPath} variant="secondary" size="lg">
-            Track my request
-          </ButtonLink>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Save your reference. Your tracking link works for 90 days. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
+          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
         </p>
       </div>
     </div>

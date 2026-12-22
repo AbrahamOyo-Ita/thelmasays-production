@@ -1,32 +1,34 @@
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
-import { Readable } from "node:stream";
-import { localPath, localStorageAllowed } from "@/domain/cms/storage";
+import { NextResponse } from "next/server";
+import { databaseConfigured, withTx } from "@/lib/db/server";
+import { COVER_PATH, LIBRARY_PATH } from "@/lib/media-file";
+import { getMediaStore } from "@/lib/storage";
 
-const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", mp4: "video/mp4", webm: "video/webm" };
-
-/** D-028: development-only public read for locally stored media, with range requests so videos can seek. */
-export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
-  if (!localStorageAllowed()) return new Response(null, { status: 404 });
-  const rel = (await params).path.join("/");
-  if (!/^(images|videos)\/[a-z0-9/._-]+$/.test(rel)) return new Response(null, { status: 404 });
-  let full: string;
-  let size: number;
-  try {
-    full = localPath(rel);
-    size = (await stat(full)).size;
-  } catch {
-    return new Response(null, { status: 404 });
+/** GET /api/media/articles/<uuid>.<ext>: public article images. Names are random and never reused, so they cache for a year. */
+export async function GET(_: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  const path = (await params).path.join("/");
+  const store = getMediaStore();
+  if (!store || (!COVER_PATH.test(path) && !LIBRARY_PATH.test(path))) return new NextResponse("Not found", { status: 404 });
+  if (LIBRARY_PATH.test(path)) {
+    if (!databaseConfigured()) return new NextResponse("Not found", { status: 404 });
+    const media = await withTx({ kind: "anon" }, async (tx) =>
+      (await tx.query<{ j: { kind: string; mime: string } | null }>("select cms.fn_public_media_path($1) as j", [path])).rows[0]?.j ?? null);
+    if (!media) return new NextResponse("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+    if (media.kind === "video") {
+      const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      if (!base) return new NextResponse("Not found", { status: 404 });
+      return NextResponse.redirect(`${base.replace(/\/$/, "")}/storage/v1/object/public/public-media/${path}`, {
+        headers: { "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" },
+      });
+    }
   }
-  const type = TYPES[rel.split(".").pop() ?? ""] ?? "application/octet-stream";
-  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
-  if (range) {
-    const start = range[1] ? Number(range[1]) : 0;
-    const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-    if (start > end || start >= size) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
-    const stream = Readable.toWeb(createReadStream(full, { start, end })) as ReadableStream;
-    return new Response(stream, { status: 206, headers: { "content-type": type, "content-length": String(end - start + 1), "content-range": `bytes ${start}-${end}/${size}`, "accept-ranges": "bytes" } });
-  }
-  const stream = Readable.toWeb(createReadStream(full)) as ReadableStream;
-  return new Response(stream, { headers: { "content-type": type, "content-length": String(size), "accept-ranges": "bytes", "cache-control": "public, max-age=3600" } });
+  const file = await store.get(path).catch(() => null);
+  if (!file || !/^image\/(jpeg|png|webp|avif)$/.test(file.type)) return new NextResponse("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+  return new NextResponse(Buffer.from(file.bytes), {
+    headers: {
+      "content-type": file.type,
+      "cache-control": COVER_PATH.test(path) ? "public, max-age=31536000, immutable" : "public, max-age=60",
+      "content-security-policy": "default-src 'none'",
+      "x-content-type-options": "nosniff",
+    },
+  });
 }

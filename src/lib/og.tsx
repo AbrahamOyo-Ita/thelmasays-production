@@ -40,31 +40,3 @@ export async function brandOg({ eyebrow, title, em }: { eyebrow: string; title: 
     },
   );
 }
-
-/**
- * WEB-007: when the page's share image is set in the CMS, use it (cover crop, 1200 by 630); otherwise the brand card.
- * Library images are public https URLs. Files from /public are read from disk.
- */
-export async function cmsOg(key: import("@/domain/cms/pages").PageKey, fallback: Parameters<typeof brandOg>[0]) {
-  const { loadPage } = await import("@/domain/cms/public");
-  const { seo, media } = await loadPage(key);
-  const m = seo.image ? media[seo.image] : undefined;
-  let src: string | null = null;
-  if (m?.kind === "image") {
-    if (m.src.startsWith("https://")) src = m.src;
-    else if (m.src.startsWith("/images/")) {
-      const bytes = await readFile(join(process.cwd(), "public", m.src)).catch(() => null);
-      if (bytes) src = `data:image/${m.src.endsWith(".png") ? "png" : "jpeg"};base64,${bytes.toString("base64")}`;
-    }
-  }
-  if (!src) return brandOg(fallback);
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#3F0B1C" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain img only */}
-        <img src={src} alt="" width={1200} height={630} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      </div>
-    ),
-    { width: 1200, height: 630 },
-  );
-}

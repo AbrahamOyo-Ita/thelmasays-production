@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { kickTickets } from "@/domain/evt/kick";
 import { handlePaymentWebhook } from "@/domain/fin/payments";
 import { getPaymentProvider } from "@/domain/fin/providers";
 
@@ -10,6 +11,7 @@ export async function POST(request: Request) {
   if (rawBody.length > 64_000) return NextResponse.json({ received: false }, { status: 413 });
   try {
     const outcome = await handlePaymentWebhook(provider, rawBody, request.headers);
+    if (outcome.status === 200) kickTickets();
     return NextResponse.json(outcome.body, { status: outcome.status });
   } catch (error) {
     console.error("paystack webhook", error instanceof Error ? error.message : error);

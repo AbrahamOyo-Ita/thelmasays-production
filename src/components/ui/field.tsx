@@ -54,6 +54,19 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cn(inputClass, "min-h-28 py-3 leading-relaxed", className)} {...props} />;
 }
 
+export function Select({ className, children, ...props }: ComponentProps<"select">) {
+  return (
+    <div className="relative">
+      <select className={cn(inputClass, "appearance-none pr-10", className)} {...props}>
+        {children}
+      </select>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-grey-700">
+        <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
 /** Large tappable radio card for service and time-window choices. */
 export function RadioCard({
   name,

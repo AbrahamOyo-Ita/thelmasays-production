@@ -8,6 +8,7 @@ export function Cursor() {
   useEffect(() => {
     const el = ref.current;
     if (!el || !window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    el.style.display = "block";
     let tx = -100, ty = -100, x = -100, y = -100, raf = 0;
     const tick = () => {
       x += (tx - x) * 0.25;
@@ -18,12 +19,6 @@ export function Cursor() {
     const move = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
-      // Appear only once the pointer has moved, starting where it is (never parked in a corner).
-      if (el.style.display === "none") {
-        x = tx;
-        y = ty;
-        el.style.display = "block";
-      }
       const t = e.target as Element | null;
       el.dataset.big = t?.closest("a,button,[role=button],label,summary") ? "1" : "";
       raf ||= requestAnimationFrame(tick);

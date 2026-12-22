@@ -6,16 +6,6 @@ export const demoCollections = {
   weekKobo: 124_000_000n,
   outstandingKobo: 46_000_000n,
   deltaPct: 12,
-  /** Verified per day, last 7 days ending today. Sums to weekKobo. */
-  days: [
-    { label: "Sat", kobo: 14_000_000n },
-    { label: "Sun", kobo: 9_500_000n },
-    { label: "Mon", kobo: 21_000_000n },
-    { label: "Tue", kobo: 16_500_000n },
-    { label: "Wed", kobo: 24_000_000n },
-    { label: "Thu", kobo: 20_500_000n },
-    { label: "Today", kobo: 18_500_000n },
-  ],
 };
 
 export type NeedsYouItem = {
@@ -54,3 +44,28 @@ export const demoActivity: { at: string; text: string; unit: string; tone: Statu
   { at: "16 Dec", text: "Booking completed CC-3HJ7Q", unit: "Crystal Clean", tone: "success" },
   { at: "16 Dec", text: "Tentative hold placed EN-9QW2T", unit: "Compere", tone: "neutral" },
 ];
+
+/** D-032 home dashboard (demo). Counts are plain numbers; money is kobo. */
+export const demoKpis = [
+  { key: "enquiries", label: "New enquiries", value: 12, deltaPct: 25, href: "/admin/enquiries", icon: "enquiries", tone: "pink" },
+  { key: "overdue", label: "Overdue replies", value: 2, deltaPct: -50, href: "/admin/enquiries?overdue=1", icon: "clock", tone: "burgundy" },
+  { key: "bookings", label: "Bookings this week", value: 9, deltaPct: 12, href: "/admin/calendar", icon: "calendar", tone: "pink" },
+  { key: "outstanding", label: "Outstanding", valueKobo: 46_000_000n, deltaPct: -8, href: "/admin/finance", icon: "wallet", tone: "burgundy" },
+] as const;
+
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Twelve months to December 2026. Collections in kobo; bookings and enquiries as counts. */
+export const demoTrend = {
+  months,
+  collections: [92, 128, 171, 104, 146, 133, 168, 159, 121, 152, 187, 214].map((k) => BigInt(k) * 1_000_000n),
+  bookings: [18, 24, 31, 20, 27, 25, 33, 30, 22, 29, 36, 41],
+  enquiries: [44, 52, 63, 48, 57, 55, 71, 66, 51, 62, 78, 85],
+};
+
+export const demoUnits = [
+  { slug: "crystal-clean", name: "Crystal Clean", short: "CC", icon: "broom" },
+  { slug: "coaching", name: "Coaching", short: "CO", icon: "compass" },
+  { slug: "speaking", name: "Speaking", short: "SP", icon: "mic" },
+  { slug: "compere", name: "Compere", short: "CP", icon: "sparkle" },
+  { slug: "productions", name: "Productions", short: "PR", icon: "content" },
+] as const;
