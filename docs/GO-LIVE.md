@@ -26,6 +26,11 @@ The order to follow once the production Supabase project exists. Details for eac
 - [ ] Resend: add the domain, copy its SPF, DKIM and return-path records to the registrar, wait for Verified, then set `EMAIL_FROM`
 - [ ] Rate limits (D-060) read the visitor address from `x-real-ip`, which Vercel sets. If the site is ever served through another proxy or CDN in front of Vercel, make sure that proxy overwrites `x-real-ip` and `x-forwarded-for`
 
+## 2b. Analytics and monitoring (D-073)
+- [ ] Vercel, Project, Analytics: enable Web Analytics. Custom events (form started, checkout started and the rest) need the Pro plan; page views work on Hobby
+- [ ] Vercel, Project, Speed Insights: enable, to see real-visitor load times
+- [ ] Sentry: create a project, set `SENTRY_DSN`. Browser errors, error boundaries, server errors and failed background jobs all report there, scrubbed of personal data
+
 ## 3. People
 - [ ] First owner account (SUPABASE-SETUP "First owner account"), two-step sign-in on
 - [ ] Invite staff from `/admin/settings`: business managers, content editor and publisher, events and door staff
@@ -50,4 +55,5 @@ The order to follow once the production Supabase project exists. Details for eac
 
 ## 6. Code
 - [x] Merge the Codex branches (Phase A Crystal Clean bookings, Phase B calendar and coaching) and run `pnpm ci`
-- [ ] Rename `sprint-0/showcase` and push; Vercel production deploy from `main`
+- [x] Merge the redesign (PR #5) and the CMS media work (PR #4) into `main`
+- [ ] Connect the GitHub repo in Vercel (vercel.com/new, import `thelmasays-production`); production deploys from `main` on every push

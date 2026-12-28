@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
+import { SiteAnalytics } from "@/components/analytics";
+import { ErrorReporter } from "@/components/error-reporter";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -16,7 +18,8 @@ const geist = Geist({
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
-  style: ["italic", "normal"],
+  // Italic only: every serif use is an italic accent, so the upright face would be a wasted download before first paint.
+  style: "italic",
   display: "swap",
   variable: "--font-instrument-serif",
   preload: true,
@@ -50,7 +53,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <InlineScript html={prePaint} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* PRD section 22: cookieless analytics and real-visitor speed, on Vercel deployments only. */}
+        <SiteAnalytics enabled={process.env.VERCEL === "1"} />
+        <ErrorReporter />
+      </body>
     </html>
   );
 }

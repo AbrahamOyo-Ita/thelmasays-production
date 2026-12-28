@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { cleaningRequestSchema, isOutOfArea } from "@/domain/ops/cleaning-request";
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { makeReference } from "@/lib/reference";
@@ -14,6 +14,8 @@ import { registrationSchema, type RegistrationResult } from "@/domain/ops/traini
 import { fromDatabaseError } from "@/lib/db/errors";
 import { subscribe } from "@/domain/cms/articles";
 import { emailConfigured, sendEmail, type SendEmail } from "@/lib/email";
+import { cleaningRequestReceived, sendConfirmation } from "@/domain/ntf/confirmations";
+import { absoluteUrl } from "@/lib/site";
 
 export type SubscribeState = { status: "idle" } | { status: "success" } | { status: "error"; message: string };
 
@@ -85,10 +87,13 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
       return { ...row, token, outOfArea: !active.rows[0]?.available };
     });
     kickNotifications();
-    return {
-      ok: true, reference: result.reference, outOfArea: result.outOfArea, replay: !result.created, demo: false,
-      statusPath: guestStatusPath(result.reference, result.token),
-    };
+    const statusPath = guestStatusPath(result.reference, result.token);
+    // D-072: the customer's copy, once (a replay of the same request sends nothing).
+    if (result.created && data.email) {
+      await sendConfirmation(safeSend, cleaningRequestReceived({ to: data.email, name: data.name, reference: result.reference,
+        statusUrl: absoluteUrl(statusPath), outOfArea: result.outOfArea }));
+    }
+    return { ok: true, reference: result.reference, outOfArea: result.outOfArea, replay: !result.created, demo: false, statusPath };
   } catch (error) {
     // Log the code only: the request holds personal details.
     console.error("cleaning request intake failed", (error as { code?: string }).code ?? "unknown");

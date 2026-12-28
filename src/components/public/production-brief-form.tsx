@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import { submitProductionBrief } from "@/app/(public)/work-with-thelma/productions/actions";
+import { track } from "@/lib/analytics";
 
 type PendingFile = { file: File; key: string };
 
@@ -63,6 +64,7 @@ export function ProductionBriefForm() {
       setBusy(false);
       return;
     }
+    void track("form_submitted", { form_id: "production_brief", unit: "productions" });
     setReference(response.reference);
     setToken(response.token);
     setDemo(response.demo);
@@ -84,7 +86,7 @@ export function ProductionBriefForm() {
   return <div className="rounded-card bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)] md:p-8">
     <p className="eyebrow text-burgundy-700">Step {step} of 2</p>
     <h2 className="mt-2 font-display text-h3">{step === 1 ? "Tell us about the project" : "Your contact and files"}</h2>
-    {step === 1 ? <form className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); setStep(2); }}>
+    {step === 1 ? <form data-track-form="production_brief" data-unit="productions" className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); void track("form_step_completed", { form_id: "production_brief", step: 1 }); setStep(2); }}>
       <Field id="production-service" label="Service needed"><Input id="production-service" required value={service} onChange={(event) => setService(event.target.value)} /></Field>
       <Field id="production-summary" label="Project summary"><Textarea id="production-summary" required minLength={10} maxLength={5000} value={summary} onChange={(event) => setSummary(event.target.value)} /></Field>
       <Field id="production-deliverables" label="Deliverables"><Textarea id="production-deliverables" required minLength={5} maxLength={5000} value={deliverables} onChange={(event) => setDeliverables(event.target.value)} /></Field>
@@ -93,7 +95,7 @@ export function ProductionBriefForm() {
       <Field id="production-links" label="Reference links" hint="One HTTPS link per line, up to five." optional>
         <Textarea id="production-links" value={referenceLinks} onChange={(event) => setReferenceLinks(event.target.value)} /></Field>
       <Button type="submit">Continue</Button>
-    </form> : <form className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+    </form> : <form data-track-form="production_brief" data-unit="productions" className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <Field id="production-name" label="Your name"><Input id="production-name" required autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></Field>
       <Field id="production-email" label="Email"><Input id="production-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></Field>
       <Field id="production-phone" label="Phone" optional><Input id="production-phone" type="tel" autoComplete="tel" placeholder="+234…" value={phone} onChange={(event) => setPhone(event.target.value)} /></Field>

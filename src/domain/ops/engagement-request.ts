@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 const text = (max: number) => z.string().trim().min(2).max(max);
 export const engagementRequestSchema = z.object({

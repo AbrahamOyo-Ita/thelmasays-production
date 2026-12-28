@@ -1,17 +1,17 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "pnpm start -p 3200",
-      "startServerReadyPattern": "Ready",
+      "startServerCommand": "node scripts/lighthouse-server.mjs",
+      "startServerReadyPattern": "HTTP/2 proxy up",
       "url": [
-        "http://localhost:3200/",
-        "http://localhost:3200/about",
-        "http://localhost:3200/work-with-thelma",
-        "http://localhost:3200/services/crystal-clean",
-        "http://localhost:3200/services/crystal-clean/request"
+        "https://localhost:3443/",
+        "https://localhost:3443/about",
+        "https://localhost:3443/work-with-thelma",
+        "https://localhost:3443/services/crystal-clean",
+        "https://localhost:3443/services/crystal-clean/request"
       ],
       "numberOfRuns": 3,
-      "settings": { "formFactor": "mobile", "screenEmulation": { "mobile": true }, "throttlingMethod": "simulate" }
+      "settings": { "formFactor": "mobile", "screenEmulation": { "mobile": true }, "throttlingMethod": "simulate", "chromeFlags": "--ignore-certificate-errors" }
     },
     "assert": {
       "assertions": {

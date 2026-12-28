@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { getStaffSession } from "@/lib/auth/staff";
 import { DomainError, fromDatabaseError } from "@/lib/db/errors";
 import { sendEmail } from "@/lib/email";

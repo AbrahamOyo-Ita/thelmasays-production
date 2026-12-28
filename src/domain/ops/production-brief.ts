@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const productionBriefSchema = z.object({
   service: z.string().trim().regex(/^[a-z0-9_-]{2,80}$/),

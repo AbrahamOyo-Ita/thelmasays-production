@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { track } from "@/lib/analytics";
 
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string> } };
 const err = (id: string, e?: string) => (e ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {});
 
 /** One submit helper: multipart or JSON with a stable Idempotency-Key per attempt. */
-function useSubmit<T>(url: string, json: boolean) {
+function useSubmit<T>(url: string, json: boolean, onDone?: () => void) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -29,7 +30,7 @@ function useSubmit<T>(url: string, json: boolean) {
         body: json ? JSON.stringify(Object.fromEntries(form)) : form,
         headers: { "Idempotency-Key": key.current, ...(json ? { "content-type": "application/json" } : {}) },
       });
-      if (res.ok) { setDone((await res.json()) as T); return; }
+      if (res.ok) { onDone?.(); setDone((await res.json()) as T); return; }
       const body = (await res.json().catch(() => ({}))) as ErrorBody;
       setError(body.error?.message ?? "We could not send this. Try again in a minute.");
       setFields(body.error?.fields ?? {});
@@ -44,8 +45,11 @@ function useSubmit<T>(url: string, json: boolean) {
 }
 
 /** REC-101..105: apply with a CV. */
-export function ApplyForm({ vacancyId, title }: { vacancyId: string; title: string }) {
-  const { pending, error, fields: f, done, submit } = useSubmit<{ reference: string; demo: boolean }>("/api/jobs/apply", false);
+export function ApplyForm({ vacancyId, title, slug }: { vacancyId: string; title: string; slug?: string }) {
+  const { pending, error, fields: f, done, submit } = useSubmit<{ reference: string; demo: boolean }>("/api/jobs/apply", false, () => {
+    void track("form_submitted", { form_id: "job_application", unit: "recruitment" });
+    void track("application_submitted", { vacancy_slug: slug ?? vacancyId });
+  });
   if (done) {
     return (
       <div role="status" className="rounded-media bg-porcelain p-8">
@@ -61,7 +65,7 @@ export function ApplyForm({ vacancyId, title }: { vacancyId: string; title: stri
     );
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" noValidate encType="multipart/form-data">
+    <form onSubmit={submit} data-track-form="job_application" data-unit="recruitment" className="flex flex-col gap-5" noValidate encType="multipart/form-data">
       <input type="hidden" name="vacancyId" value={vacancyId} />
       {error && <p role="alert" className="rounded-input bg-danger-50 px-4 py-3 text-small text-danger-700">{error}</p>}
       <Field id="fullName" label="Full name" error={f.fullName}>
@@ -97,7 +101,9 @@ export function ApplyForm({ vacancyId, title }: { vacancyId: string; title: stri
 
 /** REC-001: employer sign-up. */
 export function EmployerForm() {
-  const { pending, error, fields: f, done, submit } = useSubmit<{ ok: true; demo: boolean }>("/api/jobs/employers", true);
+  const { pending, error, fields: f, done, submit } = useSubmit<{ ok: true; demo: boolean }>("/api/jobs/employers", true, () => {
+    void track("form_submitted", { form_id: "employer_request", unit: "recruitment" });
+  });
   if (done) {
     return (
       <div role="status" className="rounded-media bg-porcelain p-8">
@@ -108,7 +114,7 @@ export function EmployerForm() {
     );
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={submit} data-track-form="employer_request" data-unit="recruitment" className="flex flex-col gap-5" noValidate>
       {error && <p role="alert" className="rounded-input bg-danger-50 px-4 py-3 text-small text-danger-700">{error}</p>}
       <Field id="organisation" label="Organisation" error={f.organisation}>
         <Input id="organisation" name="organisation" autoComplete="organization" maxLength={160} {...err("organisation", f.organisation)} />

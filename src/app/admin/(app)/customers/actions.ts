@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { addCustomerNote, dismissDuplicate, mergeCustomers } from "@/domain/crm/customers";
 import { getStaffSession } from "@/lib/auth/staff";
 import { fromDatabaseError } from "@/lib/db/errors";

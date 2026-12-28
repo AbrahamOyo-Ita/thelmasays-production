@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { DomainError } from "@/lib/db/errors";
 import { errorResponse, idempotencyKey, requestIdFrom } from "@/lib/http";
 import { getPaymentProvider } from "@/domain/fin/providers";

@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import type { FormField } from "@/domain/ops/herhaven";
+import { track } from "@/lib/analytics";
 
 type Result = { reference: string; demo: boolean };
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string> } };
@@ -34,6 +35,7 @@ export function ApplyForm({ cohortId, title, form }: { cohortId: string; title: 
     try {
       const res = await fetch("/api/herhaven/applications", { method: "POST", body: new FormData(e.currentTarget), headers: { "Idempotency-Key": key.current } });
       if (res.ok) {
+        void track("form_submitted", { form_id: "herhaven_application", unit: "herhaven" });
         setDone((await res.json()) as Result);
         return;
       }
@@ -66,7 +68,7 @@ export function ApplyForm({ cohortId, title, form }: { cohortId: string; title: 
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6" noValidate aria-describedby={error ? "apply-error" : undefined}>
+    <form onSubmit={submit} data-track-form="herhaven_application" data-unit="herhaven" className="flex flex-col gap-6" noValidate aria-describedby={error ? "apply-error" : undefined}>
       <input type="hidden" name="cohortId" value={cohortId} />
       {error && <p id="apply-error" role="alert" className="rounded-input bg-danger-50 px-4 py-3 text-small text-danger-700">{error}</p>}
       <fieldset className="flex flex-col gap-5">

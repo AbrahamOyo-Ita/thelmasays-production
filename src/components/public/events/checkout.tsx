@@ -8,6 +8,7 @@ import { Field, Input } from "@/components/ui/field";
 import type { OrderResponse } from "@/domain/evt/order-schema";
 import type { PublicTicketType } from "@/domain/evt/tickets";
 import { cn } from "@/lib/cn";
+import { track } from "@/lib/analytics";
 
 type ErrorBody = { error?: { code?: string; message?: string; fields?: Record<string, string> } };
 const naira = (kobo: bigint) => `₦${(kobo / 100n).toLocaleString("en-NG")}`;
@@ -70,7 +71,9 @@ export function Checkout({ eventId, eventName, types, eventLeft, accessCode, dem
       });
       const body = (await res.json().catch(() => ({}))) as OrderResponse & ErrorBody;
       if (res.ok) {
+        void track("form_submitted", { form_id: "ticket_order", unit: "events" });
         if (body.payPath && body.status === "reserved") {
+          void track("checkout_started", { unit: "events", channel: "transfer" });
           router.push(`${body.payPath}&open=1`);
           return;
         }
@@ -105,7 +108,7 @@ export function Checkout({ eventId, eventName, types, eventLeft, accessCode, dem
 
   const available = types.filter((t) => t.onSale);
   return (
-    <form onSubmit={submit} className="flex flex-col gap-8" noValidate aria-describedby={error ? "checkout-error" : undefined}>
+    <form onSubmit={submit} data-track-form="ticket_order" data-unit="events" className="flex flex-col gap-8" noValidate aria-describedby={error ? "checkout-error" : undefined}>
       <fieldset>
         <legend className="font-display text-[1.375rem]">Choose tickets</legend>
         {available.length === 0 ? (

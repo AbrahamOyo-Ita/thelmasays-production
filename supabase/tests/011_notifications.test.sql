@@ -78,7 +78,8 @@ select tests.act_as_service();
 select ntf.fn_route_event(core.fn_emit_event('bank_transfer.submitted', 'bank_transfer', gen_random_uuid(), tests.unit('crystal-clean'),
   jsonb_build_object('reference', 'TRF-AAAAAA' || g))) from generate_series(1, 7) g;
 select tests.reset_role();
-select is((select string_agg(n.push, ',' order by n.created_at, n.id) from ntf.notifications n join core.domain_events e on e.id = n.event_id
+-- Ordered by the reference (1 to 7): all seven share one transaction's now(), so created_at ties and ids are random.
+select is((select string_agg(n.push, ',' order by e.payload ->> 'reference') from ntf.notifications n join core.domain_events e on e.id = n.event_id
   where n.recipient_id = tests.id('fin') and e.type = 'bank_transfer.submitted'), 'send,send,send,send,summary,collapsed,collapsed', 'the earlier payment alert counts: after 5 in 10 minutes, one summary then quiet');
 
 -- RLS: people see only their own (allowed and denied).

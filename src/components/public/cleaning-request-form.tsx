@@ -9,6 +9,7 @@ import { Field, Input, RadioCard, Select, Textarea } from "@/components/ui/field
 import { DemoLabel } from "@/components/ui/labels";
 import { whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { track } from "@/lib/analytics";
 
 const DRAFT_KEY = "ts.cc-request.draft.v1";
 const STEPS = ["Service", "Your space", "Contact"] as const;
@@ -153,6 +154,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
     const errs = await validate(step);
     if (Object.keys(errs).length) return showErrors(errs);
     setErrors({});
+    void track("form_step_completed", { form_id: "cleaning_request", step: step + 1 });
     setStep((s) => s + 1);
     setFocusTarget((f) => ({ target: "heading", n: f.n + 1 }));
   }
@@ -182,6 +184,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
           photoCount: 0,
         });
         if (res.ok) {
+          void track("form_submitted", { form_id: "cleaning_request", unit: "crystal_clean" });
           setResult(res);
           try {
             localStorage.removeItem(DRAFT_KEY);
@@ -262,6 +265,8 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
 
       <form
         noValidate
+        data-track-form="cleaning_request"
+        data-unit="crystal_clean"
         onSubmit={(e) => {
           e.preventDefault();
           if (step < 2) void next();
@@ -459,7 +464,7 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           </a>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="inline-link">Back to home</Link>
+          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/account/sign-up" className="inline-link">Create a free account</Link> with the same email to keep every request in one place.
         </p>
       </div>
     </div>

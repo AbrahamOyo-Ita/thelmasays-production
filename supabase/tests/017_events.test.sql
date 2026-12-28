@@ -109,7 +109,9 @@ select is((select evt.fn_ticket_by_token(sha256(convert_to(current_setting('test
 select tests.reset_role();
 
 -- Check-in at the door: once, atomically.
-select set_config('tests.tok', 'token-' || (select min(id::text) from evt.tickets where order_id = tests.id('o1')), true);
+-- Ada's ticket by name: the order holds two, and picking by random uuid made this test flaky.
+select set_config('tests.tok', 'token-' || (select t.id::text from evt.tickets t join evt.event_attendees a on a.id = t.attendee_id
+  where t.order_id = tests.id('o1') and a.full_name like 'Ada%'), true);
 select tests.act_as(tests.id('door'), 'aal1');
 select is((select result || '/' || first_name from evt.fn_check_in(tests.id('ev'), sha256(convert_to(current_setting('tests.tok'), 'UTF8')))), 'admitted/Ada', 'first scan admits, first name only');
 select is((select result from evt.fn_check_in(tests.id('ev'), sha256(convert_to(current_setting('tests.tok'), 'UTF8')))), 'already_used', 'second scan is already used');

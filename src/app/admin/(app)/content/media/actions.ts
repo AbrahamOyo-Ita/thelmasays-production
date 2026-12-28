@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { addVideoLink, finishMediaUpload, setFeatured, setMediaArchived, startMediaUpload, updateMedia } from "@/domain/cms/media-library";
 import { getStaffSession } from "@/lib/auth/staff";
 import { DomainError, fromDatabaseError } from "@/lib/db/errors";

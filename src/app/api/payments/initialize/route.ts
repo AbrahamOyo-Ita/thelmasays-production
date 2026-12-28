@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { getActor } from "@/lib/auth/actor";
 import { DomainError } from "@/lib/db/errors";
 import { errorResponse, idempotencyKey, requestIdFrom } from "@/lib/http";
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       invoiceId: parsed.data.invoiceId,
       channel: parsed.data.channel,
       idempotencyKey: key,
-      callbackUrl: absoluteUrl(`/account/payments/return`),
+      callbackUrl: absoluteUrl("/payments/return"),
       clientSentAmount,
       requestId,
     });

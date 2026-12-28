@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { kickNotifications } from "@/domain/ntf/kick";
 import {
   bulkMove, interviewOutcome, moveApplication, recordPlacement, revokeShare, saveVacancy, scheduleInterview, shareCandidate, transitionEmployer, transitionVacancy,

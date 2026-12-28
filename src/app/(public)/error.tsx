@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useReportBoundaryError } from "@/components/error-reporter";
 import { Button } from "@/components/ui/button";
 
 /** Public pages: a failure shows a calm next step, never a stack trace. */
 export default function PublicError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => {
-    console.error("public page error", error.digest ?? "no digest");
-  }, [error]);
+  useReportBoundaryError(error);
   return (
     <section className="container-x pt-16 pb-[var(--section-y)] md:pt-28">
       <p className="eyebrow text-grey-500">Something went wrong</p>

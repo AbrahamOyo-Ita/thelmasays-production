@@ -60,7 +60,8 @@ type Common = { variant?: Variant; size?: Size; arrow?: boolean; children: React
 
 export function ButtonLink({ href, variant, size, arrow, children, className, ...rest }: Common & ComponentProps<typeof Link>) {
   return (
-    <Link href={href} className={buttonClass(variant, size, className, arrow)} {...rest}>
+    // data-cta: every button-style link is a CTA for analytics (cta_clicked, PRD section 22).
+    <Link href={href} data-cta="" className={buttonClass(variant, size, className, arrow)} {...rest}>
       <span>{children}</span>
       {arrow && <Arrow variant={variant} size={size} />}
     </Link>

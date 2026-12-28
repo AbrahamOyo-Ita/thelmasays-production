@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { normalizeNgPhone } from "@/lib/phone";
 
 /** Shared by the browser and the server (the server always re-validates). No amounts: prices come from the ticket types. */

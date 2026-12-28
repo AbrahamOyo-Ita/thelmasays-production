@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArticleBody } from "@/components/public/articles";
 import { ApplyForm } from "@/components/public/jobs/forms";
+import { TrackEvent } from "@/components/analytics";
 import { JsonLd } from "@/components/public/json-ld";
 import { DemoLabel } from "@/components/ui/labels";
 import { EMPLOYMENT_TYPE, JOB_POSTING_TYPE, WORK_MODE } from "@/domain/rec/labels";
@@ -48,6 +49,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   return (
     <>
       {!demo && v.open && <JsonLd data={[posting, ld.breadcrumbs([{ name: "Home", path: "/" }, { name: "Jobs", path: "/jobs" }, { name: v.title, path: `/jobs/${v.slug}` }])]} />}
+      <TrackEvent event="job_viewed" props={{ vacancy_slug: v.slug }} />
       <section className="container-x pt-10 pb-[var(--section-y)] md:pt-20">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div>
@@ -70,7 +72,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
               <div className="rounded-media bg-white p-6 ring-1 ring-grey-200 md:p-8">
                 <h2 className="font-display text-[1.75rem] leading-tight">Apply for this role</h2>
                 <p className="mt-2 mb-6 text-small text-grey-500">{v.closesAt ? `Applications close ${formatDate(v.closesAt)}.` : "Takes about 3 minutes."}</p>
-                <ApplyForm vacancyId={v.id} title={v.title} />
+                <ApplyForm vacancyId={v.id} title={v.title} slug={v.slug} />
               </div>
             ) : (
               <p className="rounded-media bg-porcelain p-8 text-grey-700">This role is no longer taking applications. <Link href="/jobs" className="inline-link">See open roles</Link></p>

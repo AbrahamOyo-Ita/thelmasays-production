@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { restoreRevision, saveArticle, transitionArticle, type ArticleStatus } from "@/domain/cms/articles";
 import { TOPICS } from "@/domain/cms/topics";
 import { kickNotifications } from "@/domain/ntf/kick";

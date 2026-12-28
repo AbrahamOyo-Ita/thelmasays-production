@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { withTx } from "@/lib/db/server";
 import { adminDb, createUser, userActor } from "./helpers";
 import { submitEngagementRequest } from "@/app/(public)/work-with-thelma/actions";
+import { getGuestEnquiryStatus } from "@/domain/crm/guest-status";
 
 const details = (start: string, end: string) => ({ organiser: "Event organiser", organisation: "Example Ltd",
   eventName: "Example event", eventType: "Conference", startsAt: start, endsAt: end,
@@ -32,13 +33,34 @@ async function reserve(kind: "compere" | "speaking", start: string, end: string,
   });
 }
 
+describe("engagement status link (D-072)", () => {
+  it("opens the organiser's own request, and a replay gets a fresh working link while the request is stored once", async () => {
+    const key = randomUUID();
+    const input = { ...details("2027-03-05T10:00:00+01:00", "2027-03-05T11:00:00+01:00"), unit: "compere" as const,
+      name: "Public organiser", email: `${key}@example.test`, idempotencyKey: key };
+    const first = await submitEngagementRequest(input);
+    const again = await submitEngagementRequest(input);
+    if (!first.ok || !again.ok) throw new Error("request failed");
+    expect(again.reference).toBe(first.reference);
+    const token = (path: string) => new URL(path, "https://x.invalid").searchParams.get("t") ?? undefined;
+    expect(await getGuestEnquiryStatus(first.reference, token(first.statusPath!))).not.toBeNull();
+    expect(await getGuestEnquiryStatus(again.reference, token(again.statusPath!))).not.toBeNull();
+    expect(await getGuestEnquiryStatus(first.reference, "wrong-token")).toBeNull();
+    const db = await adminDb();
+    const n = await db.query("select count(*)::int as n from crm.enquiries where reference = $1", [first.reference]);
+    expect(n.rows[0].n).toBe(1);
+  });
+});
+
 describe("engagement calendar labels", () => {
   it("submits the public request without returning staff conflict data", async () => {
     const key = randomUUID();
     const response = await submitEngagementRequest({ ...details("2027-02-20T10:00:00+01:00", "2027-02-20T11:00:00+01:00"),
       unit: "compere", name: "Public organiser", email: `${key}@example.test`, idempotencyKey: key });
     expect(response.ok).toBe(true);
-    expect(Object.keys(response).sort()).toEqual(["demo", "ok", "reference"]);
+    // D-072: the only addition is the customer's own private status link, never staff conflict data.
+    expect(Object.keys(response).sort()).toEqual(["demo", "ok", "reference", "statusPath"]);
+    if (response.ok) expect(response.statusPath).toMatch(new RegExp(`^/r/${response.reference}\\?t=[A-Za-z0-9_-]+$`));
     if (response.ok) expect(response.reference).toMatch(/^EN-/);
   });
 

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import type { RegistrationResult } from "@/domain/ops/training-schema";
 import { formatNaira } from "@/lib/money";
+import { track } from "@/lib/analytics";
 
 const err = (id: string, e?: string) => (e ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {});
 
@@ -35,7 +36,9 @@ export function RegisterDialog({ cohortId, title, feeKobo, full }: { cohortId: s
       cohortId, fullName: String(f.get("fullName") ?? ""), email: String(f.get("email") ?? ""), phone: String(f.get("phone") ?? "") || undefined, idempotencyKey: key,
     }).catch((): RegistrationResult => ({ ok: false, message: "We could not reach the server. Check your connection and try again.", fields: {} }));
     setResult(r);
+    if (r.ok) void track("form_submitted", { form_id: "training_registration", unit: "training" });
     if (r.ok && r.payPath) {
+      void track("checkout_started", { unit: "training", channel: "transfer" });
       router.push(`${r.payPath}&open=1`);
       return;
     }
@@ -75,7 +78,7 @@ export function RegisterDialog({ cohortId, title, feeKobo, full }: { cohortId: s
               <Button size="lg" className="mt-6 w-full" onClick={() => dialog.current?.close()}>Done</Button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="mt-4 flex flex-col gap-4">
+            <form onSubmit={submit} noValidate data-track-form="training_registration" data-unit="training" className="mt-4 flex flex-col gap-4">
               <p className="text-small text-grey-700">
                 {full
                   ? "This cohort is full. Join the waitlist and we will email you if a seat opens."
