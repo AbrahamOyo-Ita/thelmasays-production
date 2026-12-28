@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { frames, scrub, type ClientErrorReport } from "@/lib/error-report";
+import { frames, scrub, type ClientErrorKind } from "@/lib/error-scrub";
+import type { ClientErrorReport } from "@/lib/error-report"; // type only: erased, so Zod stays out of the page
 
 let sent = 0;
 const MAX_PER_PAGE = 5;
 
 /** Send one browser error to /api/errors, scrubbed of personal data. Safe to call from any error boundary. */
-export function reportClientError(kind: ClientErrorReport["kind"], error: unknown, digest?: string): void {
+export function reportClientError(kind: ClientErrorKind, error: unknown, digest?: string): void {
   if (typeof window === "undefined" || sent >= MAX_PER_PAGE) return;
   sent += 1;
   const e = error instanceof Error ? error : new Error(typeof error === "string" ? error : "Non-error thrown");
