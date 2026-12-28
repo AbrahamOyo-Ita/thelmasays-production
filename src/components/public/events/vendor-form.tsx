@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { CATEGORY_LABEL, VENDOR_CATEGORIES } from "@/domain/evt/vendor-categories";
@@ -17,6 +17,10 @@ export function VendorForm({ eventId, eventName, backHref }: { eventId: string; 
   const [done, setDone] = useState<{ reference: string; demo: boolean } | null>(null);
   const key = useRef<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Focus after React has committed the success view (a next-frame focus raced the render under load).
+  useEffect(() => {
+    if (done) headingRef.current?.focus();
+  }, [done]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,7 +33,6 @@ export function VendorForm({ eventId, eventName, backHref }: { eventId: string; 
       const res = await fetch("/api/events/vendors", { method: "POST", body: new FormData(e.currentTarget), headers: { "Idempotency-Key": key.current } });
       if (res.ok) {
         setDone((await res.json()) as { reference: string; demo: boolean });
-        requestAnimationFrame(() => headingRef.current?.focus());
         return;
       }
       const body = (await res.json().catch(() => ({}))) as ErrorBody;

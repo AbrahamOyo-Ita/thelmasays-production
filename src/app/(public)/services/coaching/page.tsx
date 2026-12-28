@@ -6,7 +6,8 @@ import { DemoLabel } from "@/components/ui/labels";
 
 export const metadata = pageMetadata({ title: "Coaching sessions", description: "Choose a coaching session and an open time with Thelma.",
   path: "/services/coaching" });
-export const dynamic = "force-dynamic";
+/** Served from cache and refreshed at most a minute later; checkout always re-checks stock on the server (D-067). */
+export const revalidate = 60;
 
 export default async function CoachingPage() {
   const live = databaseConfigured();

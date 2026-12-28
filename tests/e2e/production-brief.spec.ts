@@ -11,7 +11,7 @@ test("production brief accepts project details and a reference PDF", async ({ pa
   await page.getByLabel("Reference links").fill("https://example.test/reference");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Your name").fill("Ada Obi");
-  await page.getByLabel("Email").fill("ada@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("ada@example.test");
   await page.getByLabel("Reference files").setInputFiles({ name: "reference.pdf", mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4\n1 0 obj\n") });
   const axe = await new AxeBuilder({ page }).analyze();

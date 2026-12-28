@@ -24,9 +24,10 @@ export default function CrystalCleanPage() {
   return (
     <>
       <JsonLd data={[ld.localBusiness(), ld.breadcrumbs([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: "Crystal Clean", path: "/services/crystal-clean" }])]} />
-      <PageHero index="01" label="Crystal Clean" title={["Walk in. ", { em: "Breathe out." }]} intro="Cleaning for homes, offices and freshly built spaces in Calabar, held to Thelma's standard.">
+      <PageHero index="01" label="Crystal Clean" title={["Walk in. ", { em: "Breathe out." }]} intro="Cleaning for homes, offices and freshly built spaces in Calabar, held to Thelma's standard."
+        cues={steps.map((s) => ({ title: s.t, line: s.d }))} numbered cuesTitle="How a clean is booked">
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/services/crystal-clean/request" size="lg" arrow>
+          <ButtonLink href="/services/crystal-clean/request" size="lg" variant="inverse" arrow>
             Request a clean
           </ButtonLink>
         </div>
@@ -71,16 +72,18 @@ export default function CrystalCleanPage() {
         </div>
       </section>
 
-      <section aria-labelledby="cc-areas" className="on-dark section-y bg-burgundy-900 text-white">
-        <div className="container-x flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <div>
+      <section aria-labelledby="cc-areas" className="container-x pb-[var(--section-y)]">
+        <div className="on-dark relative flex flex-col gap-10 overflow-hidden rounded-media bg-burgundy-900 p-8 text-white md:flex-row md:items-end md:justify-between md:p-14" data-reveal>
+          <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-20 size-96 rounded-full bg-burgundy-700/60 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 left-1/3 size-80 rounded-full bg-pink-500/20 blur-3xl" />
+          <div className="relative">
             <p className="eyebrow text-pink-300">Where we work</p>
             <h2 id="cc-areas" className="mt-4 text-h2">Across Calabar, and asking beyond.</h2>
             <p className="mt-4 max-w-md text-pink-100">
               {demoServiceAreas.join(", ")}. Outside these areas? Request anyway and we will confirm in your quote.
             </p>
           </div>
-          <ButtonLink href="/services/crystal-clean/request" variant="inverse" size="lg" arrow>
+          <ButtonLink href="/services/crystal-clean/request" variant="inverse" size="lg" arrow className="relative">
             Request a clean
           </ButtonLink>
         </div>

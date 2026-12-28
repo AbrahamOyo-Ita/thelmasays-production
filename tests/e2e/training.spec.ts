@@ -40,7 +40,7 @@ test("TRN-003: a full cohort offers the waitlist", async ({ page }) => {
 
 test("services links to training cohorts", async ({ page }) => {
   await page.goto("/services");
-  await page.getByRole("link", { name: /Training/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /Training/ }).click();
   await expect(page).toHaveURL(/\/services\/training$/);
 });
 

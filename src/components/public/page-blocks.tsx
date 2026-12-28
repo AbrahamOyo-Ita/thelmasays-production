@@ -160,7 +160,7 @@ export function PageBlocks({ blocks, events }: { blocks: Block[]; events: EventI
               <section key={i} aria-labelledby={id} className="container-x section-y">
                 <Heading id={id} className="mb-8">{b.title || "Coming up"}</Heading>
                 {list.length === 0 ? (
-                  <p className="text-grey-700">No events on sale right now. <Link href="/herhaven" className="font-semibold text-burgundy-700 underline underline-offset-4">See HerHaven</Link></p>
+                  <p className="text-grey-700">No events on sale right now. <Link href="/herhaven" className="inline-link">See HerHaven</Link></p>
                 ) : (
                   <ul className="divide-y divide-grey-200 border-y border-grey-200">
                     {list.map((e) => (

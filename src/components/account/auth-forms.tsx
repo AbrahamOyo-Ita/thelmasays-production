@@ -14,7 +14,7 @@ import {
 import { fieldProps, FormError, FormNotice, PasswordInput, SubmitButton } from "@/components/admin/auth/bits";
 
 const PASSWORD_HINT = "At least 10 characters. A short sentence works well.";
-const link = "font-semibold text-burgundy-700 underline underline-offset-4 hover:text-burgundy-900";
+const link = "inline-link";
 
 export function AccountSignInForm({ next }: { next: string }) {
   const [state, action] = useActionState<AccountFormState, FormData>(accountSignInAction, null);

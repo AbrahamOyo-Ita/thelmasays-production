@@ -98,6 +98,12 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
   const submitting = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Focus moves after React commits the new step or error summary (a next-frame focus raced the render under load).
+  const [focusTarget, setFocusTarget] = useState<{ target: "summary" | "heading" | null; n: number }>({ target: null, n: 0 });
+  useEffect(() => {
+    if (focusTarget.target === "summary") summaryRef.current?.focus();
+    if (focusTarget.target === "heading") headingRef.current?.focus();
+  }, [focusTarget]);
   // CLN-001: keep the draft in local storage as the customer types.
   useEffect(() => {
     if (result) return;
@@ -140,7 +146,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
 
   function showErrors(errs: Record<string, string>) {
     setErrors(errs);
-    requestAnimationFrame(() => summaryRef.current?.focus());
+    setFocusTarget((f) => ({ target: "summary", n: f.n + 1 }));
   }
 
   async function next() {
@@ -148,13 +154,13 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
     if (Object.keys(errs).length) return showErrors(errs);
     setErrors({});
     setStep((s) => s + 1);
-    requestAnimationFrame(() => headingRef.current?.focus());
+    setFocusTarget((f) => ({ target: "heading", n: f.n + 1 }));
   }
 
   function back() {
     setErrors({});
     setStep((s) => Math.max(0, s - 1));
-    requestAnimationFrame(() => headingRef.current?.focus());
+    setFocusTarget((f) => ({ target: "heading", n: f.n + 1 }));
   }
 
   async function submit() {
@@ -231,7 +237,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
       {restored && (
         <div role="status" className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-card bg-pink-50 px-5 py-4 text-small text-grey-950">
           <span>We kept your answers from last time.</span>
-          <button type="button" onClick={startOver} className="min-h-11 font-semibold text-burgundy-700 underline underline-offset-4">
+          <button type="button" onClick={startOver} className="link-soft">
             Start over
           </button>
         </div>
@@ -245,7 +251,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
           <ul className="mt-2 list-disc space-y-1 pl-5 text-small text-danger-700">
             {errorEntries.map(([k, msg]) => (
               <li key={k}>
-                <a href={`#${firstFieldId[k] ?? k}`} className="underline underline-offset-2">
+                <a href={`#${firstFieldId[k] ?? k}`} className="inline-link text-danger-700">
                   {labels[k] ?? k}: {msg}
                 </a>
               </li>
@@ -453,7 +459,7 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           </a>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
+          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="inline-link">Back to home</Link>
         </p>
       </div>
     </div>

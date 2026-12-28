@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { EventView } from "@/components/public/events/event-view";
 import { demoConference } from "@/content/demo-events";
+import { picnic } from "@/content/vision-board-picnic";
 import { getPublicVendorInfo } from "@/domain/evt/vendors";
 import { getPublicEvent } from "@/domain/evt/tickets";
 import { databaseConfigured } from "@/lib/db/server";
@@ -29,6 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /** EVT-001..004 public event page and checkout. */
 export default async function EventPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ code?: string }> }) {
   const { slug } = await params;
+  // The picnic has its own designed page (D-065); one address for sharing.
+  if (slug === picnic.slug) permanentRedirect(picnic.path);
   const code = (await searchParams).code?.slice(0, 64) || null;
   const { event, demo } = await load(slug, code);
   if (!event) notFound();

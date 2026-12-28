@@ -36,11 +36,11 @@ export function AnnouncementBar() {
         {a.href && a.label && (
           <>
             {" "}
-            <Link href={a.href} className="font-semibold text-pink-300 underline underline-offset-4 hover:text-white">{a.label}</Link>
+            <Link href={a.href} className="inline-link text-pink-300 hover:text-white">{a.label}</Link>
           </>
         )}
       </p>
-      <button type="button" onClick={close} aria-label="Close announcement" className="grid size-11 shrink-0 place-items-center rounded-input text-pink-100 hover:bg-white/10 hover:text-white">
+      <button type="button" onClick={close} aria-label="Close announcement" className="grid size-11 shrink-0 place-items-center rounded-full text-pink-100 hover:bg-white/10 hover:text-white">
         <span aria-hidden="true" className="text-[1.25rem] leading-none">×</span>
       </button>
     </aside>

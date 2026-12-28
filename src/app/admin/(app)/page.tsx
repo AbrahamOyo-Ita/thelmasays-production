@@ -230,7 +230,7 @@ export default async function TodayPage() {
                 />
                 <span className="relative flex items-center justify-between">
                   <AdminIcon name="wallet" size={22} className="text-pink-300" />
-                  <span className="text-micro font-semibold tracking-[0.08em] text-pink-100 uppercase">
+                  <span className="text-micro font-semibold tracking-[0.08em] text-pink-100">
                     ThelmaSays
                   </span>
                 </span>

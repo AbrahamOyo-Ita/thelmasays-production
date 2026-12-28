@@ -1,4 +1,3 @@
-import { PageHero } from "@/components/public/page-hero";
 import { PortraitSlot } from "@/components/public/art";
 import { JsonLd } from "@/components/public/json-ld";
 import { ButtonLink } from "@/components/ui/button";
@@ -32,24 +31,20 @@ export default function AboutPage() {
           ]),
         ]}
       />
-      <PageHero index="01" label="About" title={["The woman behind ", { em: "the word." }]} />
-
-      <section aria-label="Biography" className="pb-[var(--section-y-lg)]">
-        <div className="container-x grid-12 gap-y-12">
-          <div className="col-span-12 md:col-span-6">
-            <div data-image-reveal className="aspect-[4/5] overflow-hidden rounded-media">
-              <PortraitSlot name="about-1" alt="Portrait of Thelma Benson" tint="pink" variant="arch" />
-            </div>
-          </div>
-          <div className="col-span-12 flex flex-col justify-end md:col-span-5 md:col-start-8">
-            <p className="font-display text-h3 text-grey-950" data-reveal>
-              Thelma Benson builds businesses that look after people: the client who books a clean, the organiser who books a
-              host, the woman who joins HerHaven looking for a way forward.
+      {/* One screen: who she is on the left, her portrait on the right. The H1 is in first paint (the split animates transform only). */}
+      <section aria-labelledby="about-title" className="container-x pt-8 pb-[var(--section-y)] md:pt-12">
+        <div className="about-hero grid items-center gap-x-10 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <SectionLabel>About</SectionLabel>
+            <SplitWords as="h1" id="about-title" mode="intro" className="mt-6 max-w-[14ch] text-display text-balance text-grey-950" parts={["The woman behind ", { em: "the word." }]} />
+            <p className="intro-rise mt-8 max-w-[34rem] text-lead text-pretty text-grey-950">
+              Thelma Benson builds businesses that look after people: the client who books a clean, the organiser who books a host, the woman who
+              joins HerHaven looking for a way forward.
             </p>
-            <p className="mt-6 text-grey-700" data-reveal>
+            <p className="intro-rise mt-5 max-w-[34rem] text-small text-pretty text-grey-500">
               This biography is a draft for Thelma&apos;s review. Her approved short and long bios will replace it before launch.
             </p>
-            <div className="mt-10 flex flex-wrap gap-3" data-reveal>
+            <div className="intro-rise mt-9 flex flex-wrap gap-3">
               <ButtonLink href="/work-with-thelma" size="lg" arrow>
                 Work with Thelma
               </ButtonLink>
@@ -58,6 +53,17 @@ export default function AboutPage() {
               </ButtonLink>
             </div>
           </div>
+
+          <figure className="relative mx-auto w-full max-w-[22rem] md:max-w-[26rem] lg:col-span-5 lg:mr-0">
+            <div aria-hidden="true" className="absolute top-10 right-6 -bottom-6 -left-6 rounded-t-pill rounded-b-media bg-pink-50" />
+            <div className="about-portrait relative aspect-[4/5] overflow-hidden rounded-t-pill rounded-b-media shadow-overlay">
+              <PortraitSlot name="about-1" fallback="hero" alt="Portrait of Thelma Benson" tint="pink" variant="arch" focus="50% 20%" priority sizes="(min-width: 1024px) 26rem, 22rem" />
+            </div>
+            <figcaption className="absolute -bottom-5 left-4 rounded-[1.25rem] bg-white/90 px-5 py-3 shadow-overlay ring-1 ring-grey-200 backdrop-blur-md md:-left-8">
+              <span className="block text-[1.0625rem] font-semibold tracking-[-0.02em] text-grey-950">Thelma Benson</span>
+              <span className="block text-small text-grey-700">Entrepreneur, speaker and host in Calabar</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -65,14 +71,11 @@ export default function AboutPage() {
         <div className="container-x">
           <SectionLabel index="02">What she stands for</SectionLabel>
           <SplitWords as="h2" id="values-title" className="mt-6 text-h1" parts={["Three ", { em: "promises." }]} />
-          <dl className="mt-16 grid gap-10 md:grid-cols-3">
+          <dl className="mt-14 grid gap-4 md:grid-cols-3 md:gap-6">
             {values.map((x, i) => (
-              <div key={x.k} className="border-t border-burgundy-700 pt-6" data-reveal style={{ ["--i" as string]: i }}>
-                <dt className="flex items-baseline gap-3 font-display text-h3">
-                  <span className="tabular text-small text-burgundy-700">0{i + 1}</span>
-                  {x.k}
-                </dt>
-                <dd className="mt-3 text-grey-700">{x.v}</dd>
+              <div key={x.k} className="flex flex-col rounded-card bg-white p-8 ring-1 ring-grey-200 md:p-10" data-reveal style={{ ["--i" as string]: i }}>
+                <dt className="text-h3">{x.k}</dt>
+                <dd className="mt-3 text-pretty text-grey-700">{x.v}</dd>
               </div>
             ))}
           </dl>
