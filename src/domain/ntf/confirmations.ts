@@ -3,7 +3,7 @@ import type { EmailMessage, SendEmail } from "@/lib/email";
 import { site } from "@/lib/site";
 
 /**
- * D-071: the customer's copy of what they just sent. Every public request gets one, with its reference and a private
+ * D-072: the customer's copy of what they just sent. Every public request gets one, with its reference and a private
  * status link. Built here as pure functions (unit tested), sent best effort after the request is saved: a request
  * never fails because its confirmation could not be sent.
  */

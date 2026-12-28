@@ -2,7 +2,7 @@ import "server-only";
 import { DomainError } from "@/lib/db/errors";
 import { brandPlainText } from "@/lib/email-template";
 
-/** `html` is optional: without it the text is wrapped in the branded template (D-071). */
+/** `html` is optional: without it the text is wrapped in the branded template (D-072). */
 export type EmailMessage = { to: string; subject: string; text: string; html?: string };
 export type SendEmail = (m: EmailMessage) => Promise<void>;
 

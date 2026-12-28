@@ -33,7 +33,7 @@ async function reserve(kind: "compere" | "speaking", start: string, end: string,
   });
 }
 
-describe("engagement status link (D-071)", () => {
+describe("engagement status link (D-072)", () => {
   it("opens the organiser's own request, and a replay gets a fresh working link while the request is stored once", async () => {
     const key = randomUUID();
     const input = { ...details("2027-03-05T10:00:00+01:00", "2027-03-05T11:00:00+01:00"), unit: "compere" as const,
@@ -58,7 +58,7 @@ describe("engagement calendar labels", () => {
     const response = await submitEngagementRequest({ ...details("2027-02-20T10:00:00+01:00", "2027-02-20T11:00:00+01:00"),
       unit: "compere", name: "Public organiser", email: `${key}@example.test`, idempotencyKey: key });
     expect(response.ok).toBe(true);
-    // D-071: the only addition is the customer's own private status link, never staff conflict data.
+    // D-072: the only addition is the customer's own private status link, never staff conflict data.
     expect(Object.keys(response).sort()).toEqual(["demo", "ok", "reference", "statusPath"]);
     if (response.ok) expect(response.statusPath).toMatch(new RegExp(`^/r/${response.reference}\\?t=[A-Za-z0-9_-]+$`));
     if (response.ok) expect(response.reference).toMatch(/^EN-/);

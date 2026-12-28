@@ -1,5 +1,5 @@
 /**
- * One branded email for every message the platform sends (D-071). Table layout and inline styles, because email
+ * One branded email for every message the platform sends (D-072). Table layout and inline styles, because email
  * clients ignore stylesheets; every value is HTML-escaped. A plain-text part is always sent alongside.
  * Colours are the design tokens (white, porcelain, burgundy-700/900, pink-100, grey-950/700/500).
  */

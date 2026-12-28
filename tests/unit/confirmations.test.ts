@@ -4,7 +4,7 @@ import { brandPlainText, renderEmailHtml } from "@/lib/email-template";
 
 const url = "https://thelmasays.com/r/CC-7K3Q9?t=abc";
 
-describe("customer confirmations (D-071)", () => {
+describe("customer confirmations (D-072)", () => {
   it("cleaning: reference, private link, no charge before the quote, and the out-of-area note only when it applies", () => {
     const m = cleaningRequestReceived({ to: "ada@example.com", name: "Ada Obi", reference: "CC-7K3Q9", statusUrl: url, outOfArea: false });
     expect(m.to).toBe("ada@example.com");

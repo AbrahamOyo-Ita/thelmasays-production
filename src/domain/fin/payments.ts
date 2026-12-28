@@ -178,7 +178,7 @@ export type ReceiptDeps = { sendEmail?: SendEmail; origin?: string };
 
 /**
  * Calls Verify and settles inside one database transaction. Safe to call any number of times.
- * D-071: the first allocation (only that one: replays return `duplicate`) emails the customer a receipt.
+ * D-072: the first allocation (only that one: replays return `duplicate`) emails the customer a receipt.
  */
 export async function settleByReference(provider: PaymentProvider, reference: string, deps: ReceiptDeps = {}): Promise<string> {
   const v = await provider.verify(reference);

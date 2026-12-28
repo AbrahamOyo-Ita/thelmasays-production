@@ -88,7 +88,7 @@ export async function submitCleaningRequest(input: unknown): Promise<CleaningRes
     });
     kickNotifications();
     const statusPath = guestStatusPath(result.reference, result.token);
-    // D-071: the customer's copy, once (a replay of the same request sends nothing).
+    // D-072: the customer's copy, once (a replay of the same request sends nothing).
     if (result.created && data.email) {
       await sendConfirmation(safeSend, cleaningRequestReceived({ to: data.email, name: data.name, reference: result.reference,
         statusUrl: absoluteUrl(statusPath), outOfArea: result.outOfArea }));
