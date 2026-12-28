@@ -1,7 +1,10 @@
 "use client";
 
+import { useReportBoundaryError } from "@/components/error-reporter";
+
 /** Last resort when the root layout itself fails. Plain HTML and inline styles: nothing else may be loaded. */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReportBoundaryError(error);
   return (
     <html lang="en-NG">
       <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", color: "#111113", background: "#FAF8F9" }}>

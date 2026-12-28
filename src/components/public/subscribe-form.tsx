@@ -5,6 +5,7 @@ import { subscribeAction, type SubscribeState } from "@/app/(public)/actions";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import { TrackEvent } from "@/components/analytics";
 
 /** The field is a full pill like its button (D-068). Inputs elsewhere keep the 6 px form radius. */
 const pillInput = inputClass.replace("rounded-input", "rounded-pill").replace("px-4", "px-6");
@@ -22,13 +23,14 @@ export function SubscribeForm({ variant = "stacked" }: { variant?: "stacked" | "
   if (state.status === "success") {
     return (
       <p role="status" className="rounded-media bg-pink-50 p-6 text-grey-950">
+        <TrackEvent event="form_submitted" props={{ form_id: "newsletter", unit: "newsletter" }} />
         <strong className="font-semibold">Almost there.</strong> Check your inbox and confirm your email to start receiving letters.
       </p>
     );
   }
   const inline = variant === "inline";
   return (
-    <form action={action} noValidate className="flex flex-col gap-3">
+    <form action={action} noValidate data-track-form="newsletter" data-unit="newsletter" className="flex flex-col gap-3">
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={trapId}>Leave this empty</label>
         <input id={trapId} name="company" type="text" tabIndex={-1} autoComplete="off" />

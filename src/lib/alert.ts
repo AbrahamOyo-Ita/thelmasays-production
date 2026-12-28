@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { scrub } from "@/lib/error-report";
 
 /**
  * NTF-012: tell the technical admin when background work fails, through Sentry, independent of push.
@@ -17,8 +18,9 @@ export function parseDsn(dsn: string | undefined): { url: string; key: string } 
   }
 }
 
-export async function alertTech(where: string, error: unknown, tags: Record<string, string> = {}): Promise<void> {
-  const code = error instanceof Error ? `${error.name}: ${error.message}`.slice(0, 300) : "Unknown error";
+export async function alertTech(where: string, error: unknown, tags: Record<string, string> = {}, extra: Record<string, unknown> = {}): Promise<void> {
+  // Messages can carry values from the failing input (a SQL error, a parse error): scrub them like browser reports.
+  const code = error instanceof Error ? scrub(`${error.name}: ${error.message}`) : "Unknown error";
   console.error(`[alert] ${where}`, code, tags);
   const dsn = parseDsn(process.env.SENTRY_DSN);
   if (!dsn) return;
@@ -36,6 +38,7 @@ export async function alertTech(where: string, error: unknown, tags: Record<stri
       logger: where,
       message: { formatted: `${where}: ${code}` },
       tags: { where, ...tags },
+      extra,
       environment: process.env.VERCEL_ENV ?? "development",
     }),
     signal: AbortSignal.timeout(5_000),

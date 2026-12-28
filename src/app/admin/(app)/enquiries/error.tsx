@@ -1,8 +1,10 @@
 "use client";
 
+import { useReportBoundaryError } from "@/components/error-reporter";
 import { Button } from "@/components/ui/button";
 
-export default function EnquiriesError({ reset }: { error: Error; reset: () => void }) {
+export default function EnquiriesError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReportBoundaryError(error);
   return (
     <div className="mx-auto max-w-xl pt-10 pb-10">
       <div role="alert" className="rounded-card bg-danger-50 p-8 text-center">

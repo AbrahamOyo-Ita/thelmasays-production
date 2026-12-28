@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import { submitEngagementRequest } from "@/app/(public)/work-with-thelma/actions";
+import { track } from "@/lib/analytics";
 
 type Unit = "compere" | "speaking";
 type FormValues = { organiser: string; organisation: string; eventName: string; eventType: string;
@@ -33,7 +34,10 @@ export function EngagementRequestForm({ unit }: { unit: Unit }) {
     const response = await submitEngagementRequest({ ...values, unit, audienceSize: Number(values.audienceSize),
       startsAt: `${values.startsAt}:00+01:00`, endsAt: `${values.endsAt}:00+01:00`,
       phone: values.phone || undefined, idempotencyKey: key });
-    if (response.ok) setResult({ reference: response.reference, demo: response.demo });
+    if (response.ok) {
+      void track("form_submitted", { form_id: `${unit}_request`, unit });
+      setResult({ reference: response.reference, demo: response.demo });
+    }
     else { setMessage(response.message); setFields(response.fields ?? {}); }
     setBusy(false);
   }
@@ -47,7 +51,7 @@ export function EngagementRequestForm({ unit }: { unit: Unit }) {
   return <div className="rounded-card bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)] md:p-8">
     <p className="eyebrow text-burgundy-700">Step {step} of 2</p>
     <h2 className="mt-2 font-display text-h3">{step === 1 ? `Tell us about your ${label.toLowerCase()} event` : "How can we reach you?"}</h2>
-    {step === 1 ? <form className="mt-6 grid gap-5 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); setStep(2); }}>
+    {step === 1 ? <form data-track-form={`${unit}_request`} data-unit={unit} className="mt-6 grid gap-5 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); void track("form_step_completed", { form_id: `${unit}_request`, step: 1 }); setStep(2); }}>
       <Field id="organiser" label="Organiser"><Input id="organiser" required value={values.organiser} onChange={(event) => set("organiser", event.target.value)} /></Field>
       <Field id="organisation" label="Organisation"><Input id="organisation" required value={values.organisation} onChange={(event) => set("organisation", event.target.value)} /></Field>
       <Field id="eventName" label="Event name"><Input id="eventName" required value={values.eventName} onChange={(event) => set("eventName", event.target.value)} /></Field>
@@ -67,7 +71,7 @@ export function EngagementRequestForm({ unit }: { unit: Unit }) {
         <label className="flex min-h-11 items-center gap-3 text-grey-950"><input type="checkbox" checked={values.travelRequired} onChange={(event) => set("travelRequired", event.target.checked)} /> Will travel be needed?</label>
       </div>
       <div className="md:col-span-2"><Button type="submit">Continue</Button></div>
-    </form> : <form className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+    </form> : <form data-track-form={`${unit}_request`} data-unit={unit} className="mt-6 space-y-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
       <Field id="name" label="Your name" error={fields.name}><Input id="name" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} /></Field>
       <Field id="email" label="Email" error={fields.email}><Input id="email" type="email" required autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} /></Field>
       <Field id="phone" label="Phone" optional error={fields.phone}><Input id="phone" type="tel" autoComplete="tel" placeholder="+234…" value={values.phone} onChange={(event) => set("phone", event.target.value)} /></Field>

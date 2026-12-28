@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { platformOf, track } from "@/lib/analytics";
 
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -56,7 +57,10 @@ export function DeviceSetup() {
       setInstallEvt(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    const onInstalled = () => setInstallEvt(null);
+    const onInstalled = () => {
+      setInstallEvt(null);
+      void track("pwa_installed", { platform: platformOf(navigator.userAgent) });
+    };
     window.addEventListener("appinstalled", onInstalled);
 
     Promise.resolve().then(async () => {
@@ -87,6 +91,7 @@ export function DeviceSetup() {
       if (!key) throw new Error("missing key");
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
       await register(sub);
+      void track("push_enabled", { platform: platformOf(navigator.userAgent) });
       setPush("subscribed");
       setMessage({ tone: "ok", text: "Notifications are on for this device." });
     } catch {

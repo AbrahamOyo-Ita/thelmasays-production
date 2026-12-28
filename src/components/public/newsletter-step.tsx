@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { confirmAction, unsubscribeAction, type NewsletterState } from "@/app/(public)/newsletter/actions";
 import { Button } from "@/components/ui/button";
+import { TrackEvent } from "@/components/analytics";
 
 const MESSAGES: Record<NonNullable<NewsletterState>["done"], { title: string; body: string }> = {
   confirmed: { title: "You are on the list.", body: "The next letter from Thelma comes straight to your inbox. Leave any time from the link in each email." },
@@ -20,6 +21,7 @@ export function NewsletterStep({ mode, token }: { mode: "confirm" | "unsubscribe
     const m = MESSAGES[state.done];
     return (
       <div role="status" className="rounded-media bg-pink-50 p-8">
+        {state.done === "confirmed" && <TrackEvent event="newsletter_confirmed" props={{ source: "email" }} />}
         <p className="text-h3 text-grey-950">{m.title}</p>
         <p className="mt-3 text-grey-700">{m.body}</p>
         <Link href="/insights" className="link-soft mt-6">Read the latest insights</Link>

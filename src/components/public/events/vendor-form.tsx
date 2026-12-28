@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { CATEGORY_LABEL, VENDOR_CATEGORIES } from "@/domain/evt/vendor-categories";
+import { track } from "@/lib/analytics";
 
 type ErrorBody = { error?: { message?: string; fields?: Record<string, string> } };
 const err = (id: string, e?: string) => (e ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {});
@@ -32,6 +33,7 @@ export function VendorForm({ eventId, eventName, backHref }: { eventId: string; 
     try {
       const res = await fetch("/api/events/vendors", { method: "POST", body: new FormData(e.currentTarget), headers: { "Idempotency-Key": key.current } });
       if (res.ok) {
+        void track("form_submitted", { form_id: "vendor_application", unit: "events" });
         setDone((await res.json()) as { reference: string; demo: boolean });
         return;
       }
@@ -64,7 +66,7 @@ export function VendorForm({ eventId, eventName, backHref }: { eventId: string; 
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-8" noValidate aria-describedby={error ? "vendor-error" : undefined}>
+    <form onSubmit={submit} data-track-form="vendor_application" data-unit="events" className="flex flex-col gap-8" noValidate aria-describedby={error ? "vendor-error" : undefined}>
       <input type="hidden" name="eventId" value={eventId} />
       {error && <p id="vendor-error" role="alert" className="rounded-input bg-danger-50 px-4 py-3 text-small text-danger-700">{error}</p>}
       <fieldset className="flex flex-col gap-5">

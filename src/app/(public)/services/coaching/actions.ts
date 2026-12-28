@@ -45,7 +45,7 @@ export async function payForCoaching(input: unknown) {
   if (!provider) return { ok: false as const, message: "Online payment is unavailable. Contact us to arrange your session." };
   try {
     const result = await checkoutCoaching({ ...parsed.data, provider,
-      callbackUrl: absoluteUrl("/account/payments/return") });
+      callbackUrl: absoluteUrl("/payments/return") });
     return { ok: true as const, ...result };
   } catch (error) {
     const converted = fromDatabaseError(error);

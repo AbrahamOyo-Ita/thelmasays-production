@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       invoiceId: parsed.data.invoiceId,
       channel: parsed.data.channel,
       idempotencyKey: key,
-      callbackUrl: absoluteUrl(`/account/payments/return`),
+      callbackUrl: absoluteUrl("/payments/return"),
       clientSentAmount,
       requestId,
     });

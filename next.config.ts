@@ -62,8 +62,7 @@ const ownAddresses = () => [
 
 const config: NextConfig = {
   ...(isDev ? { allowedDevOrigins: ownAddresses() } : {}),
-  // inlineCss: the page paints from the HTML alone, before any stylesheet download (LCP budget, NFR-PERF-01).
-  experimental: { serverActions: { bodySizeLimit: "6mb" }, inlineCss: true },
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   reactStrictMode: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
+import { SiteAnalytics } from "@/components/analytics";
+import { ErrorReporter } from "@/components/error-reporter";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -51,7 +53,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <InlineScript html={prePaint} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* PRD section 22: cookieless analytics and real-visitor speed, on Vercel deployments only. */}
+        <SiteAnalytics enabled={process.env.VERCEL === "1"} />
+        <ErrorReporter />
+      </body>
     </html>
   );
 }
