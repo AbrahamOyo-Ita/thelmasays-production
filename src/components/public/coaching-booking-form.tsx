@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input, RadioCard } from "@/components/ui/field";
 import { formatNaira } from "@/lib/money";
 import type { CoachingSessionType } from "@/domain/ops/coaching";
@@ -25,6 +26,7 @@ export function CoachingBookingForm({ types }: { types: CoachingSessionType[] })
   const [phone, setPhone] = useState("");
   const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
   const [enquiryReference, setEnquiryReference] = useState("");
+  const [enquiryStatusPath, setEnquiryStatusPath] = useState("");
   const type = types.find((item) => item.id === typeId);
 
   useEffect(() => {
@@ -93,6 +95,7 @@ export function CoachingBookingForm({ types }: { types: CoachingSessionType[] })
     if (result.ok) {
       void track("form_submitted", { form_id: "coaching_booking", unit: "coaching" });
       setEnquiryReference(result.reference);
+      setEnquiryStatusPath(result.statusPath);
     }
     else setMessage(result.message);
     setBusy(false);
@@ -136,7 +139,12 @@ export function CoachingBookingForm({ types }: { types: CoachingSessionType[] })
       {remaining <= 0 && <p role="status">Your reservation expired. Choose another time.</p>}
     </form>}
     {type?.enquiry_only && (enquiryReference ?
-      <p role="status" className="rounded-card bg-grey-100 p-6 text-grey-950">Your enquiry was sent. Keep reference <strong>{enquiryReference}</strong> for follow-up.</p> :
+      <div role="status" className="rounded-card bg-grey-100 p-6 text-grey-950">
+        <p>Your enquiry was sent. Keep reference <strong>{enquiryReference}</strong> for follow-up.</p>
+        <p className="mt-2 text-small text-grey-700">Keep this link: it works for 90 days and only for you.</p>
+        <ButtonLink href={enquiryStatusPath} className="mt-5" arrow>Track my enquiry</ButtonLink>
+      <p className="mt-4 text-small text-grey-700"><Link href="/account/sign-up" className="inline-link">Create a free account</Link> with the same email to keep every request in one place.</p>
+      </div> :
       <form data-track-form="coaching_booking" data-unit="coaching" className="space-y-5 rounded-card bg-grey-100 p-6" onSubmit={(event) => { event.preventDefault(); void enquire(); }}>
         <div><h2 className="font-display text-h3">Ask about this session</h2>
           <p className="mt-2 text-grey-700">We will contact you about availability and price.</p></div>

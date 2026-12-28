@@ -464,7 +464,7 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           </a>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="inline-link">Back to home</Link>
+          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/account/sign-up" className="inline-link">Create a free account</Link> with the same email to keep every request in one place.
         </p>
       </div>
     </div>

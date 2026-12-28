@@ -2,6 +2,11 @@ import "server-only";
 import { DomainError } from "@/lib/db/errors";
 import { kobo, withTx, type Actor } from "@/lib/db/server";
 import { ProviderError, type PaymentProvider } from "./providers/types";
+import { emailConfigured, sendEmail, type SendEmail } from "@/lib/email";
+import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
+import { formatNaira } from "@/lib/money";
+import { site } from "@/lib/site";
+import { paymentReceived, sendConfirmation } from "@/domain/ntf/confirmations";
 
 export type CheckoutResult = { intentId: string; reference: string; authorizationUrl: string; amountKobo: bigint; currency: string; expiresAt: string };
 
@@ -169,18 +174,50 @@ export async function handlePaymentWebhook(provider: PaymentProvider, rawBody: s
   }
 }
 
-/** Calls Verify and settles inside one database transaction. Safe to call any number of times. */
-export async function settleByReference(provider: PaymentProvider, reference: string): Promise<string> {
+export type ReceiptDeps = { sendEmail?: SendEmail; origin?: string };
+
+/**
+ * Calls Verify and settles inside one database transaction. Safe to call any number of times.
+ * D-071: the first allocation (only that one: replays return `duplicate`) emails the customer a receipt.
+ */
+export async function settleByReference(provider: PaymentProvider, reference: string, deps: ReceiptDeps = {}): Promise<string> {
   const v = await provider.verify(reference);
   if (v.reference !== reference) return "reference_mismatch";
   if (v.status !== "success" && v.status !== "failed") return `not_final:${v.status}`;
-  return withTx({ kind: "service" }, async (tx) => {
+  const result = await withTx({ kind: "service" }, async (tx) => {
     const { rows } = await tx.query<{ result: string }>(
       "select fin.fn_settle_verified_transaction($1, $2, $3, $4, $5, $6, $7, $8, $9) as result",
       [provider.name, reference, v.providerTransactionId, v.amountKobo.toString(), v.currency, v.status, v.paidAt, v.channel, JSON.stringify(v.raw)],
     );
     return rows[0]!.result;
   });
+  if (result.startsWith("allocated")) await emailCardReceipt(reference, v.amountKobo, deps);
+  return result;
+}
+
+async function emailCardReceipt(reference: string, amountKobo: bigint, deps: ReceiptDeps): Promise<void> {
+  const send = deps.sendEmail ?? (emailConfigured() ? sendEmail : null);
+  if (!send) return;
+  try {
+    const { token, hash } = newGuestToken();
+    const c = await withTx({ kind: "service" }, async (tx) => {
+      const { rows } = await tx.query<{ email: string | null; full_name: string; number: string; invoice_id: string; unit: string }>(
+        `select c.email, c.full_name, i.number, i.id as invoice_id, u.name as unit
+         from fin.payment_intents pi join fin.invoices i on i.id = pi.invoice_id join crm.customers c on c.id = i.customer_id
+         join core.business_units u on u.id = pi.business_unit_id where pi.reference = $1`,
+        [reference],
+      );
+      const row = rows[0];
+      if (row?.email) await tx.query("select core.fn_issue_guest_token('invoice', $1, $2)", [row.invoice_id, hash]);
+      return row;
+    });
+    if (!c?.email) return;
+    await sendConfirmation(send, paymentReceived({ to: c.email, name: c.full_name, amount: formatNaira(amountKobo), invoiceNumber: c.number,
+      unit: c.unit, invoiceUrl: `${deps.origin ?? site.url}${guestInvoicePath(c.number, token)}` }));
+  } catch (e) {
+    // The payment is settled; a receipt that could not be sent must never undo or fail it.
+    console.error("card receipt failed", (e as { code?: string }).code ?? "unknown");
+  }
 }
 
 /** FND-PAY-08: every 15 minutes, verify Pending intents older than 10 minutes and expire those past 24 hours. */

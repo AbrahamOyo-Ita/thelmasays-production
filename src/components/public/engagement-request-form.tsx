@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import { submitEngagementRequest } from "@/app/(public)/work-with-thelma/actions";
@@ -22,7 +23,7 @@ export function EngagementRequestForm({ unit }: { unit: Unit }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<{ reference: string; demo: boolean } | null>(null);
+  const [result, setResult] = useState<{ reference: string; demo: boolean; statusPath?: string } | null>(null);
   const [key] = useState(() => crypto.randomUUID());
   const set = (field: keyof FormValues, value: string | boolean) => setValues((before) => ({ ...before, [field]: value }));
   const label = unit === "compere" ? "Compere" : "Speaking";
@@ -36,7 +37,7 @@ export function EngagementRequestForm({ unit }: { unit: Unit }) {
       phone: values.phone || undefined, idempotencyKey: key });
     if (response.ok) {
       void track("form_submitted", { form_id: `${unit}_request`, unit });
-      setResult({ reference: response.reference, demo: response.demo });
+      setResult({ reference: response.reference, demo: response.demo, statusPath: response.statusPath });
     }
     else { setMessage(response.message); setFields(response.fields ?? {}); }
     setBusy(false);
@@ -46,6 +47,11 @@ export function EngagementRequestForm({ unit }: { unit: Unit }) {
     {result.demo && <DemoLabel className="mb-4" />}
     <h2 className="font-display text-h3">Your request is in</h2>
     <p className="mt-3">Your reference is <strong>{result.reference}</strong>. We will contact you about the details.</p>
+    {result.statusPath && <>
+      <p className="mt-2 text-small text-grey-700">Keep this link: it works for 90 days and only for you.</p>
+      <ButtonLink href={result.statusPath} className="mt-5" arrow>Track my request</ButtonLink>
+      <p className="mt-4 text-small text-grey-700"><Link href="/account/sign-up" className="inline-link">Create a free account</Link> with the same email to keep every request in one place.</p>
+    </>}
   </div>;
 
   return <div className="rounded-card bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)] md:p-8">
