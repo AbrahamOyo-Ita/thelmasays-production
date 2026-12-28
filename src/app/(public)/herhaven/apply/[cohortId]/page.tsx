@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/public/herhaven/apply-form";
 import { DemoLabel } from "@/components/ui/labels";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { TransferForm } from "@/components/public/events/transfer-form";
 import { PrintButton } from "@/components/public/verify/print-button";

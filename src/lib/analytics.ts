@@ -58,41 +58,19 @@ export function safeProps(props: Record<string, string | number>): Record<string
   return out;
 }
 
-/** Which business a public path belongs to, for CTA clicks. */
-export function unitForPath(path: string): Unit {
-  const p = path.split(/[?#]/)[0] ?? "";
-  if (p.startsWith("/services/crystal-clean")) return "crystal_clean";
-  if (p.startsWith("/services/coaching")) return "coaching";
-  if (p.startsWith("/services/training")) return "training";
-  if (p.startsWith("/work-with-thelma/speaking")) return "speaking";
-  if (p.startsWith("/work-with-thelma/compere")) return "compere";
-  if (p.startsWith("/work-with-thelma/productions")) return "productions";
-  if (p.startsWith("/jobs")) return "recruitment";
-  if (p.startsWith("/herhaven/conference") || p.startsWith("/events")) return "events";
-  if (p.startsWith("/herhaven")) return "herhaven";
-  if (p.startsWith("/newsletter")) return "newsletter";
-  return "site";
-}
-
-/** A CTA id from its link: the path without query, as a code (`/services/crystal-clean/request`). */
-export function ctaIdForHref(href: string): string {
-  try {
-    const u = new URL(href, "https://x.invalid");
-    return u.hostname === "x.invalid" ? u.pathname.toLowerCase() : "external";
-  } catch {
-    return "unknown";
-  }
-}
-
 export function platformOf(ua: string): "android" | "ios" | "desktop" {
   if (/android/i.test(ua)) return "android";
   if (/iphone|ipad|ipod/i.test(ua)) return "ios";
   return "desktop";
 }
 
-/** Send one event. Client only; a no-op on the server and when analytics is not loaded (local runs, tests). */
+type VercelQueue = (command: "event", payload: { name: string; data: Record<string, string | number> }) => void;
+
+/**
+ * Send one event. Client only; a no-op on the server and when analytics is not loaded (local runs, tests).
+ * `window.va` is Vercel's own queue (D-075): what `@vercel/analytics` `track()` calls, without shipping the package.
+ */
 export async function track<E extends AnalyticsEvent>(event: E, props: AnalyticsEvents[E]): Promise<void> {
   if (typeof window === "undefined") return;
-  const { track: send } = await import("@vercel/analytics");
-  send(event, safeProps(props as Record<string, string | number>));
+  (window as Window & { va?: VercelQueue }).va?.("event", { name: event, data: safeProps(props as Record<string, string | number>) });
 }

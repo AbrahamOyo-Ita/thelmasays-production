@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { JsonLd } from "@/components/public/json-ld";
 import { SplitWords } from "@/components/motion/split-words";
 import { DemoLabel, SectionLabel, Tag } from "@/components/ui/labels";

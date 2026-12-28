@@ -21,7 +21,8 @@
         "categories:seo": ["error", { "minScore": 1 }],
         "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median-run" }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
-        "total-byte-weight": ["error", { "maxNumericValue": 1000000 }]
+        "total-byte-weight": ["error", { "maxNumericValue": 1000000 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 153600 }]
       }
     },
     "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }

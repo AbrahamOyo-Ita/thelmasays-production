@@ -1,4 +1,4 @@
-import { CleaningRequestLoader } from "@/components/public/cleaning-request-loader";
+import { CleaningRequestForm } from "@/components/public/cleaning-request-form";
 import { pageMetadata } from "@/lib/seo";
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { AREA_OTHER, SERVICE_AREAS } from "@/domain/ops/cleaning-options";
@@ -23,7 +23,7 @@ export default async function RequestPage() {
           <h1 className="mt-4 text-h1">Request a clean</h1>
           <p className="mt-4 text-grey-700">Three short steps. No payment now. You get a reference straight away.</p>
         </div>
-        <CleaningRequestLoader areas={areas} demoAreas={!live} />
+        <CleaningRequestForm areas={areas} demoAreas={!live} />
       </div>
     </section>
   );

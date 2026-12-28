@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { PayByTransfer } from "@/components/pay/pay-by-transfer";
 import { Wordmark } from "@/components/public/wordmark";

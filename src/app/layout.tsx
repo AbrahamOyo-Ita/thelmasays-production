@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { observabilityBootstrap } from "@/lib/observability-bootstrap";
 import { InlineScript } from "@/components/inline-script";
-import { SiteAnalytics } from "@/components/analytics";
-import { ErrorReporter } from "@/components/error-reporter";
+import { VercelInsights } from "@/components/vercel-insights";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -45,19 +45,22 @@ export const viewport: Viewport = {
 
 // Runs before first paint: marks JS-capable browsers so reveal start states apply.
 // Safety net: if RevealObserver has not started within 4 s (failed or very slow scripts), drop the class so content shows.
-const prePaint = `(function(d){d.classList.add('js');setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('js')},4000)})(document.documentElement)`;
+// Then error capture and the site-wide analytics listeners, before React boots (D-075).
+const prePaint =
+  `(function(d){d.classList.add('js');setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('js')},4000)})(document.documentElement);` +
+  `(${String(observabilityBootstrap)})(window,document);`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-NG" className={`${geist.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
+        {/* Runs from the server HTML. If React re-creates the root in the browser (a hot reload, a hydration mismatch), the copy it builds is inert. */}
         <InlineScript html={prePaint} />
+        {/* PRD section 22: cookieless analytics and real-visitor speed, on Vercel deployments only. */}
+        {process.env.VERCEL === "1" && <VercelInsights />}
       </head>
       <body>
         {children}
-        {/* PRD section 22: cookieless analytics and real-visitor speed, on Vercel deployments only. */}
-        <SiteAnalytics enabled={process.env.VERCEL === "1"} />
-        <ErrorReporter />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/image";
+import Link from "@/components/ui/link";
 import { JsonLd } from "@/components/public/json-ld";
 import { ShareButton } from "@/components/public/picnic/share-button";
 import { Checkout } from "@/components/public/events/checkout";

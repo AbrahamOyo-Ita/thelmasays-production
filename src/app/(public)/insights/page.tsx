@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArticleCardView } from "@/components/public/articles";
 import { JsonLd } from "@/components/public/json-ld";
 import { SplitWords } from "@/components/motion/split-words";
