@@ -1,5 +1,12 @@
 # Changelog
 
+## Audit fixes (28 Dec 2026)
+
+- D-072: branded emails; confirmations for cleaning, speaking, compere, productions and coaching requests; card payment receipts; status links and an account invitation on every confirmation.
+- D-073: cookieless website analytics (the 11 PRD events) and real-visitor speed; browser and server errors to Sentry, scrubbed of personal data.
+- Fix: card payers returned from Paystack to a missing page; new `/payments/return`.
+- D-074: Lighthouse Best Practices 100 on form pages (jitless Zod); italic-only serif font.
+
 ## HerHaven wheel and one-screen picnic (28 Dec 2026)
 
 - D-070: inner-page heroes match the width of the cards under them. New About hero on one screen. Work with Thelma hero rebalanced, with jump links to each service.
