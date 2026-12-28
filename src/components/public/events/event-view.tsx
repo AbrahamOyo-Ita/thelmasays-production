@@ -4,15 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import type { PublicEvent } from "@/domain/evt/tickets";
-import { formatDate, formatTime } from "@/lib/time";
-
-const sameDay = (a: Date, b: Date) => formatDate(a) === formatDate(b);
+import { eventWhen, formatDate, formatTime } from "@/lib/time";
 
 /** The public event page body: what, when, where, policies, then tickets. Shared by /events/[slug] and /herhaven/conference. */
 export function EventView({ event: e, accessCode, demo, eyebrow, vendorsOpen = false }: { event: PublicEvent; accessCode: string | null; demo: boolean; eyebrow: string; vendorsOpen?: boolean }) {
-  const when = sameDay(e.startsAt, e.endsAt)
-    ? `${formatDate(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatTime(e.endsAt)}`
-    : `${formatDate(e.startsAt)} to ${formatDate(e.endsAt)}`;
+  const when = eventWhen(e.startsAt, e.endsAt);
   const opensLater = !e.onSale && e.salesOpenAt && e.salesOpenAt > new Date();
   return (
     <section aria-labelledby="event-title" className="container-x pt-10 pb-[var(--section-y)] md:pt-20">

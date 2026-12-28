@@ -5,7 +5,7 @@ export function DemoLabel({ className, tone = "light" }: { className?: string; t
   return (
     <span
       className={cn(
-        "eyebrow inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[0.6875rem] tracking-[0.12em]",
+        "inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-micro font-medium",
         tone === "light" ? "bg-grey-100 text-grey-700" : "bg-white/10 text-pink-100",
         className,
       )}
@@ -16,12 +16,14 @@ export function DemoLabel({ className, tone = "light" }: { className?: string; t
   );
 }
 
-/** "01 / Services" in small caps, with a hairline. */
-export function SectionLabel({ index, children, className, tone = "light" }: { index: string; children: React.ReactNode; className?: string; tone?: "light" | "dark" }) {
+/**
+ * Section label (D-062): sentence case with a small pink mark. `index` is kept for call sites but not shown:
+ * sections are not a sequence, so numbering them would be decoration.
+ */
+export function SectionLabel({ children, className, tone = "light" }: { index?: string; children: React.ReactNode; className?: string; tone?: "light" | "dark" }) {
   return (
-    <p className={cn("eyebrow flex items-center gap-3", tone === "light" ? "text-grey-500" : "text-pink-100", className)} data-reveal="fade">
-      <span className={cn("tabular", tone === "light" ? "text-burgundy-700" : "text-pink-300")}>{index}</span>
-      <span aria-hidden="true" className={cn("h-px w-8", tone === "light" ? "bg-grey-300" : "bg-pink-300/50")} />
+    <p className={cn("eyebrow inline-flex items-center gap-2.5", tone === "light" ? "text-burgundy-700" : "text-pink-100", className)} data-reveal="fade">
+      <span aria-hidden="true" className={cn("size-1.5 rotate-45 rounded-[1px]", tone === "light" ? "bg-pink-500" : "bg-pink-300")} />
       <span>{children}</span>
     </p>
   );

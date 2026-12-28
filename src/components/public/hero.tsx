@@ -1,56 +1,117 @@
+import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Magnetic } from "@/components/motion/magnetic";
-import { Parallax } from "@/components/motion/parallax";
 import { PortraitSlot } from "./art";
 
+/** Real businesses (D-066 social proof): initials only, so nothing is invented. */
+const doors = [
+  { k: "CC", name: "Crystal Clean", tone: "bg-pink-100 text-burgundy-700" },
+  { k: "RA", name: "Recruitment Academy", tone: "bg-burgundy-700 text-white" },
+  { k: "TR", name: "Training", tone: "bg-pink-300 text-burgundy-900" },
+  { k: "HH", name: "HerHaven", tone: "bg-burgundy-900 text-pink-100" },
+];
+
+const actions = [
+  {
+    href: "#featured-work",
+    label: "Watch Friday Turnup on Unical Radio",
+    icon: <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor" stroke="none" />,
+  },
+  {
+    href: "/work-with-thelma#speaking",
+    label: "Book Thelma to speak",
+    icon: (
+      <>
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+      </>
+    ),
+  },
+  {
+    href: "/herhaven",
+    label: "Explore HerHaven",
+    icon: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+  },
+];
+
 /**
- * Fits the first viewport on every device: eyebrow, headline, line, both CTAs and the portrait are all
- * visible without scrolling (360x640 up to 1920x1080). The headline scales with both width and height.
- * LCP is the H1: in server HTML and painted in the first frame (D-009, D-017).
+ * D-066 "Hello, I'm Thelma". Three parts in one calm row: her name, her portrait in a soft card with quick actions,
+ * and what she stands for with real proof. Feminine through colour and the serif accent, modern through structure.
+ * Phones stack name, portrait, then the button, so every link fits the first screen (360x640 up).
+ * LCP is the H1 or the portrait: both paint in the first frame (D-009, D-017).
  */
 export function Hero() {
-  const lines: React.ReactNode[] = [
-    "When Thelma",
-    <>
-      says it, it gets <em className="serif-em">done.</em>
-    </>,
-  ];
   return (
-    <section aria-labelledby="hero-title" className="hero relative overflow-clip">
-      <div className="container-x grid h-full grid-cols-1 gap-y-5 pt-3 pb-4 lg:grid-cols-12 lg:gap-x-8 lg:pt-6 lg:pb-8">
-        <div className="flex flex-col justify-center lg:col-span-7">
-          <p className="hero-fade eyebrow mb-4 flex items-center gap-3 text-grey-500 lg:mb-8" style={{ ["--i" as string]: 0 }}>
-            <span className="h-px w-8 bg-pink-500" aria-hidden="true" />
-            Thelma Benson
+    <section aria-labelledby="hero-title" className="hero relative">
+      <div aria-hidden="true" className="hero-glow" />
+      <div className="hero-grid container-x relative">
+        <div className="hero-left">
+          <div className="hero-intro">
+            <p className="text-lead text-grey-700">Hello, I&apos;m</p>
+            <h1 id="hero-title" className="hero-name mt-1 text-grey-950">
+              Thelma <em className="serif-em hero-surname">Benson</em>
+            </h1>
+          </div>
+          <p className="hero-copy hero-fade max-w-[26rem] text-grey-700" style={{ "--i": 1 } as CSSProperties}>
+            She builds businesses that look after people, and a community that lifts women up. Book her, hire her teams, or join in.
           </p>
-          <h1 id="hero-title" className="hero-title font-display text-grey-950">
-            {lines.map((l, i) => (
-              <span key={i} className="hero-line">
-                <span style={{ ["--i" as string]: i }}>{l}</span>
-              </span>
-            ))}
-          </h1>
-          <p className="hero-fade mt-4 max-w-[34rem] text-body text-grey-700 lg:mt-8 lg:text-lead" style={{ ["--i" as string]: 1 }}>
-            Entrepreneur, speaker and host. Book her for your stage, trust her teams with your space, or join the women she is
-            raising up.
-          </p>
-          <div className="hero-fade mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 lg:mt-10 lg:gap-3" style={{ ["--i" as string]: 2 }}>
+          <div className="hero-cta hero-fade flex flex-wrap items-center gap-3" style={{ "--i": 2 } as CSSProperties}>
             <Magnetic>
-              <ButtonLink href="/work-with-thelma" size="lg" arrow className="min-h-12 px-6 lg:min-h-14 lg:px-7">
+              <ButtonLink href="/work-with-thelma" size="lg" arrow>
                 Work with Thelma
               </ButtonLink>
             </Magnetic>
-            <ButtonLink href="#businesses" size="lg" variant="ghost" className="min-h-12 px-3 lg:min-h-14 lg:px-5">
-              Explore businesses
-            </ButtonLink>
           </div>
         </div>
-        <div className="hero-media relative min-h-0 lg:col-span-5">
-          <Parallax className="h-full">
-            <div className="hero-portrait relative h-full overflow-hidden rounded-media">
-              <PortraitSlot name="hero" alt="Portrait of Thelma Benson" priority tint="blush" variant="arch" />
-            </div>
-          </Parallax>
+
+        <div className="hero-card">
+          <div className="hero-portrait relative overflow-hidden">
+            <PortraitSlot name="hero" alt="Portrait of Thelma Benson" priority tint="blush" variant="arch" focus="50% 14%" sizes="(min-width: 1024px) 27rem, 86vw" />
+            <ul className="hero-actions absolute top-1/2 right-3 flex -translate-y-1/2 flex-col gap-2.5" aria-label="Quick links">
+              {actions.map((a, i) => (
+                <li key={a.href} style={{ "--i": i } as CSSProperties}>
+                  <Link href={a.href} aria-label={a.label} title={a.label} className="hero-action grid size-11 place-items-center rounded-full text-burgundy-900">
+                    <svg viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      {a.icon}
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link href="/work-with-thelma" className="hero-status flex min-h-11 items-center justify-center gap-2.5 text-small font-semibold text-grey-950">
+            <span aria-hidden="true" className="live-dot relative size-2 rounded-full bg-pink-500" />
+            Now booking talks and hosting
+          </Link>
+        </div>
+
+        <div className="hero-right hero-fade" style={{ "--i": 2 } as CSSProperties}>
+          <p className="flex gap-3 text-lead leading-snug text-grey-500">
+            <span aria-hidden="true" className="w-px shrink-0 bg-grey-300" />
+            <span>
+              Entrepreneur, speaker
+              <br />
+              and host in Calabar
+            </span>
+          </p>
+          <p className="hero-tagline mt-6 text-grey-950">
+            When she says it, <em className="serif-em">it gets done.</em>
+          </p>
+          <div className="mt-8 flex items-center gap-4">
+            <ul className="flex" aria-hidden="true">
+              {doors.map((d) => (
+                <li key={d.k} title={d.name} className={`-ml-2 grid size-11 place-items-center rounded-full text-micro font-bold ring-[3px] ring-white first:ml-0 ${d.tone}`}>
+                  {d.k}
+                </li>
+              ))}
+              <li className="-ml-2 grid size-11 place-items-center rounded-full bg-grey-950 text-micro font-bold text-white ring-[3px] ring-white">+5</li>
+            </ul>
+            <p className="leading-tight">
+              <span className="tabular block text-h3 font-semibold text-grey-950">9 businesses</span>
+              <span className="block text-small text-grey-500">One standard, many doors</span>
+            </p>
+          </div>
         </div>
       </div>
     </section>

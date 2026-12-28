@@ -21,7 +21,8 @@ export default async function ConferencePage({ searchParams }: { searchParams: P
   let event = null;
   let demo = false;
   if (databaseConfigured()) {
-    const next = (await listPublicEvents().catch(() => [])).find((e) => e.unitSlug === "conference");
+    // The HerHaven events business also runs other days (the picnic, D-065); only slugs naming the conference are editions.
+    const next = (await listPublicEvents().catch(() => [])).find((e) => e.unitSlug === "conference" && e.slug.includes("conference"));
     event = next ? await getPublicEvent(next.slug, code).catch(() => null) : null;
   } else if (demoAllowed()) {
     event = demoConference;
@@ -34,7 +35,14 @@ export default async function ConferencePage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHero index="04" label="HerHaven Conference" title={["The next edition ", { em: "is on its way." }]}
-        intro="Dates, speakers and tickets are announced here first. Follow Thelma on Instagram to hear the moment tickets open." />
+        intro="Dates, speakers and tickets are announced here first. Follow Thelma on Instagram to hear the moment tickets open."
+        cuesTitle="Announced here first"
+        cues={[
+          { title: "Dates and venue", line: "The day and the room, as soon as they are set." },
+          { title: "Speakers", line: "The women taking the stage this year." },
+          { title: "Tickets", line: "Free and paid entries, with a name on every ticket." },
+        ]}
+      />
       <section className="container-x pb-[var(--section-y)]">
         <Link href="/herhaven" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">See open HerHaven programmes</Link>
       </section>

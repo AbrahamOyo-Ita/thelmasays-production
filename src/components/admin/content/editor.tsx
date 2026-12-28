@@ -181,7 +181,7 @@ export function ArticleEditor({ initial, canEdit, live }: { initial: EditorValue
               </div>
               <div className="overflow-x-auto rounded-card bg-grey-100 p-3 md:p-6">
                 <div className={cn("mx-auto bg-white p-6 shadow-panel transition-[max-width] duration-200", width === "mobile" ? "max-w-[390px] rounded-[28px] p-5" : "max-w-[60rem] rounded-card md:p-10")}>
-                  <p className="text-micro font-semibold tracking-[0.16em] text-grey-500 uppercase">{TOPIC_LABEL[v.topic]} · {readingMinutes(words)} min read</p>
+                  <p className="text-micro font-semibold tracking-[0.16em] text-grey-500">{TOPIC_LABEL[v.topic]} · {readingMinutes(words)} min read</p>
                   <h1 className={cn("mt-3 font-display leading-[1.05] tracking-[-0.02em] text-grey-950", width === "mobile" ? "text-[2.125rem]" : "text-[3rem]")}>{v.title || "Untitled"}</h1>
                   {v.excerpt && <p className="mt-4 text-[1.1875rem] leading-relaxed text-grey-700">{v.excerpt}</p>}
                   <p className="mt-4 text-small"><span className="text-grey-500">By </span><span className="font-semibold">{v.author}</span></p>

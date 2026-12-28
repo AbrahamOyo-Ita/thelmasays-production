@@ -98,6 +98,12 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
   const submitting = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Focus moves after React commits the new step or error summary (a next-frame focus raced the render under load).
+  const [focusTarget, setFocusTarget] = useState<{ target: "summary" | "heading" | null; n: number }>({ target: null, n: 0 });
+  useEffect(() => {
+    if (focusTarget.target === "summary") summaryRef.current?.focus();
+    if (focusTarget.target === "heading") headingRef.current?.focus();
+  }, [focusTarget]);
   // CLN-001: keep the draft in local storage as the customer types.
   useEffect(() => {
     if (result) return;
@@ -140,7 +146,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
 
   function showErrors(errs: Record<string, string>) {
     setErrors(errs);
-    requestAnimationFrame(() => summaryRef.current?.focus());
+    setFocusTarget((f) => ({ target: "summary", n: f.n + 1 }));
   }
 
   async function next() {
@@ -148,13 +154,13 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
     if (Object.keys(errs).length) return showErrors(errs);
     setErrors({});
     setStep((s) => s + 1);
-    requestAnimationFrame(() => headingRef.current?.focus());
+    setFocusTarget((f) => ({ target: "heading", n: f.n + 1 }));
   }
 
   function back() {
     setErrors({});
     setStep((s) => Math.max(0, s - 1));
-    requestAnimationFrame(() => headingRef.current?.focus());
+    setFocusTarget((f) => ({ target: "heading", n: f.n + 1 }));
   }
 
   async function submit() {

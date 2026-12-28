@@ -43,25 +43,27 @@
   --color-current: currentColor;
 
   /* Type */
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
-  --font-display-italic: var(--font-fraunces-italic), var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* D-062: one sans for everything, one serif italic for accent words only */
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display-italic: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --text-hero: clamp(3.5rem, 1.6rem + 8.4vw, 10rem);
   --text-hero--line-height: 0.92;
-  --text-hero--letter-spacing: -0.035em;
+  --text-hero--letter-spacing: -0.055em;
   --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 6.5rem);
   --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.03em;
+  --text-display--letter-spacing: -0.048em;
   --text-h1: clamp(2.5rem, 1.7rem + 3.4vw, 5rem);
   --text-h1--line-height: 1;
-  --text-h1--letter-spacing: -0.025em;
+  --text-h1--letter-spacing: -0.042em;
   --text-h2: clamp(2rem, 1.5rem + 2.2vw, 3.75rem);
   --text-h2--line-height: 1.05;
-  --text-h2--letter-spacing: -0.02em;
+  --text-h2--letter-spacing: -0.035em;
   --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
   --text-h3--line-height: 1.2;
-  --text-h3--letter-spacing: -0.01em;
+  --text-h3--letter-spacing: -0.022em;
   --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
   --text-lead--line-height: 1.5;
   --text-body: 1.0625rem; /* 17 px public */
@@ -72,9 +74,9 @@
   --text-small--line-height: 1.45;
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.35;
-  --text-eyebrow: 0.75rem;
+  --text-eyebrow: 0.8125rem;
   --text-eyebrow--line-height: 1;
-  --text-eyebrow--letter-spacing: 0.16em;
+  --text-eyebrow--letter-spacing: -0.005em;
 
   /* Radius */
   --radius-input: 6px;
@@ -118,5 +120,7 @@
   --section-y: clamp(4.5rem, 2.4rem + 7vw, 10rem); /* 72 mobile to about 150 at 1536 */
   --section-y-lg: clamp(6rem, 2rem + 10vw, 12.5rem); /* 96 to 200 */
   --header-h: 4.5rem;
+  --frame: clamp(0.375rem, 0.15rem + 0.9vw, 1rem); /* D-066: blush frame around the site */
+  --frame-radius: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
   --focus-ring: 2px solid var(--color-burgundy-700);
 }

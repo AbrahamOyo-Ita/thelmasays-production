@@ -2,7 +2,7 @@ import { Hero } from "@/components/public/hero";
 import { IntroCurtain } from "@/components/public/intro-curtain";
 import { ProofMarquee } from "@/components/public/proof-marquee";
 import { Businesses } from "@/components/public/businesses";
-import { FeaturedWork, Insights, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
+import { FeaturedWork, Insights, Intro, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
 import { JsonLd } from "@/components/public/json-ld";
 import { loadArticles } from "@/domain/cms/public-articles";
 import { loadBusinessCards } from "@/domain/cms/site-content";
@@ -24,6 +24,7 @@ export default async function HomePage() {
       <JsonLd data={ld.person()} />
       <Hero />
       <ProofMarquee />
+      <Intro />
       <Businesses items={cards} />
       <FeaturedWork />
       <Upcoming />

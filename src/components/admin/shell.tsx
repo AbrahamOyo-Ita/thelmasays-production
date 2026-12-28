@@ -6,10 +6,12 @@ import { cn } from "@/lib/cn";
 import { adminRail, adminRailFooter, adminTabs, adminTopTabs, isActivePath } from "./nav";
 import { AdminIcon, type IconName } from "./icons";
 import { NotificationBell } from "./inbox/notification-bell";
+import { QuickActions } from "./quick-actions";
 
 /**
- * D-032 dashboard shell. Soft grey canvas, a floating white icon rail (desktop), centred pill tabs,
- * round icon buttons, and a floating tab bar on phones (PRD §6: Home, Inbox, Calendar, Finance, More).
+ * D-032 dashboard shell, in glass (D-064). A soft pink and burgundy light behind everything; frosted header,
+ * rail and tab bar; a segmented control whose thumb slides between sections; a floating glass tab bar on
+ * phones (PRD §6: Home, Inbox, Calendar, Finance, More); Quick actions (Cmd+K) one tap away.
  */
 export function AdminShell({
   children,
@@ -34,51 +36,38 @@ export function AdminShell({
     .toUpperCase();
 
   return (
-    <div className="min-h-svh bg-grey-100 text-ui text-grey-950">
+    <div className="admin-app relative min-h-svh text-ui text-grey-950">
+      <div aria-hidden="true" className="admin-aurora" />
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-pill focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 bg-grey-100/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <header className="admin-bar sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-16 max-w-[1536px] items-center gap-4 px-4 md:h-[4.5rem] md:px-6">
           <Link href="/admin" className="flex shrink-0 items-center gap-2.5 rounded-pill pr-2">
-            <span aria-hidden="true" className="grid size-10 place-items-center rounded-tile bg-burgundy-900 font-display text-[1.375rem] text-pink-300 italic">
+            <span aria-hidden="true" className="grid size-10 place-items-center rounded-[0.8rem] bg-burgundy-900 font-serif text-[1.5rem] text-pink-300 italic shadow-[0_6px_16px_-6px_rgb(63_11_28/0.6)]">
               t
             </span>
             <span className="sr-only leading-tight sm:not-sr-only sm:block">
-              <span className="block font-display text-[1.0625rem] tracking-[-0.01em]">ThelmaSays</span>
+              <span className="block text-[1.0625rem] font-semibold tracking-[-0.035em]">ThelmaSays</span>
               <span className="block text-micro text-grey-500">Business</span>
             </span>
           </Link>
 
           <nav aria-label="Main" className="mx-auto hidden md:block">
-            <ul className="flex items-center gap-1 rounded-pill bg-white/70 p-1 shadow-panel">
-              {adminTopTabs.map((t) => (
-                <li key={t.href}>
-                  <Link
-                    href={t.href}
-                    aria-current={active(t.href) ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-10 items-center rounded-pill px-4 text-small font-semibold transition-colors duration-[200ms]",
-                      active(t.href) ? "bg-grey-950 text-white" : "text-grey-700 hover:bg-grey-100 hover:text-grey-950",
-                    )}
-                  >
-                    {t.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Segmented items={adminTopTabs} active={active} />
           </nav>
 
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             {!user && (
-              <span className="hidden rounded-pill bg-white px-3 py-1.5 text-micro font-semibold text-grey-700 lg:inline">Preview · demo data</span>
+              <span className="glass-button hidden rounded-pill px-3 py-1.5 text-micro font-semibold text-grey-700 lg:inline">Preview with demo data</span>
             )}
+            <QuickActions />
             <NotificationBell initial={unread} />
             <RoundLink href="/admin/settings" label="Settings" icon="settings" className="hidden sm:grid" />
             <Link
               href="/admin/more"
-              className="grid size-11 place-items-center rounded-full bg-pink-300 text-small font-bold text-burgundy-900 ring-4 ring-white transition-transform duration-[200ms] hover:scale-105"
+              className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-pink-300 to-pink-500 text-small font-bold text-white ring-2 ring-white/80 shadow-[0_6px_16px_-6px_rgb(224_90_138/0.7)] transition-transform duration-[200ms] hover:scale-105"
             >
               <span aria-hidden="true">{initials}</span>
               <span className="sr-only">{user ? `${user.name}, account and more` : "Account and more"}</span>
@@ -87,16 +76,16 @@ export function AdminShell({
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1536px] gap-6 px-4 md:px-6">
+      <div className="relative mx-auto flex max-w-[1536px] gap-6 px-4 md:px-6">
         <aside aria-label="Sections" className="sticky top-[5.5rem] hidden h-[calc(100svh-7rem)] w-16 shrink-0 flex-col justify-between lg:flex">
           <nav aria-label="All sections">
-            <ul className="flex flex-col items-center gap-1.5 rounded-pill bg-white p-2.5 shadow-panel">
+            <ul className="glass-rail flex flex-col items-center gap-1.5 rounded-pill p-2.5">
               {adminRail.map((i) => (
                 <RailItem key={i.href} href={i.href} label={i.label} icon={i.icon} current={active(i.href)} />
               ))}
             </ul>
           </nav>
-          <ul className="flex flex-col items-center gap-1.5 rounded-pill bg-white p-2.5 shadow-panel">
+          <ul className="glass-rail flex flex-col items-center gap-1.5 rounded-pill p-2.5">
             {adminRailFooter.map((i) => (
               <RailItem key={i.href} href={i.href} label={i.label} icon={i.icon} current={active(i.href)} />
             ))}
@@ -113,23 +102,25 @@ export function AdminShell({
           </ul>
         </aside>
 
-        <main id="admin-main" className="min-w-0 flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+        <main id="admin-main" className="relative min-w-0 flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
           {children}
         </main>
       </div>
 
       <nav aria-label="Admin tabs" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
-        <ul className="mx-auto grid max-w-md grid-cols-5 rounded-pill bg-white p-1.5 shadow-overlay">
+        <ul className="glass-dock relative mx-auto grid max-w-md grid-cols-5 rounded-pill p-1.5">
+          <TabThumb index={adminTabs.findIndex((t) => active(t.href))} count={adminTabs.length} className="bg-burgundy-900 shadow-[0_8px_20px_-8px_rgb(63_11_28/0.7)]" />
           {adminTabs.map((t) => {
             const on = active(t.href);
             return (
-              <li key={t.href}>
+              <li key={t.href} className="relative">
                 <Link
                   href={t.href}
                   aria-current={on ? "page" : undefined}
+                  onClick={() => navigator.vibrate?.(8)}
                   className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-[0.6875rem] font-semibold transition-colors duration-[200ms]",
-                    on ? "bg-burgundy-900 text-pink-100" : "text-grey-500",
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-[0.6875rem] font-semibold transition-[color,transform] duration-[200ms] active:scale-90",
+                    on ? "text-pink-100" : "text-grey-700",
                   )}
                 >
                   <AdminIcon name={t.icon} size={22} className={on ? "text-pink-300" : undefined} />
@@ -141,6 +132,40 @@ export function AdminShell({
         </ul>
       </nav>
     </div>
+  );
+}
+
+/** The moving part of a segmented control: equal-width segments, so the thumb slides by its own width. */
+function TabThumb({ index, count, className }: { index: number; count: number; className?: string }) {
+  if (index < 0) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("tab-thumb absolute top-1.5 bottom-1.5 left-1.5 rounded-pill", className)}
+      style={{ width: `calc((100% - 0.75rem) / ${count})`, transform: `translateX(${index * 100}%)` }}
+    />
+  );
+}
+
+function Segmented({ items, active }: { items: readonly { label: string; href: string }[]; active: (href: string) => boolean }) {
+  return (
+    <ul className="segmented relative grid rounded-pill p-1.5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <TabThumb index={items.findIndex((t) => active(t.href))} count={items.length} className="bg-white shadow-[0_1px_2px_rgb(17_17_19/0.08),0_6px_16px_-8px_rgb(63_11_28/0.3)]" />
+      {items.map((t) => (
+        <li key={t.href} className="relative">
+          <Link
+            href={t.href}
+            aria-current={active(t.href) ? "page" : undefined}
+            className={cn(
+              "flex min-h-10 items-center justify-center rounded-pill px-5 text-small font-semibold whitespace-nowrap transition-colors duration-[200ms]",
+              active(t.href) ? "text-grey-950" : "text-grey-700 hover:text-grey-950",
+            )}
+          >
+            {t.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -179,7 +204,7 @@ function RoundLink({ href, label, icon, className }: { href: string; label: stri
     <Link
       href={href}
       aria-label={label}
-      className={cn("relative grid size-11 place-items-center rounded-full bg-white text-grey-700 shadow-panel transition-colors duration-[200ms] hover:text-grey-950", className)}
+      className={cn("glass-button relative grid size-11 place-items-center rounded-full text-grey-700 transition-colors duration-[200ms] hover:text-grey-950", className)}
     >
       <AdminIcon name={icon} size={20} />
     </Link>

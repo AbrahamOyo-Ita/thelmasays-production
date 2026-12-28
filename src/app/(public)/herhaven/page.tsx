@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/public/json-ld";
 import { PageHero } from "@/components/public/page-hero";
+import { PicnicFeature, picnicUpcoming } from "@/components/public/picnic/feature";
 import { buttonClass } from "@/components/ui/button";
 import { DemoLabel } from "@/components/ui/labels";
 import { demoHerHaven } from "@/content/demo-herhaven";
@@ -38,7 +39,14 @@ export default async function HerHavenPage() {
     <>
       <JsonLd data={ld.breadcrumbs([{ name: "Home", path: "/" }, { name: "HerHaven", path: "/herhaven" }])} />
       <PageHero index="04" label="HerHaven" title={["A haven for women ", { em: "who build." }]}
-        intro="Mentorship, leadership and membership programmes, plus the annual HerHaven Conference. Apply for a place; a person reads every application." />
+        intro="Mentorship, leadership and membership programmes, plus the annual HerHaven Conference. Apply for a place; a person reads every application."
+        cues={steps.map((s) => ({ title: s.t, line: s.d }))} numbered cuesTitle="How applying works" />
+
+      {picnicUpcoming() && (
+        <section aria-labelledby="picnic-feature-title" className="container-x pb-[var(--section-y)]">
+          <PicnicFeature />
+        </section>
+      )}
 
       <section aria-labelledby="open-title" className="container-x pb-[var(--section-y)]">
         <div className="flex flex-wrap items-center justify-between gap-3">

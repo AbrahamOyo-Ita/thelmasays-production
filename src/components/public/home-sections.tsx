@@ -1,4 +1,8 @@
 import { ArticleCardView } from "@/components/public/articles";
+import { picnicUpcoming } from "@/components/public/picnic/feature";
+import Image from "next/image";
+import { AbstractArt } from "@/components/public/abstract-art";
+import { picnic } from "@/content/vision-board-picnic";
 import type { ArticleCard } from "@/domain/cms/articles";
 import Link from "next/link";
 import { demoStats, demoTestimonials } from "@/content/demo";
@@ -7,10 +11,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { SplitWords } from "@/components/motion/split-words";
 import { CountUp } from "@/components/motion/count-up";
 import { SubscribeForm } from "./subscribe-form";
+import { VideoFacade } from "./video-facade";
 
 export function FeaturedWork() {
   return (
-    <section aria-labelledby="work-title" className="section-y-lg bg-porcelain">
+    <section id="featured-work" aria-labelledby="work-title" className="section-y-lg scroll-mt-20 bg-porcelain">
       <div className="container-x">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -21,15 +26,12 @@ export function FeaturedWork() {
         <div>
           <figure>
             {/* Real item: Thelma on Unical Radio International. Lazy so it never costs the first load. */}
-            <div data-image-reveal className="aspect-video overflow-hidden rounded-media bg-grey-950">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/RK5SynzkE00"
+            <div data-image-reveal className="aspect-video overflow-hidden rounded-media bg-burgundy-900 shadow-overlay">
+              <VideoFacade
+                videoId="RK5SynzkE00"
                 title="Friday Turnup with Thelma Benson on Unical Radio International"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="h-full w-full border-0"
+                poster="/images/work/friday-turnup.jpg"
+                label="On air"
               />
             </div>
             <figcaption className="mt-5 flex items-baseline justify-between gap-6 border-t hairline pt-4">
@@ -43,8 +45,86 @@ export function FeaturedWork() {
   );
 }
 
-/** PRD: hidden when there is no upcoming item. Staging shows a demo intake so the layout can be reviewed. */
+const ChipIcon = ({ d }: { d: string }) => (
+  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-burgundy-700 shadow-panel ring-1 ring-grey-200">
+    <svg viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  </span>
+);
+
+/**
+ * D-066: a two-tone statement with two ways in, beside two real images: what is next, and her voice on air.
+ */
+export function Intro() {
+  const upcoming = picnicUpcoming();
+  return (
+    <section aria-labelledby="intro-title" className="section-y">
+      <div className="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-6">
+          <h2 id="intro-title" className="text-[clamp(1.75rem,1.25rem+1.9vw,2.875rem)] leading-[1.12] font-medium tracking-[-0.035em] text-grey-950" data-reveal>
+            Thelma builds businesses that look after people.{" "}
+            <span className="text-grey-500">If you are ready to bring her into your room, or your space into her care, </span>
+            <em className="serif-em">let&apos;s talk.</em>
+          </h2>
+          <ul className="mt-10 grid gap-5 md:grid-cols-2" data-reveal style={{ ["--i" as string]: 1 }}>
+            <li>
+              <Link href="/work-with-thelma" className="group flex items-center gap-3 rounded-pill">
+                <ChipIcon d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
+                <span className="leading-tight">
+                  <span className="block font-semibold text-grey-950 group-hover:text-burgundy-700">Book Thelma</span>
+                  <span className="block text-small text-grey-500">Speaking, hosting, coaching</span>
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/services" className="group flex items-center gap-3 rounded-pill">
+                <ChipIcon d="M4 6h16v12H4zM4 7l8 6 8-6" />
+                <span className="leading-tight">
+                  <span className="block font-semibold text-grey-950 group-hover:text-burgundy-700">Hire her teams</span>
+                  <span className="block text-small text-grey-500">Cleaning, recruitment, training</span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+          <div className="mt-10" data-reveal style={{ ["--i" as string]: 2 }}>
+            <ButtonLink href="/contact" size="lg" arrow variant="primary" className="bg-grey-950 hover:bg-burgundy-900">
+              Start a conversation
+            </ButtonLink>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 lg:col-span-6 lg:gap-5">
+          <Link href={upcoming ? picnic.path : "/herhaven"} className="intro-tile group" data-image-reveal>
+            {upcoming ? (
+              <Image src={picnic.flyer.src} alt="" fill sizes="(min-width: 1024px) 20rem, 45vw" className="object-cover object-top transition-transform duration-[800ms] ease-out group-hover:scale-[1.04]" />
+            ) : (
+              <AbstractArt tint="blush" variant="orb" />
+            )}
+            <span className="intro-tile-label">
+              <span className="hidden text-micro text-grey-700 md:block">{upcoming ? "Next up at HerHaven" : "Community"}</span>
+              <span className="block text-small font-semibold text-grey-950">{upcoming ? picnic.name : "HerHaven"}</span>
+            </span>
+          </Link>
+          <Link href="#featured-work" className="intro-tile group" data-image-reveal>
+            <Image src="/images/work/friday-turnup.jpg" alt="" fill sizes="(min-width: 1024px) 20rem, 45vw" className="object-cover transition-transform duration-[800ms] ease-out group-hover:scale-[1.04]" />
+            <span className="intro-tile-label">
+              <span className="hidden text-micro text-grey-700 md:block">On air</span>
+              <span className="block text-small font-semibold text-grey-950">Friday Turnup</span>
+            </span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * PRD: hidden when there is no upcoming item. The Vision Board Picnic shows until its day is over (D-065);
+ * after that staging shows a demo intake so the layout can be reviewed.
+ */
 export function Upcoming() {
+  // While the picnic is upcoming, the home intro already carries it (D-066), so this slot stays quiet.
+  if (picnicUpcoming()) return null;
   return (
     <section aria-labelledby="upcoming-title" className="section-y">
       <div className="container-x">
@@ -76,14 +156,13 @@ export function Stats() {
   return (
     <section aria-labelledby="stats-title" className="on-dark section-y-lg bg-burgundy-900 text-white">
       <div className="container-x">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <SectionLabel index="03" tone="dark">
-              In numbers
-            </SectionLabel>
-            <SplitWords as="h2" id="stats-title" className="mt-6 max-w-[16ch] text-h1" parts={["Quiet work, ", { em: "loud" }, " results."]} />
-          </div>
-          <DemoLabel tone="dark" />
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <SectionLabel tone="dark">In numbers</SectionLabel>
+          <h2 id="stats-title" className="mt-6 text-[clamp(1.75rem,1.2rem+2.2vw,3.25rem)] leading-[1.12] font-medium tracking-[-0.035em] text-balance" data-reveal>
+            Quiet work, <em className="serif-em text-pink-300">loud results.</em>{" "}
+            <span className="text-white/60">Nine businesses held to one standard, and the numbers that show it.</span>
+          </h2>
+          <DemoLabel tone="dark" className="mt-6" />
         </div>
         <dl className="mt-16 grid grid-cols-1 border-t border-white/15 sm:grid-cols-2 lg:grid-cols-4">
           {demoStats.map((s, i) => (
@@ -92,7 +171,7 @@ export function Stats() {
                 {s.label}
                 {!s.real && <span className="ml-2 text-pink-300">(demo)</span>}
               </dt>
-              <dd className="font-display text-[clamp(3.5rem,2.5rem+3vw,6rem)] leading-none text-white">
+              <dd className="tabular font-display text-[clamp(3.25rem,2.25rem+2.6vw,5rem)] leading-none tracking-[-0.045em] text-white">
                 <CountUp value={s.value} suffix={s.suffix} />
               </dd>
             </div>

@@ -7,7 +7,7 @@ import type { SendEmail } from "@/lib/email";
 import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
 import { formatNaira } from "@/lib/money";
 import { tokenFromScan } from "@/lib/ticket-scan";
-import { formatDate, formatTime } from "@/lib/time";
+import { eventWhen, formatTime } from "@/lib/time";
 
 /**
  * EVT-001..009, EVT-101..105: events, ticket types, 10 minute holds, multi-attendee orders, QR tickets and the door.
@@ -109,7 +109,7 @@ export async function reserveTickets(input: ReserveInput, deps: TicketsDeps): Pr
       subject: `Your tickets are held: ${r.row.reference}`,
       text: `We are holding your tickets for ${r.ev.name} until ${r.row.expires_at ? formatTime(r.row.expires_at) : "soon"}.\n\n` +
         `To pay: ${formatNaira(BigInt(r.row.total_kobo))}\nPay by bank transfer and upload your receipt here:\n${deps.origin}${r.payPath}\n\n` +
-        `Once your receipt is uploaded the tickets stay yours while we confirm the payment.\n\nReference: ${r.row.reference}\nHerHaven Conference, ThelmaSays`,
+        `Once your receipt is uploaded the tickets stay yours while we confirm the payment.\n\nReference: ${r.row.reference}\nHerHaven, ThelmaSays`,
     }).catch((e) => console.error("ticket hold email failed", (e as { code?: string }).code ?? "unknown"));
   }
   if (r.row.status === "confirmed") await issueTickets(deps).catch((e) => console.error("ticket issue failed", (e as { code?: string }).code ?? "unknown"));
@@ -156,21 +156,21 @@ export async function issueTickets(deps: TicketsDeps, onlyTicketIds?: string[]):
     return [...byOrder.values()];
   });
   for (const o of orders) {
-    const when = `${formatDate(o.event.starts_at)}, ${formatTime(o.event.starts_at)}`;
+    const when = eventWhen(o.event.starts_at);
     const where = [o.event.venue, o.event.address].filter(Boolean).join(", ");
     const lines = o.tickets.map((t) => `${t.name} (${t.type}): ${deps.origin}${ticketPath(t.token)}`).join("\n");
     await deps.sendEmail({
       to: o.buyerEmail,
       subject: `Your tickets: ${o.event.name}`,
       text: `You are going to ${o.event.name}.\n${when}${where ? `\n${where}` : ""}\n\nOpen each ticket to show its QR code at the door:\n${lines}\n\n` +
-        `Each code works once. Keep the links private.\n\nReference: ${o.reference}\nHerHaven Conference, ThelmaSays`,
+        `Each code works once. Keep the links private.\n\nReference: ${o.reference}\nHerHaven, ThelmaSays`,
     }).catch((e) => console.error("ticket email failed", (e as { code?: string }).code ?? "unknown"));
     for (const t of o.tickets) {
       if (!t.email || t.email === o.buyerEmail) continue;
       await deps.sendEmail({
         to: t.email,
         subject: `Your ticket: ${o.event.name}`,
-        text: `${t.name}, a ticket for ${o.event.name} was booked for you.\n${when}${where ? `\n${where}` : ""}\n\nShow this at the door:\n${deps.origin}${ticketPath(t.token)}\n\nReference: ${o.reference}\nHerHaven Conference, ThelmaSays`,
+        text: `${t.name}, a ticket for ${o.event.name} was booked for you.\n${when}${where ? `\n${where}` : ""}\n\nShow this at the door:\n${deps.origin}${ticketPath(t.token)}\n\nReference: ${o.reference}\nHerHaven, ThelmaSays`,
       }).catch(() => {});
     }
   }
@@ -381,8 +381,8 @@ export async function transferTicket(token: string, to: { name: string; email: s
   await deps.sendEmail({
     to: to.email.trim().toLowerCase(),
     subject: `A ticket for you: ${t.name}`,
-    text: `${to.name.trim()}, a ${t.type} ticket for ${t.name} was passed on to you.\n${formatDate(t.starts_at)}, ${formatTime(t.starts_at)}${t.venue ? `\n${t.venue}` : ""}\n\n` +
-      `Show this at the door:\n${deps.origin}${ticketPath(fresh.token)}\n\nReference: ${t.reference}\nHerHaven Conference, ThelmaSays`,
+    text: `${to.name.trim()}, a ${t.type} ticket for ${t.name} was passed on to you.\n${eventWhen(t.starts_at)}${t.venue ? `\n${t.venue}` : ""}\n\n` +
+      `Show this at the door:\n${deps.origin}${ticketPath(fresh.token)}\n\nReference: ${t.reference}\nHerHaven, ThelmaSays`,
   }).catch((e) => console.error("transfer email failed", (e as { code?: string }).code ?? "unknown"));
 }
 

@@ -63,7 +63,7 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 transition-[background-color,box-shadow] duration-[450ms] ease-out print:hidden",
+        "sticky top-[var(--frame)] z-50 transition-[background-color,box-shadow] duration-[450ms] ease-out print:hidden",
         scrolled && !open ? "bg-white/85 shadow-[0_1px_0_var(--color-grey-200)] backdrop-blur-md" : "bg-transparent",
       )}
     >
@@ -100,9 +100,9 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
+          <div className="hidden min-[25rem]:block">
             <Magnetic>
-              <ButtonLink href="/contact" variant={open ? "inverse" : "primary"} className="relative z-[61]">
+              <ButtonLink href="/contact" variant={open ? "inverse" : "primary"} arrow className="relative z-[61]">
                 Get in touch
               </ButtonLink>
             </Magnetic>
@@ -132,11 +132,11 @@ export function Header() {
       >
         <nav aria-label="Mobile" className="container-x">
           <ul className="flex flex-col">
-            {primaryNav.map((item, i) => (
+            {primaryNav.map((item) => (
               <li key={item.href} className="border-b border-white/10">
                 <Link href={item.href} className="flex items-baseline justify-between py-4 font-display text-[2.25rem] leading-tight text-white">
                   {item.label}
-                  <span className="tabular text-small text-pink-300">0{i + 1}</span>
+                  <span aria-hidden="true" className="text-pink-300">↗</span>
                 </Link>
               </li>
             ))}

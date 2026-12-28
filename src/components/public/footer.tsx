@@ -11,41 +11,45 @@ export function Footer() {
       <div className="container-x section-y">
         <SignOff />
         <div className="mt-20 grid gap-12 border-t border-white/10 pt-12 md:grid-cols-12">
-          <div className="md:col-span-4">
+          <div className="md:col-span-12 lg:col-span-3">
             <Wordmark tone="light" className="text-[2rem]" />
             <p className="mt-4 max-w-xs text-small text-pink-100">One home for Thelma Benson&apos;s businesses, her stage and her community.</p>
           </div>
-          <nav aria-label="Footer" className="md:col-span-3">
+          <nav aria-label="Footer" className="md:col-span-4 lg:col-span-2">
             <h2 className="eyebrow mb-4 font-sans text-pink-300">Explore</h2>
-            <ul className="space-y-1">
+            <ul>
               {primaryNav.map((n) => (
                 <li key={n.href}>
-                  <Link className="inline-block py-1.5 text-white transition-colors hover:text-pink-300" href={n.href}>
+                  <Link className="inline-flex min-h-11 items-center text-white transition-colors hover:text-pink-300" href={n.href}>
                     {n.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link className="inline-block py-1.5 text-white transition-colors hover:text-pink-300" href="/account">
+                <Link className="inline-flex min-h-11 items-center text-white transition-colors hover:text-pink-300" href="/account">
                   Your account
                 </Link>
               </li>
             </ul>
           </nav>
-          <div className="md:col-span-3">
-            <h2 className="eyebrow mb-4 font-sans text-pink-300">Contacts by business</h2>
-            <ul className="space-y-2 text-small">
-              {businesses.slice(0, 4).map((b) => (
-                <li key={b.slug} className="flex justify-between gap-4">
-                  <span className="text-white">{b.name}</span>
-                  <span className="text-pink-100">Coming soon</span>
+          <div className="md:col-span-5">
+            <h2 className="eyebrow mb-4 font-sans text-pink-300">By business</h2>
+            <ul className="text-small">
+              {businesses.map((b) => (
+                <li key={b.slug}>
+                  <Link href={b.cta.href} className="group flex min-h-11 items-center justify-between gap-4 border-b border-white/10 text-white transition-colors hover:text-pink-300">
+                    <span>{b.name}</span>
+                    <span className="text-pink-100 transition-transform group-hover:translate-x-1 group-hover:text-pink-300">
+                      {b.cta.label} <span aria-hidden="true">→</span>
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="md:col-span-2">
+          <div className="md:col-span-3 lg:col-span-2">
             <h2 className="eyebrow mb-4 font-sans text-pink-300">Policies</h2>
-            <ul className="space-y-1 text-small">
+            <ul className="text-small">
               {[["privacy", "Privacy"], ["terms", "Terms"], ["booking-and-refunds", "Booking and refunds"]].map(([slug, label]) => (
                 <li key={slug}>
                   <Link href={`/policies/${slug}`} className="inline-flex min-h-11 items-center text-pink-100 underline-offset-4 hover:text-white hover:underline">{label}</Link>

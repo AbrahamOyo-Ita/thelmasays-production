@@ -32,14 +32,21 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    font-weight: 400;
+    font-weight: 500;
     text-wrap: balance;
   }
-  em.serif-em {
-    font-family: var(--font-fraunces-italic), var(--font-display);
+  h3 {
+    font-weight: 550;
+  }
+  /* D-062: the accent voice. Serif italic, a touch larger to match the sans cap height, never bold. */
+  em.serif-em,
+  .serif-em {
+    font-family: var(--font-serif);
     font-style: italic;
-    font-weight: 300;
+    font-weight: 400;
+    font-size: 1.08em;
+    letter-spacing: -0.01em;
+    line-height: 0;
     color: var(--color-burgundy-700);
   }
   .on-dark em.serif-em {
@@ -68,13 +75,13 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: clamp(1rem, 0.5rem + 1.5vw, 2rem);
 }
+/* Small labels in sentence case (D-062): no tracked-out capitals anywhere. */
 @utility eyebrow {
   font-family: var(--font-sans);
   font-size: var(--text-eyebrow);
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: var(--text-eyebrow--letter-spacing);
-  text-transform: uppercase;
-  font-weight: 600;
+  font-weight: 500;
 }
 @utility tabular {
   font-variant-numeric: tabular-nums lining-nums;
@@ -199,49 +206,224 @@
   html.js:not(.intro-seen) .hero-fade {
     animation: fade-up var(--duration-reveal) var(--ease-out) calc(950ms + var(--i, 0) * 80ms) forwards;
   }
-  html.js .hero-portrait {
-    animation: portrait-grow var(--duration-intro) var(--ease-out) var(--portrait-delay, 650ms) forwards;
+  /* Transform only: the portrait is a possible LCP element and stays painted. */
+  html.js:not(.intro-seen) .hero-card {
+    animation: card-rise 1100ms var(--ease-out) 600ms both;
   }
-  html.js.intro-seen .hero-portrait {
-    --portrait-delay: 0ms;
+  html.js .hero-action {
+    animation: pop-in 450ms var(--ease-out) calc(var(--action-delay, 1200ms) + var(--i) * 90ms) both;
+  }
+  html.js.intro-seen .hero-action {
+    --action-delay: 200ms;
   }
 }
-/* Hero fits the first viewport on every device (no scroll needed to see image, text and CTAs). */
+/* ------------------------------------------------ stage lighting (D-063): inner page heroes
+ */
+/* Light from above, pooled on the floor. */
+.stage-beam {
+  position: absolute;
+  top: -12%;
+  right: 2%;
+  width: min(62rem, 78%);
+  height: 120%;
+  filter: blur(42px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+/* Shape on the child, blur on the parent, so the cone of light has soft edges. */
+.stage-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-pink-300) 60%, transparent), color-mix(in oklab, var(--color-pink-300) 12%, transparent) 60%, transparent 85%);
+  clip-path: polygon(44% 0, 60% 0, 96% 100%, 8% 100%);
+}
+.stage-floor {
+  position: absolute;
+  inset: auto 0 -30% 20%;
+  height: 60%;
+  background: radial-gradient(50% 45% at 60% 50%, color-mix(in oklab, var(--color-pink-500) 38%, transparent), transparent 70%);
+  pointer-events: none;
+}
+/* Grain on the inner stage is a pseudo-element: a blended layer element above the text misleads contrast checkers. */
+.stage-grain,
+.page-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px solid var(--color-pink-300);
+  opacity: 0;
+}
+
+/* ------------------------------------------------ the frame (D-066)
+ * The site sits on a white canvas inside a blush frame with rounded inner corners. One fixed layer, no blur:
+ * a rounded box whose huge spread shadow paints the frame. Content is padded so nothing hides beneath it.
+ */
+.site-canvas {
+  padding: var(--frame);
+}
+.site-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+}
+.site-frame::before {
+  content: "";
+  position: absolute;
+  inset: var(--frame);
+  border-radius: var(--frame-radius);
+  box-shadow: 0 0 0 100vmax var(--color-pink-100);
+}
+@media print {
+  .site-frame {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------ hero: hello, I'm Thelma (D-066)
+ * Name, portrait card, what she stands for. Phones: name, portrait, button in the first screen; the rest follows.
+ */
 .hero {
-  height: calc(100svh - var(--header-h));
-  min-height: 34rem;
-  max-height: 68rem;
+  --hero-h: calc(100svh - var(--header-h) - 2 * var(--frame));
+  display: flex;
+  align-items: center;
+  min-height: var(--hero-h);
+  padding-block: clamp(0.75rem, 0.25rem + 2vw, 2.5rem);
 }
-.hero > div {
-  grid-template-rows: auto minmax(7rem, 1fr);
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(30rem 24rem at 50% 42%, color-mix(in oklab, var(--color-pink-100) 95%, transparent), transparent 70%),
+    radial-gradient(40rem 20rem at 85% 100%, color-mix(in oklab, var(--color-pink-50) 90%, transparent), transparent 70%);
 }
-.hero-title {
-  /* Bound by width (3 lines must fit across) and by height (text block must leave room for the portrait). */
-  font-size: clamp(2.5rem, min(14.4vw, calc((100svh - 22rem) / 3.1)), 3.6rem);
+.hero-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+.hero-left {
+  display: contents;
+}
+.hero-intro {
+  order: 1;
+}
+.hero-card {
+  order: 2;
+}
+.hero-cta {
+  order: 3;
+}
+.hero-copy {
+  order: 4;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.hero-right {
+  order: 5;
+  margin-top: 2rem;
+}
+.hero-name {
+  font-size: clamp(2.6rem, 1.2rem + 6.4vw, 4rem);
+  font-weight: 600;
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.05em;
 }
-/* Short phones (for example 360x640): tighten type so the portrait still shows above the fold. */
-@media (max-width: 63.99rem) and (max-height: 44rem) {
-  .hero-title {
-    font-size: clamp(2.25rem, 12.4vw, 2.75rem);
-  }
-  .hero .text-body {
-    font-size: 0.9375rem;
-    line-height: 1.5;
-  }
+.hero-surname {
+  padding-right: 0.06em;
+  font-size: 1.14em;
+  line-height: 1;
+  background: linear-gradient(100deg, var(--color-pink-500), var(--color-burgundy-500) 80%);
+  background-clip: text;
+  color: transparent;
+}
+.hero-card {
+  padding: 0.5rem 0.5rem 0.25rem;
+  border-radius: 2rem;
+  background: var(--color-white);
+  box-shadow:
+    0 1px 2px rgb(17 17 19 / 0.04),
+    0 30px 60px -30px rgb(63 11 28 / 0.35);
+}
+.hero-portrait {
+  height: clamp(12rem, calc(var(--hero-h) - 18.5rem), 40rem);
+  border-radius: 1.5rem;
+  background: var(--color-pink-100);
+}
+.hero-action {
+  background: color-mix(in oklab, var(--color-white) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-white) 75%, transparent);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: 0 8px 18px -8px rgb(63 11 28 / 0.4);
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+.hero-action:hover {
+  transform: scale(1.08);
+  background: var(--color-white);
+}
+.hero-tagline {
+  font-size: clamp(2rem, 1.3rem + 2vw, 3rem);
+  text-wrap: balance;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.hero-tagline .serif-em {
+  display: block;
+  font-size: 1.12em;
+  line-height: 1.05;
+  color: var(--color-burgundy-700);
 }
 @media (min-width: 64rem) {
   .hero {
+    height: var(--hero-h);
     min-height: 36rem;
+    max-height: 60rem;
   }
-  .hero > div {
-    grid-template-rows: minmax(0, 1fr);
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 3.5vw, 4.5rem);
   }
-  .hero-title {
-    /* Width bound: "When Thelma" (about 5.6em) must fit the 7-column text column on one line. */
-    font-size: clamp(3.5rem, min(calc(min(100vw, 86rem) * 0.088), calc((100svh - 27rem) / 2.85)), 10rem);
-    line-height: 0.92;
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .hero-right {
+    margin-top: 0;
+  }
+  .hero-copy {
+    order: 2;
+  }
+  .hero-name {
+    font-size: clamp(4rem, 6.2vw, 6.5rem);
+  }
+  .hero-surname {
+    display: block;
+  }
+  .hero-portrait {
+    height: min(36rem, calc(var(--hero-h) - 8.5rem));
+  }
+  .hero-copy {
+    font-size: var(--text-lead);
   }
 }
 .hero-line {
@@ -252,6 +434,74 @@
 }
 .hero-line > span {
   display: inline-block;
+}
+
+/* The one orchestrated moment: lights come up, the words land, she rises, "done." is written. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .stage-beam {
+    animation: beam-up 1400ms var(--ease-out) 300ms both;
+  }
+  html.js.intro-seen .stage-beam {
+    animation-delay: 0ms;
+  }
+  .seal-text {
+    animation: seal-turn 28s linear infinite;
+  }
+  .wave > span {
+    transform-origin: center;
+    animation: wave 1.1s ease-in-out calc(var(--b) * -0.18s) infinite alternate;
+  }
+  .live-dot::after {
+    animation: live-ping 2.2s var(--ease-out) infinite;
+  }
+}
+@keyframes card-rise {
+  from {
+    transform: translate3d(0, 2.5rem, 0) rotate(-1.5deg);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes beam-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6%, 0) scaleY(0.8);
+  }
+}
+@keyframes write-in {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes seal-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wave {
+  0% {
+    transform: scaleY(0.3);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes live-ping {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
 }
 
 @keyframes curtain-lift {
@@ -289,10 +539,12 @@
 }
 @keyframes portrait-grow {
   0% {
-    clip-path: inset(18% 22% 18% 22% round 999px);
+    clip-path: inset(100% 0 0 0 round 999px 999px 0 0);
+    transform: translate3d(0, 6%, 0);
   }
   100% {
-    clip-path: inset(0 0 0 0 round var(--radius-media));
+    clip-path: inset(0 0 0 0 round 999px 999px 0 0);
+    transform: none;
   }
 }
 
@@ -300,6 +552,138 @@
 @media (prefers-reduced-motion: no-preference) {
   html.js .intro-rise {
     animation: fade-up var(--duration-reveal) var(--ease-out) 120ms both;
+  }
+}
+
+/* ------------------------------------------------- inner stages (D-063) */
+.page-stage-wrap {
+  padding: 0 clamp(0.5rem, 0.2rem + 1.2vw, 1.5rem) clamp(3rem, 1.5rem + 5vw, 7rem);
+}
+.page-stage {
+  border-radius: clamp(1.25rem, 0.8rem + 1.6vw, 2rem);
+  isolation: isolate;
+}
+.page-stage-grid {
+  padding: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) clamp(1.25rem, 0.4rem + 4vw, 4.5rem);
+}
+.page-stage-grid:has(.stage-arch) {
+  padding-bottom: 0;
+}
+@media (min-width: 64rem) {
+  .page-stage-grid {
+    min-height: min(46rem, calc(100svh - var(--header-h) - 1.5rem));
+  }
+}
+.stage-arch {
+  border-radius: 999px 999px 0 0;
+}
+.glass-chip {
+  background: color-mix(in oklab, var(--color-burgundy-900) 45%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-white) 20%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Cue cards: a swipeable row on phones, a loose hand-held fan on desktop. */
+.cue-fan {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(1.25rem, 0.4rem + 4vw, 4.5rem);
+  margin-inline: calc(-1 * clamp(1.25rem, 0.4rem + 4vw, 4.5rem));
+  padding: 0.5rem clamp(1.25rem, 0.4rem + 4vw, 4.5rem) 1rem;
+  scrollbar-width: none;
+}
+.cue-fan::-webkit-scrollbar {
+  display: none;
+}
+.cue {
+  flex: 0 0 min(78%, 20rem);
+  scroll-snap-align: start;
+  border-radius: 1.125rem;
+  background: var(--color-white);
+  padding: 1.125rem 1.375rem 1.25rem;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 24px 48px -20px rgb(0 0 0 / 0.55),
+    0 2px 6px rgb(0 0 0 / 0.12);
+}
+.cue-num {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--color-pink-500);
+}
+@media (min-width: 64rem) {
+  .cue-fan {
+    display: grid;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    max-width: 25rem;
+    margin-left: auto;
+  }
+  .cue {
+    margin-top: -0.9rem;
+    transform: translate3d(calc(var(--n) * 14px - 20px), 0, 0) rotate(calc((var(--n) - (var(--count) - 1) / 2) * 2.6deg));
+    transition: transform var(--duration-standard) var(--ease-out);
+  }
+  .cue:first-child {
+    margin-top: 0;
+  }
+  .cue:hover {
+    transform: translate3d(calc(var(--n) * 14px - 32px), -4px, 0) rotate(0deg);
+    z-index: 2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .page-stage .stage-beam {
+    animation: beam-up 1400ms var(--ease-out) 100ms both;
+  }
+  html.js .cue {
+    animation: cue-deal 900ms var(--ease-out) calc(350ms + var(--n) * 110ms) both;
+  }
+  html.js .stage-arch {
+    animation: portrait-grow var(--duration-intro) var(--ease-out) 150ms both;
+  }
+  html.js .hero-arch-frame {
+    animation: arch-unveil var(--duration-intro) var(--ease-out) 150ms both;
+  }
+  html.js .hero-arch-dot {
+    animation:
+      chip-rise var(--duration-reveal) var(--ease-out) 900ms both,
+      dot-float 6s ease-in-out 1.7s infinite alternate;
+  }
+}
+@keyframes cue-deal {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    rotate: 6deg;
+  }
+}
+@keyframes arch-unveil {
+  0% {
+    clip-path: inset(30% 12% 0 12% round 999px 999px 24px 24px);
+    transform: translate3d(0, 24px, 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round 999px 999px 24px 24px);
+    transform: none;
+  }
+}
+@keyframes chip-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dot-float {
+  to {
+    transform: translate3d(0, -10px, 0);
   }
 }
 
@@ -482,4 +866,384 @@ html.lenis body {
   .cursor-dot {
     display: none !important;
   }
+}
+
+/* ------------------------------------------------------- video poster */
+.video-facade-img {
+  transition: transform var(--duration-reveal) var(--ease-out);
+}
+.video-play {
+  transition: transform var(--duration-standard) var(--ease-out);
+}
+.video-facade:focus-visible {
+  outline: 3px solid var(--color-pink-300);
+  outline-offset: -6px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .video-facade:hover .video-facade-img {
+    transform: scale(1.03);
+  }
+  .video-facade:hover .video-play {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .video-play-ring {
+    animation: ring-pulse 2.4s var(--ease-out) infinite;
+  }
+}
+@keyframes ring-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* ------------------------------------------------ business cards (D-063) */
+/* The word fills the art's width (Instrument Serif italic averages about 0.42em a letter) and sinks below the edge. */
+.biz-art {
+  container-type: inline-size;
+}
+/* Decorative: drawn as generated content so it is not read as text. */
+.biz-word::before {
+  content: attr(data-word);
+}
+.biz-word {
+  left: 0.12em;
+  bottom: -0.22em;
+  font-size: min(11rem, calc(92cqi / (var(--chars, 8) * 0.42)));
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+  transition: transform var(--duration-reveal) var(--ease-out);
+}
+.biz-ring {
+  width: 70%;
+  aspect-ratio: 1;
+  right: -12%;
+  top: calc(-10% + var(--k) * 3%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  li:hover > div > div > .biz-word {
+    transform: translate3d(-6%, 0, 0);
+  }
+}
+
+/* ------------------------------------------------- admin glass (D-064)
+ * Real blur only where content scrolls underneath (bars, dock, sheets, banners). Panels sit on a still,
+ * smooth light, so they use translucent white without a backdrop filter: the same look, far cheaper on phones.
+ */
+.admin-app {
+  background: var(--color-porcelain);
+  isolation: isolate;
+}
+.admin-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 32rem at 8% -8%, color-mix(in oklab, var(--color-pink-100) 95%, transparent), transparent 70%),
+    radial-gradient(38rem 30rem at 100% 0%, color-mix(in oklab, var(--color-pink-300) 32%, transparent), transparent 70%),
+    radial-gradient(56rem 44rem at 55% 115%, color-mix(in oklab, var(--color-burgundy-500) 13%, transparent), transparent 70%),
+    var(--color-porcelain);
+}
+.admin-bar {
+  background: color-mix(in oklab, var(--color-white) 45%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-white) 70%, transparent);
+}
+.admin-app .bg-white.shadow-panel,
+.glass-rail,
+.glass-button,
+.segmented,
+.qa-tile {
+  background: color-mix(in oklab, var(--color-white) 64%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-white) 85%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 90%, transparent),
+    0 1px 2px rgb(17 17 19 / 0.04),
+    0 14px 34px -18px rgb(63 11 28 / 0.22);
+}
+.segmented {
+  background: color-mix(in oklab, var(--color-grey-950) 5%, transparent);
+  border-color: transparent;
+  box-shadow: inset 0 1px 2px rgb(17 17 19 / 0.05);
+}
+.glass-dock,
+.glass-sheet {
+  background: color-mix(in oklab, var(--color-white) 72%, transparent);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid color-mix(in oklab, var(--color-white) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-white) 95%, transparent),
+    0 20px 50px -20px rgb(63 11 28 / 0.35),
+    0 2px 8px rgb(17 17 19 / 0.06);
+}
+.qa-tile:hover {
+  background: color-mix(in oklab, var(--color-white) 88%, transparent);
+}
+.tab-thumb {
+  transition: transform 200ms var(--ease-out);
+}
+/* Quick actions: a bottom sheet on phones, a centred palette from 640 px. */
+.qa-dialog {
+  inset: auto 0 0;
+  max-height: 88svh;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
+}
+@media (min-width: 640px) {
+  .qa-dialog {
+    inset: 0;
+    max-height: min(88svh, 44rem);
+  }
+}
+.qa-dialog::backdrop {
+  background: rgb(63 11 28 / 0.28);
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qa-dialog[open] {
+    animation: sheet-up 200ms var(--ease-out);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translate3d(0, 24px, 0);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------- art: light on a stage (D-063)
+ * Placeholder imagery drawn with gradients only. Soft edges come from the gradient stops, not from blur.
+ */
+.art {
+  background:
+    radial-gradient(120% 80% at 50% 0%, transparent 55%, color-mix(in oklab, var(--art-deep) 55%, transparent)),
+    var(--art-bg);
+  isolation: isolate;
+}
+.art > span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Spotlight: a cone from above, falling on a pool of light. */
+.art-arch .art-light {
+  background: conic-gradient(
+    from 180deg at 50% -6%,
+    transparent 158deg,
+    color-mix(in oklab, var(--art-light) 70%, transparent) 172deg,
+    color-mix(in oklab, var(--art-light) 85%, transparent) 180deg,
+    color-mix(in oklab, var(--art-light) 70%, transparent) 188deg,
+    transparent 202deg
+  );
+  mask-image: linear-gradient(to bottom, #000 20%, transparent 92%);
+}
+.art-arch .art-floor {
+  background: radial-gradient(38% 9% at 50% 84%, color-mix(in oklab, var(--art-floor) 80%, transparent), transparent 100%);
+}
+/* Bloom: a stage light seen head on, over a thin horizon. */
+.art-orb .art-light {
+  background:
+    radial-gradient(closest-side at 62% 40%, var(--art-light), color-mix(in oklab, var(--art-light) 45%, transparent) 38%, transparent 100%),
+    radial-gradient(60% 40% at 62% 40%, color-mix(in oklab, var(--art-floor) 30%, transparent), transparent);
+}
+.art-orb .art-floor {
+  background: linear-gradient(to bottom, transparent calc(80% - 0.5px), color-mix(in oklab, var(--art-floor) 70%, transparent) 80%, transparent calc(80% + 1px));
+}
+/* Curtain: soft vertical folds, lit from below. */
+.art-bands .art-light {
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--art-deep) 70%, transparent) 0,
+    color-mix(in oklab, var(--art-light) 26%, transparent) 4.5%,
+    color-mix(in oklab, var(--art-deep) 70%, transparent) 9%
+  );
+  mask-image: linear-gradient(to bottom, #000, color-mix(in oklab, #000 60%, transparent) 70%, #000);
+}
+.art-bands .art-floor {
+  background: radial-gradient(70% 30% at 50% 108%, color-mix(in oklab, var(--art-floor) 85%, transparent), transparent);
+}
+
+/* ------------------------------------------------- Vision Board Picnic (D-065)
+ * The flyer pinned on a gingham picnic blanket. The blanket tilts away like ground; one pin-drop on load.
+ */
+.picnic-hero {
+  --blanket: clamp(6rem, 3rem + 9vw, 11rem);
+  background:
+    radial-gradient(48rem 26rem at 82% 8%, color-mix(in oklab, var(--color-pink-100) 85%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--color-white), var(--color-pink-50));
+}
+.picnic-title {
+  font-size: clamp(3.25rem, 1.6rem + 6.4vw, 7rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+.picnic-em {
+  display: block;
+  width: fit-content;
+  padding-right: 0.08em;
+  font-size: 1.5em;
+  line-height: 0.95;
+  background: linear-gradient(100deg, var(--color-pink-500), var(--color-burgundy-500) 85%);
+  background-clip: text;
+  color: transparent;
+}
+.picnic-blanket {
+  position: absolute;
+  inset: auto -6% 0;
+  height: var(--blanket);
+  transform: perspective(700px) rotateX(24deg);
+  transform-origin: bottom;
+  background-color: var(--color-white);
+  background-image:
+    linear-gradient(90deg, color-mix(in oklab, var(--color-pink-500) 42%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in oklab, var(--color-pink-500) 42%, transparent) 50%, transparent 50%);
+  background-size: 2.25rem 2.25rem;
+  box-shadow: 0 -18px 30px -18px rgb(63 11 28 / 0.25);
+}
+.picnic-poster {
+  position: relative;
+  width: min(28rem, 80vw);
+  margin-bottom: calc(var(--blanket) * 0.42);
+  padding: 0.625rem;
+  rotate: 2.5deg;
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow:
+    0 2px 6px rgb(17 17 19 / 0.08),
+    0 40px 70px -28px rgb(63 11 28 / 0.5);
+}
+.picnic-tape {
+  position: absolute;
+  z-index: 1;
+  top: -0.9rem;
+  width: 7rem;
+  height: 1.85rem;
+  background: color-mix(in oklab, var(--color-pink-300) 55%, transparent);
+  clip-path: polygon(2% 0, 98% 0, 100% 25%, 97% 50%, 100% 75%, 98% 100%, 2% 100%, 0 75%, 3% 50%, 0 25%);
+}
+.picnic-tape-l {
+  left: -2rem;
+  rotate: -34deg;
+}
+.picnic-tape-r {
+  right: -2rem;
+  rotate: 30deg;
+}
+.picnic-note {
+  position: relative;
+  padding: 0.75rem 1rem 0.8rem;
+  rotate: var(--r, 0deg);
+  border-radius: var(--radius-input);
+  background: var(--color-white);
+  box-shadow: var(--shadow-overlay);
+}
+/* A pin: pink head, soft shadow. */
+.picnic-note::before {
+  content: "";
+  position: absolute;
+  top: -0.35rem;
+  left: 50%;
+  width: 0.75rem;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, var(--color-pink-300), var(--color-pink-500) 60%, var(--color-burgundy-500));
+  box-shadow: 0 2px 3px rgb(63 11 28 / 0.35);
+}
+.picnic-steps {
+  counter-reset: step;
+  display: grid;
+  gap: 1.75rem;
+}
+.picnic-steps > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  column-gap: 1rem;
+}
+.picnic-steps > li > * {
+  grid-column: 2;
+}
+.picnic-steps > li::before {
+  content: counter(step);
+  grid-row: 1 / span 2;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 3rem;
+  line-height: 0.8;
+  color: var(--color-pink-500);
+}
+.picnic-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(28rem 16rem at 100% 0%, color-mix(in oklab, var(--color-pink-500) 35%, transparent), transparent 70%),
+    linear-gradient(135deg, var(--color-burgundy-700), var(--color-burgundy-900));
+  box-shadow: 0 30px 60px -30px rgb(63 11 28 / 0.6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .picnic-poster {
+    animation: poster-pin 900ms var(--ease-out) 150ms both;
+  }
+  html.js .picnic-note {
+    animation: cue-deal 800ms var(--ease-out) calc(350ms + var(--n) * 90ms) both;
+  }
+}
+@keyframes poster-pin {
+  from {
+    opacity: 0;
+    translate: 0 -56px;
+    scale: 1.05;
+  }
+}
+.picnic-feature-strip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.75rem;
+  background-color: var(--color-white);
+  background-image:
+    linear-gradient(90deg, color-mix(in oklab, var(--color-pink-500) 42%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in oklab, var(--color-pink-500) 42%, transparent) 50%, transparent 50%);
+  background-size: 0.75rem 0.75rem;
+}
+.picnic-tape-mini {
+  top: -0.6rem;
+  left: 50%;
+  width: 4rem;
+  height: 1.1rem;
+  translate: -50% 0;
+  rotate: 3deg;
+}
+
+/* ------------------------------------------------- home intro tiles (D-066) */
+.intro-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: var(--color-pink-100);
+  box-shadow: 0 24px 50px -28px rgb(63 11 28 / 0.35);
+}
+.intro-tile:nth-child(2) {
+  translate: 0 2rem;
+}
+.intro-tile-label {
+  position: absolute;
+  inset: auto 0.75rem 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--color-white) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-white) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(170%);
 }

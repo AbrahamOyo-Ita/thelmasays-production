@@ -38,7 +38,7 @@ export default function AboutPage() {
         <div className="container-x grid-12 gap-y-12">
           <div className="col-span-12 md:col-span-6">
             <div data-image-reveal className="aspect-[4/5] overflow-hidden rounded-media">
-              <PortraitSlot name="about-1" alt="Portrait of Thelma Benson" tint="pink" variant="arch" />
+              <PortraitSlot name="about-1" fallback="hero" alt="Portrait of Thelma Benson" tint="pink" variant="arch" focus="50% 20%" />
             </div>
           </div>
           <div className="col-span-12 flex flex-col justify-end md:col-span-5 md:col-start-8">

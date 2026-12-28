@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Field, Input } from "@/components/ui/field";
 import { StatusBadge } from "@/components/ui/labels";
 import { formatNaira } from "@/lib/money";
@@ -34,24 +35,6 @@ async function shrink(file: File): Promise<Blob> {
   } catch {
     return file;
   }
-}
-
-function Copy({ value, label }: { value: string; label: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        await navigator.clipboard?.writeText(value).catch(() => {});
-        setDone(true);
-        setTimeout(() => setDone(false), 2000);
-      }}
-      className="min-h-11 shrink-0 rounded-pill bg-white px-4 text-small font-semibold text-burgundy-700 shadow-panel transition-colors duration-[200ms] hover:bg-pink-50"
-    >
-      <span aria-hidden="true">{done ? "Copied" : "Copy"}</span>
-      <span className="sr-only">{done ? `${label} copied` : `Copy ${label}`}</span>
-    </button>
-  );
 }
 
 export function PayByTransfer({
@@ -184,7 +167,7 @@ export function PayByTransfer({
                   <p className="text-micro text-grey-700">Amount</p>
                   <p className="tabular text-[1.75rem] leading-none font-semibold">{formatNaira(due)}</p>
                 </div>
-                <Copy value={plainNaira} label="amount" />
+                <CopyButton value={plainNaira} label="amount" />
               </div>
               {accounts.length === 0 ? (
                 <p className="mt-4 rounded-card bg-warning-50 p-4 text-small text-warning-700">Our bank details are not set up here yet. Message us on WhatsApp and we will send them.</p>
@@ -195,7 +178,7 @@ export function PayByTransfer({
                       <p className="text-micro text-grey-500">{a.bank}</p>
                       <div className="mt-1 flex items-center justify-between gap-3">
                         <p className="tabular text-[1.375rem] font-semibold tracking-[0.04em]">{a.number}</p>
-                        <Copy value={a.number} label="account number" />
+                        <CopyButton value={a.number} label="account number" />
                       </div>
                       <p className="mt-1 text-small text-grey-700">{a.name}</p>
                     </li>
@@ -207,7 +190,7 @@ export function PayByTransfer({
                   <p className="text-micro text-grey-500">Put this in the narration</p>
                   <p className="tabular font-semibold">{number}</p>
                 </div>
-                <Copy value={number} label="invoice number" />
+                <CopyButton value={number} label="invoice number" />
               </div>
               <Button size="lg" className="mt-6 w-full" onClick={() => setStep("upload")} disabled={accounts.length === 0}>
                 I have sent the money

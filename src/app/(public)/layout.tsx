@@ -12,11 +12,14 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <JsonLd data={[ld.organization(), ld.website()]} />
-      <Header />
-      <main id="main" tabIndex={-1} className="outline-none">
-        {children}
-      </main>
-      <Footer />
+      <div className="site-canvas">
+        <Header />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <Footer />
+      </div>
+      <div aria-hidden="true" className="site-frame" />
       <AnnouncementBar />
       <RevealObserver />
       <SmoothScroll />

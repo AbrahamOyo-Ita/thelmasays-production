@@ -1,32 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Geist, Instrument_Serif } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Upright Fraunces carries the hero headline: the only display face we preload (D-006).
-const fraunces = Fraunces({
+// Geist carries headlines, interface and body: one clean sans for the whole platform (D-062).
+const geist = Geist({
   subsets: ["latin"],
-  style: "normal",
-  axes: ["opsz"],
   display: "swap",
-  variable: "--font-fraunces",
+  variable: "--font-geist",
   preload: true,
 });
 
-// Italic emphasis words load on demand; swap keeps text visible meanwhile.
-const frauncesItalic = Fraunces({
+// Instrument Serif italic is the accent voice only: the pink and burgundy words. Preloaded because the hero uses it.
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  style: "italic",
-  axes: ["opsz"],
+  weight: "400",
+  style: ["italic", "normal"],
   display: "swap",
-  variable: "--font-fraunces-italic",
-  preload: false,
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-manrope",
+  variable: "--font-instrument-serif",
   preload: true,
 });
 
@@ -54,7 +45,7 @@ const prePaint = `(function(d){d.classList.add('js');try{if(sessionStorage.getIt
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG" className={`${fraunces.variable} ${frauncesItalic.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="en-NG" className={`${geist.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: prePaint }} />
       </head>

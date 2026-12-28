@@ -98,7 +98,7 @@ select lives_ok(format('select crm.fn_enquiry_transition(%L, ''won'')', tests.id
 select tests.reset_role();
 select is((select count(*)::int from core.domain_events where type = 'enquiry.won' and aggregate_id = tests.id('e1')), 1,
   'won emits enquiry.won for the unit module');
-select is((select count(*)::int from core.domain_events where payload::text ilike '%ada%'), 0, 'no event payload contains the name or email');
+select is((select count(*)::int from core.domain_events where payload::text ~* '\yada\y'), 0, 'no event payload contains the name or email');
 
 -- customer portal: link by verified sign-in, then see own records only
 select tests.act_as(tests.id('ada_user'));

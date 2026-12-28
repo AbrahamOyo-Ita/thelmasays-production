@@ -31,7 +31,7 @@ test("hero headline is in server HTML and visible without JavaScript", async ({ 
   const page = await ctx.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("When Thelma");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Thelma Benson");
   await expect(page.locator(".intro-curtain")).toBeHidden();
   await ctx.close();
 });

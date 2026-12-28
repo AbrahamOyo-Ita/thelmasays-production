@@ -40,7 +40,14 @@ export default async function TrainingPage() {
   return (
     <>
       <JsonLd data={ld.breadcrumbs([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: "Training", path: "/services/training" }])} />
-      <PageHero index="03" label="Training" title={["Learn it ", { em: "properly." }]} intro="Cohorts with real dates, a fixed number of seats and a certificate you can verify." />
+      <PageHero index="03" label="Training" title={["Learn it ", { em: "properly." }]} intro="Cohorts with real dates, a fixed number of seats and a certificate you can verify."
+        cuesTitle="Every cohort has"
+        cues={[
+          { title: "Real dates", line: "Start and end dates are fixed before you register." },
+          { title: "A fixed number of seats", line: "When a cohort is full, you can join the waitlist." },
+          { title: "A certificate you can verify", line: "Employers check it by number at /verify." },
+        ]}
+      />
 
       <section aria-labelledby="cohorts-title" className="container-x pb-[var(--section-y)]">
         <div className="flex flex-wrap items-center justify-between gap-3">

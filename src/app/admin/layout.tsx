@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   icons: { apple: "/admin/icons/icon-192.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#FFFFFF", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#FAF8F9", viewportFit: "cover" };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (

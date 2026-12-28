@@ -1,5 +1,23 @@
 # Changelog
 
+## A modern, feminine look and the Vision Board Picnic (28 Dec 2026)
+
+- D-066: the site sits in a blush frame. New home hero ("Hello, I'm Thelma *Benson*", portrait card with quick links, her line and proof), a two-tone intro with two image tiles, a calmer proof row and a centred numbers band. Buttons are pills with a round arrow badge.
+- D-062: Geist for headings and text, Instrument Serif italic only for accent words. No tracked capitals in labels.
+- D-063: inner pages open on a lit stage with her portrait or cue cards; business cards carry their kind in the serif accent; placeholder art is light on a stage. About shows her headshot until its own portrait arrives.
+- D-064: admin glass. Quick actions (+ or Cmd/Ctrl+K), glass alert banners, a sliding tab thumb, app icon shortcuts. Fixed: blur never rendered because the CSS build dropped the standard `backdrop-filter` line.
+- D-065, EVT-010: `/herhaven/vision-board-picnic`, with copyable Ecobank details and the standard ticket checkout. Migration 20261228000000, pgTAP 026 (11). Events without a set start time show "time to be announced". Picnic featured on Home and HerHaven.
+- Tests: `eventWhen` unit tests; two pgTAP checks no longer trip on random hex IDs or seeded deliveries.
+
+## Polish, security headers and rate limits (27 Dec 2026)
+
+- D-061: inner pages (Crystal Clean, Services, Training, HerHaven, Conference, Contact, Work with Thelma) open with the brand arch; sign-in screens show Thelma's portrait in the arch; the home page video is a branded poster that loads YouTube only on play; the footer links each business to its next step; the press kit card and Crystal Clean service area band are restyled.
+- Fixed: About showed "Portrait slot: /images/thelma/about-1.jpg" to visitors while photos are pending. The live site now shows only the artwork.
+- Fixed: the event door scanner could not open the camera because Permissions-Policy turned it off site-wide.
+- D-059: Content Security Policy and Cross-Origin-Opener-Policy on every route.
+- D-060, SEC-09: public forms limited to 5 a minute and 20 an hour per address. Migration 20261227000000, pgTAP 025 (12), unit and concurrency tests.
+- Local Playwright runs use 3 workers (`PW_WORKERS` to change) so the suite does not time out on smaller machines.
+
 ## Pages from blocks (21 Dec 2026)
 
 - WEB-001, D-052: build new pages in Admin, Content, Pages from ten blocks (hero, text, image, cards, call to action, FAQ, testimonials, stats, form, events). Publishers publish numbered versions; drafts never show.

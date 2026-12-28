@@ -17,16 +17,27 @@ The order to follow once the production Supabase project exists. Details for eac
 - [ ] Paystack secret key entered by the owner, webhook URL `https://<domain>/api/webhooks/paystack` set in Paystack
 - [ ] Resend domain verified (SPF, DKIM), `EMAIL_FROM` on that domain
 
+## 2a. Domain
+- [ ] Vercel, Project, Settings, Domains: add `thelmasays.com` and `www.thelmasays.com` (redirect www to the apex, or the reverse; pick one)
+- [ ] At the domain registrar, add the DNS records Vercel shows (an A record for the apex, a CNAME for www). HTTPS is issued automatically
+- [ ] Set `NEXT_PUBLIC_SITE_URL=https://thelmasays.com` (no trailing slash) and redeploy, so emails, pay links and the sitemap use the domain
+- [ ] Supabase, Authentication, URL configuration: Site URL and redirect URLs on the new domain (SUPABASE-SETUP)
+- [ ] Paystack webhook URL updated to the domain
+- [ ] Resend: add the domain, copy its SPF, DKIM and return-path records to the registrar, wait for Verified, then set `EMAIL_FROM`
+- [ ] Rate limits (D-060) read the visitor address from `x-real-ip`, which Vercel sets. If the site is ever served through another proxy or CDN in front of Vercel, make sure that proxy overwrites `x-real-ip` and `x-forwarded-for`
+
 ## 3. People
 - [ ] First owner account (SUPABASE-SETUP "First owner account"), two-step sign-in on
 - [ ] Invite staff from `/admin/settings`: business managers, content editor and publisher, events and door staff
-- [ ] Owner sets the bank account shown on pay pages (`/admin/settings/bank-accounts`)
+- [ ] Owner sets the bank account shown on pay pages (`/admin/settings/bank-accounts`). HerHaven events already use the ThelmaSays Productions Ecobank account (Q21)
 
 ## 4. Content
 - [ ] Thelma's approved bio, portraits (`public/images/thelma/`), unit logos, service descriptions
 - [ ] Policies reviewed by a Nigerian lawyer, then linked in the footer
 - [ ] First articles written in `/admin/content` and published
 - [ ] Real events, ticket types and HerHaven programmes created; the demo ones never exist in production
+- [ ] Vision Board Picnic (D-065): the migration creates it, published, with the ThelmaSays Productions Ecobank account. In Admin, Events, set its real start and end time and capacity (Q20), then open `/herhaven/vision-board-picnic` and check the page, a test registration and its pay link
+- [ ] Reprint or re-share the picnic flyer with a QR code pointing at `https://<domain>/herhaven/vision-board-picnic` (the current code does not scan)
 
 ## 5. Checks on the live URL
 - [ ] `GET /api/health` returns `{"status":"ok","db":"ok"}`
@@ -38,5 +49,5 @@ The order to follow once the production Supabase project exists. Details for eac
 - [ ] Uptime monitor on `/api/health` every 5 minutes
 
 ## 6. Code
-- [ ] Merge the Codex branches (Phase A Crystal Clean bookings, Phase B calendar and coaching) and run `pnpm ci`
+- [x] Merge the Codex branches (Phase A Crystal Clean bookings, Phase B calendar and coaching) and run `pnpm ci`
 - [ ] Rename `sprint-0/showcase` and push; Vercel production deploy from `main`

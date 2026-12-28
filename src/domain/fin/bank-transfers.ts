@@ -264,3 +264,18 @@ export async function listBankAccounts(actor: UserActor) {
 export async function saveBankAccount(actor: UserActor, a: { id: string | null; unitId: string | null; bank: string; name: string; number: string; active: boolean }) {
   await withTx(actor, (tx) => tx.query("select fin.fn_save_bank_account($1, $2, $3, $4, $5, $6)", [a.id, a.unitId, a.bank, a.name, a.number, a.active]));
 }
+
+/**
+ * The accounts a published event's invoices show (its business's own first, else the shared ones), for an event
+ * page that lists them before checkout (D-065). Account details only; read server-side with the service role.
+ */
+export async function publicAccountsForEvent(slug: string): Promise<{ bank: string; name: string; number: string }[]> {
+  if (!/^[a-z0-9-]{3,80}$/.test(slug)) return [];
+  return withTx({ kind: "service" }, async (tx) => {
+    const { rows } = await tx.query<{ a: { bank: string; name: string; number: string }[] | null }>(
+      "select fin.accounts_for_unit(e.business_unit_id) as a from evt.events e where e.slug = $1 and e.status = 'published'",
+      [slug],
+    );
+    return rows[0]?.a ?? [];
+  });
+}

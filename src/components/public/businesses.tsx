@@ -4,7 +4,6 @@ import { businesses as defaults, type Tint } from "@/content/demo";
 import { cn } from "@/lib/cn";
 import { SectionLabel } from "@/components/ui/labels";
 import { SplitWords } from "@/components/motion/split-words";
-import { AbstractArt } from "./abstract-art";
 
 const dark: Tint[] = ["burgundy", "wine"];
 const cardBg: Record<Tint, string> = {
@@ -15,7 +14,6 @@ const cardBg: Record<Tint, string> = {
   wine: "bg-burgundy-700",
   rose: "bg-pink-300",
 };
-const variants = ["arch", "orb", "bands"] as const;
 
 /**
  * Desktop (1024+, motion allowed): pinned horizontal scroll via GSAP ScrollTrigger, loaded lazily by PinnedRail.
@@ -30,7 +28,7 @@ export function Businesses({ items = defaults.map((b) => ({ ...b, price: "Reques
     <section id="businesses" aria-labelledby="biz-title" className="relative overflow-hidden bg-white py-[var(--section-y)] lg:flex lg:min-h-svh lg:flex-col lg:justify-center">
       <div className="container-x mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <SectionLabel index="01">Businesses</SectionLabel>
+          <SectionLabel>Her businesses</SectionLabel>
           <SplitWords as="h2" id="biz-title" className="mt-6 max-w-[14ch] text-h1 text-grey-950" parts={["One standard, ", { em: "many" }, " doors."]} />
         </div>
         <p className="max-w-sm text-grey-700" data-reveal>
@@ -58,17 +56,13 @@ export function Businesses({ items = defaults.map((b) => ({ ...b, price: "Reques
                 isDark ? "on-dark text-white" : "text-grey-950",
               )}
             >
-              <div className="flex flex-1 flex-col justify-between gap-10 p-7 md:p-10">
-                <div className="flex items-center justify-between">
-                  <span className={cn("eyebrow", isDark ? "text-pink-100" : "text-grey-700")}>{b.kind}</span>
-                  <span className={cn("tabular text-small", isDark ? "text-pink-300" : "text-burgundy-700")}>
-                    {String(i + 1).padStart(2, "0")} / {String(businesses.length).padStart(2, "0")}
-                  </span>
-                </div>
+              <div className="flex flex-1 flex-col justify-end gap-10 p-7 md:p-10">
                 <div>
                   <h3 className="text-h2">{b.name}</h3>
                   <p className={cn("mt-4 max-w-[30ch]", isDark ? "text-pink-100" : "text-grey-700")}>{b.line}</p>
-                  <p className={cn("tabular mt-4 text-small font-semibold", isDark ? "text-pink-300" : "text-burgundy-700")}>{b.price}</p>
+                  {b.price ? (
+                    <p className={cn("tabular mt-5 w-fit rounded-pill border px-3 py-1 text-small font-semibold", isDark ? "border-white/20 text-pink-100" : "border-burgundy-700/20 text-burgundy-700")}>{b.price}</p>
+                  ) : null}
                   <Link
                     href={b.cta.href}
                     className={cn(
@@ -82,8 +76,12 @@ export function Businesses({ items = defaults.map((b) => ({ ...b, price: "Reques
                   </Link>
                 </div>
               </div>
-              <div className="relative aspect-[5/4] lg:aspect-auto lg:w-[42%] motion-reduce:lg:aspect-[5/4] motion-reduce:lg:w-auto">
-                <AbstractArt tint={b.tint} variant={variants[i % 3]} className="transition-transform duration-[800ms] ease-out group-hover:scale-[1.03]" />
+              <div className="biz-art relative aspect-[16/9] lg:aspect-auto lg:w-[42%] motion-reduce:lg:aspect-[16/9] motion-reduce:lg:w-auto">
+                {/* Typographic art: the business's own word, set huge in the accent voice and cropped by the card. */}
+                <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+                  <span className={cn("biz-ring absolute rounded-full border", isDark ? "border-pink-300/30" : "border-burgundy-700/15")} style={{ ["--k" as string]: i }} />
+                  <span data-word={b.kind} style={{ ["--chars" as string]: b.kind.length }} className={cn("biz-word serif-em absolute", isDark ? "text-pink-300" : b.tint === "rose" ? "text-burgundy-700" : "text-pink-300")} />
+                </div>
               </div>
             </li>
           );

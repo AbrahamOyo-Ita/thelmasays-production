@@ -11,7 +11,7 @@ import { ticketByToken, ticketPath, type TicketView } from "@/domain/evt/tickets
 import { databaseConfigured } from "@/lib/db/server";
 import { demoAllowed } from "@/lib/demo";
 import { qrPath } from "@/lib/qr";
-import { formatDate, formatTime } from "@/lib/time";
+import { eventWhen, formatDate, formatTime } from "@/lib/time";
 
 // The token is the ticket. Never index it, never pass it on as a referrer.
 export const metadata: Metadata = { title: "Your ticket", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -54,7 +54,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
               {demo && <DemoLabel tone="dark" />}
             </div>
             <h1 id="ticket-title" className="mt-3 font-display text-[2rem] leading-[1.05] tracking-[-0.02em]">{t.event}</h1>
-            <p className="mt-3 text-pink-100">{formatDate(t.startsAt)}, {formatTime(t.startsAt)}</p>
+            <p className="mt-3 text-pink-100">{eventWhen(t.startsAt)}</p>
             {(t.venue || t.address) && <p className="text-pink-100">{[t.venue, t.address].filter(Boolean).join(", ")}</p>}
           </div>
           <div aria-hidden="true" className="relative h-0 border-t-2 border-dashed border-grey-200">
