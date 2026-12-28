@@ -18,8 +18,8 @@ export default function NotFound() {
           <p className="mt-8 max-w-[36rem] text-lead text-grey-700">The link may be old or mistyped. Start from one of these instead.</p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <ButtonLink href="/" size="lg" arrow>Go to the home page</ButtonLink>
-            <Link href="/work-with-thelma" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">Work with Thelma</Link>
-            <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">Contact us</Link>
+            <Link href="/work-with-thelma" className="link-soft">Work with Thelma</Link>
+            <Link href="/contact" className="link-soft">Contact us</Link>
           </div>
         </section>
       </main>

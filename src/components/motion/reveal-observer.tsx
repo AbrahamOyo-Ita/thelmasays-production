@@ -35,6 +35,8 @@ export function RevealObserver() {
       { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
     );
     targets.forEach((_, watched) => io.observe(watched));
+    // Tells the pre-paint script in app/layout.tsx that reveals are live, so it keeps the hidden start states.
+    document.documentElement.setAttribute("data-reveal-ready", "");
     return () => io.disconnect();
   }, [pathname]);
   return null;

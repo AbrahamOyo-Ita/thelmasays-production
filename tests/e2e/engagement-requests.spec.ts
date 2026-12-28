@@ -19,7 +19,7 @@ async function fillEvent(page: Page, kind: "compere" | "speaking") {
   }
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Your name").fill("Ada Obi");
-  await page.getByLabel("Email").fill("ada@example.test");
+  await page.getByLabel("Email", { exact: true }).fill("ada@example.test");
 }
 
 for (const kind of ["compere", "speaking"] as const) {

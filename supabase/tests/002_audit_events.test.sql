@@ -21,7 +21,8 @@ select tests.act_as(tests.id('owner'), 'aal2');
 select ok((select count(*)::int from audit.log) >= 1, 'owner reads the audit log');
 select tests.reset_role();
 
--- events
+-- events (start from an empty outbox: seed migrations such as D-065 leave deliveries of their own)
+delete from core.event_deliveries;
 select isnt(core.fn_emit_event('enquiry.created', 'enquiry', core.uuid_v7(), tests.unit('crystal-clean'), '{"reference":"CC-7K3Q9"}'),
   null, 'fn_emit_event writes an event');
 select throws_ok($$ select core.fn_emit_event('enquiry.created', 'enquiry', core.uuid_v7(), null, '{"email":"a@b.c"}') $$,

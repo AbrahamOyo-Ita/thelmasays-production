@@ -90,7 +90,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             transfers={inv.transfers}
             autoOpen={open === "1" && seat?.status !== "expired" && seat?.status !== "cancelled" && order?.status !== "expired" && order?.status !== "cancelled"}
           />
-          <a href={whatsappLink(`Hello ${inv.unitName}, I have a question about invoice ${inv.number}.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+          <a href={whatsappLink(`Hello ${inv.unitName}, I have a question about invoice ${inv.number}.`)} target="_blank" rel="noopener noreferrer" className="link-soft mt-6">
             Questions? Message us on WhatsApp
           </a>
           <p className="mt-4 text-small text-grey-500">This private link works until {formatDate(inv.linkExpiresAt)}. Do not share it.</p>

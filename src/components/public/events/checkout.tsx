@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import type { OrderResponse } from "@/domain/evt/order-schema";
@@ -31,6 +31,10 @@ export function Checkout({ eventId, eventName, types, eventLeft, accessCode, dem
   const [done, setDone] = useState<OrderResponse | null>(null);
   const key = useRef<string | null>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
+  // Focus after React has committed the success view (a next-frame focus raced the render under load).
+  useEffect(() => {
+    if (done) doneRef.current?.focus();
+  }, [done]);
 
   const chosen = types.filter((t) => (qty[t.id] ?? 0) > 0);
   const count = chosen.reduce((n, t) => n + qty[t.id]!, 0);
@@ -71,7 +75,6 @@ export function Checkout({ eventId, eventName, types, eventLeft, accessCode, dem
           return;
         }
         setDone(body);
-        requestAnimationFrame(() => doneRef.current?.focus());
         return;
       }
       setError(body.error?.message ?? "We could not reserve your tickets. Try again in a minute.");

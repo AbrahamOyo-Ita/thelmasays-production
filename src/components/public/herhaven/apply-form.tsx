@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import type { FormField } from "@/domain/ops/herhaven";
@@ -19,6 +19,10 @@ export function ApplyForm({ cohortId, title, form }: { cohortId: string; title: 
   const [done, setDone] = useState<Result | null>(null);
   const key = useRef<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Focus after React has committed the success view (a next-frame focus raced the render under load).
+  useEffect(() => {
+    if (done) headingRef.current?.focus();
+  }, [done]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,7 +35,6 @@ export function ApplyForm({ cohortId, title, form }: { cohortId: string; title: 
       const res = await fetch("/api/herhaven/applications", { method: "POST", body: new FormData(e.currentTarget), headers: { "Idempotency-Key": key.current } });
       if (res.ok) {
         setDone((await res.json()) as Result);
-        requestAnimationFrame(() => headingRef.current?.focus());
         return;
       }
       const body = (await res.json().catch(() => ({}))) as ErrorBody;
@@ -98,7 +101,7 @@ export function ApplyForm({ cohortId, title, form }: { cohortId: string; title: 
                   <Input id={id} name={`a:${q.id}`} type="date" required={q.required} {...describe} />
                 ) : q.kind === "file" ? (
                   <Input id={id} name={`f:${q.id}`} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required={q.required}
-                    className="py-3 file:mr-3 file:rounded-input file:border-0 file:bg-white file:px-3 file:py-1.5 file:font-semibold" {...describe} />
+                    className="py-3 file:mr-3 file:rounded-pill file:border-0 file:bg-white file:px-3 file:py-1.5 file:font-semibold" {...describe} />
                 ) : (
                   <Input id={id} name={`a:${q.id}`} maxLength={300} required={q.required} {...describe} />
                 )}

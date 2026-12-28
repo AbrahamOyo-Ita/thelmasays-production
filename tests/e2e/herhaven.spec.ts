@@ -20,7 +20,7 @@ test("HHV-001, HHV-002: HerHaven lists programmes and takes an application with 
   await expect(page.getByText("Enter your full name.")).toBeVisible();
 
   await page.getByLabel("Full name").fill("Demo Applicant");
-  await page.getByLabel("Email").fill("demo.applicant@example.com");
+  await page.getByLabel("Email", { exact: true }).fill("demo.applicant@example.com");
   await page.getByLabel("Why do you want a mentor now?").fill("To grow my business.");
   await page.getByLabel("Which area?").selectOption("Business");
   await page.getByRole("button", { name: "Send my application" }).click();

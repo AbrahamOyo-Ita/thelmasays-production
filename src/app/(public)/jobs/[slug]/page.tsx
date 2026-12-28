@@ -13,7 +13,12 @@ import { site } from "@/lib/site";
 import { ld, pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/time";
 
-export const dynamic = "force-dynamic";
+/** Served from cache, refreshed every 5 minutes like the jobs list (D-067). */
+export const revalidate = 300;
+/** No roles are built ahead: each one is rendered on its first visit, then cached. */
+export async function generateStaticParams() {
+  return [];
+}
 const load = cache((slug: string) => loadVacancy(slug));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -47,7 +52,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/jobs" className="inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">All jobs</Link>
+              <Link href="/jobs" className="link-soft">All jobs</Link>
               {demo && <DemoLabel />}
             </div>
             <h1 className="mt-4 font-display text-[2.5rem] leading-[1.04] tracking-[-0.025em] md:text-[3.75rem]">{v.title}</h1>
@@ -68,7 +73,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
                 <ApplyForm vacancyId={v.id} title={v.title} />
               </div>
             ) : (
-              <p className="rounded-media bg-porcelain p-8 text-grey-700">This role is no longer taking applications. <Link href="/jobs" className="font-semibold text-burgundy-700 underline underline-offset-4">See open roles</Link></p>
+              <p className="rounded-media bg-porcelain p-8 text-grey-700">This role is no longer taking applications. <Link href="/jobs" className="inline-link">See open roles</Link></p>
             )}
           </div>
         </div>

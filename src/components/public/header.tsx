@@ -2,19 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { primaryNav } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/button";
-import { Magnetic } from "@/components/motion/magnetic";
 import { Wordmark } from "./wordmark";
 
+/**
+ * D-067 pill nav. One floating glass capsule: wordmark, links, "Get in touch". A soft pink thumb rests on the
+ * current page and glides to whichever link is pointed at or focused (clip-path only, so it stays on the compositor).
+ * Phones: the capsule keeps the wordmark and a menu button; the menu drops down as a rounded card beneath it.
+ */
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const thumbRef = useRef<HTMLSpanElement>(null);
 
   // Close the menu on navigation (render-phase reset, no effect needed).
   const [prevPath, setPrevPath] = useState(pathname);
@@ -22,6 +28,43 @@ export function Header() {
     setPrevPath(pathname);
     setOpen(false);
   }
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  /** Moves the thumb onto a link, or hides it. `instant` skips the glide (first paint, resize). */
+  const moveThumb = useCallback((target: HTMLElement | null, instant = false) => {
+    const list = listRef.current;
+    const thumb = thumbRef.current;
+    if (!list || !thumb) return;
+    if (!target) {
+      thumb.style.opacity = "0";
+      return;
+    }
+    const w = list.offsetWidth;
+    const left = target.offsetLeft;
+    const right = w - left - target.offsetWidth;
+    if (instant) thumb.style.transition = "none";
+    thumb.style.clipPath = `inset(0 ${right}px 0 ${left}px round 999px)`;
+    thumb.style.opacity = "1";
+    if (instant) {
+      void thumb.offsetWidth;
+      thumb.style.transition = "";
+    }
+  }, []);
+
+  const activeLink = useCallback(() => listRef.current?.querySelector<HTMLElement>("a[aria-current='page']") ?? null, []);
+
+  useLayoutEffect(() => {
+    moveThumb(activeLink(), true);
+  }, [pathname, moveThumb, activeLink]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(() => moveThumb(activeLink(), true));
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [moveThumb, activeLink]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -61,87 +104,99 @@ export function Header() {
   }, [open]);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 transition-[background-color,box-shadow] duration-[450ms] ease-out print:hidden",
-        scrolled && !open ? "bg-white/85 shadow-[0_1px_0_var(--color-grey-200)] backdrop-blur-md" : "bg-transparent",
-      )}
-    >
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-input focus:bg-white focus:px-4 focus:py-2">
+    <header className="sticky top-0 z-50 h-[var(--header-h)] pt-3 print:hidden">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-pill focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-6">
-        <Link href="/" aria-label="ThelmaSays home" className={cn("relative z-[61] rounded-input", open && "[&_span]:text-white")}>
-          <Wordmark tone={open ? "light" : "dark"} />
-        </Link>
+      <div className="container-x">
+        <div className={cn("nav-pill relative z-[61] mx-auto flex h-[3.75rem] max-w-[68rem] items-center justify-between gap-4 rounded-pill pr-2 pl-5", (scrolled || open) && "is-raised")}>
+          <Link href="/" aria-label="ThelmaSays home" className="shrink-0 rounded-pill">
+            <Wordmark />
+          </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {primaryNav.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          <nav
+            ref={listRef}
+            aria-label="Primary"
+            className="relative hidden lg:block"
+            onPointerLeave={() => moveThumb(activeLink())}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) moveThumb(activeLink());
+            }}
+          >
+            <span ref={thumbRef} aria-hidden="true" className="nav-thumb" />
+            <ul className="flex items-center">
+              {primaryNav.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onPointerEnter={(e) => moveThumb(e.currentTarget)}
+                      onFocus={(e) => moveThumb(e.currentTarget)}
+                      className={cn(
+                        "relative flex min-h-11 items-center rounded-pill px-4 text-[0.9375rem] font-medium transition-colors duration-[200ms]",
+                        active ? "text-burgundy-900" : "text-grey-700 hover:text-grey-950",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-1.5">
+            <span className="hidden min-[30rem]:block">
+              <ButtonLink href="/contact" arrow>
+                Get in touch
+              </ButtonLink>
+            </span>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="grid size-11 place-items-center rounded-full text-grey-950 transition-colors duration-[200ms] hover:bg-pink-50 lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              <span aria-hidden="true" className="relative block h-3 w-5">
+                <span className={cn("absolute left-0 h-[1.5px] w-5 rounded-full bg-current transition-transform duration-[300ms] ease-out", open ? "top-1.5 rotate-45" : "top-0.5")} />
+                <span className={cn("absolute left-0 h-[1.5px] w-5 rounded-full bg-current transition-transform duration-[300ms] ease-out", open ? "top-1.5 -rotate-45" : "top-2.5")} />
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {open && <div aria-hidden="true" className="menu-scrim fixed inset-0 z-[55] lg:hidden" onClick={() => setOpen(false)} />}
+      <div id="mobile-nav" ref={sheetRef} hidden={!open} className="menu-card fixed inset-x-3 top-[calc(var(--header-h)+0.5rem)] z-[60] max-h-[calc(100svh-var(--header-h)-1.5rem)] overflow-y-auto rounded-[1.75rem] bg-white p-2 lg:hidden">
+        <nav aria-label="Mobile">
+          <ul className="flex flex-col">
+            {primaryNav.map((item, i) => {
+              const active = isActive(item.href);
               return (
-                <li key={item.href}>
+                <li key={item.href} className="menu-item" style={{ ["--i" as string]: i }}>
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative rounded-input px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-[200ms]",
-                      active ? "text-burgundy-700" : "text-grey-700 hover:text-grey-950",
-                      "after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:bg-pink-500 after:transition-transform after:duration-[450ms] after:ease-out",
-                      active ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100",
+                      "flex min-h-14 items-center justify-between rounded-[1.25rem] px-4 text-[1.375rem] font-semibold tracking-[-0.02em] transition-colors duration-[200ms]",
+                      active ? "bg-pink-50 text-burgundy-900" : "text-grey-950 hover:bg-grey-100",
                     )}
                   >
                     {item.label}
+                    <span aria-hidden="true" className={cn("grid size-9 place-items-center rounded-full", active ? "bg-burgundy-700 text-white" : "bg-grey-100 text-grey-700")}>
+                      <svg width="14" height="14" viewBox="0 0 16 16" className="-rotate-45"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </span>
                   </Link>
                 </li>
               );
             })}
           </ul>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <Magnetic>
-              <ButtonLink href="/contact" variant={open ? "inverse" : "primary"} className="relative z-[61]">
-                Get in touch
-              </ButtonLink>
-            </Magnetic>
-          </div>
-          <button
-            ref={toggleRef}
-            type="button"
-            className={cn("relative z-[61] grid size-11 place-items-center rounded-input lg:hidden", open ? "text-white" : "text-grey-950")}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <span aria-hidden="true" className="relative block h-3 w-6">
-              <span className={cn("absolute left-0 h-px w-6 bg-current transition-transform duration-[450ms] ease-out", open ? "top-1.5 rotate-45" : "top-0")} />
-              <span className={cn("absolute left-0 h-px w-6 bg-current transition-transform duration-[450ms] ease-out", open ? "top-1.5 -rotate-45" : "top-3")} />
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <div
-        id="mobile-nav"
-        ref={sheetRef}
-        hidden={!open}
-        className="on-dark fixed inset-0 z-[55] overflow-y-auto bg-burgundy-900 pt-[calc(var(--header-h)+2rem)] pb-10 lg:hidden"
-      >
-        <nav aria-label="Mobile" className="container-x">
-          <ul className="flex flex-col">
-            {primaryNav.map((item, i) => (
-              <li key={item.href} className="border-b border-white/10">
-                <Link href={item.href} className="flex items-baseline justify-between py-4 font-display text-[2.25rem] leading-tight text-white">
-                  {item.label}
-                  <span className="tabular text-small text-pink-300">0{i + 1}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ButtonLink href="/contact" variant="inverse" size="lg" arrow className="mt-10 w-full">
+          <ButtonLink href="/contact" size="lg" arrow className="mt-2 w-full">
             Get in touch
           </ButtonLink>
         </nav>

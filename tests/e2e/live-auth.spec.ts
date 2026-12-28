@@ -47,7 +47,7 @@ test("FND-ID-01: a new customer cannot open the portal before confirming their e
   const email = `e2e-${Date.now()}@${process.env.E2E_SIGNUP_DOMAIN}`;
   await page.goto("/account/sign-up");
   await page.getByLabel("Your name").fill("E2E Customer");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill("a long test passphrase 2026");
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page).toHaveURL(/\/account\/check-email/);
@@ -56,7 +56,7 @@ test("FND-ID-01: a new customer cannot open the portal before confirming their e
   // Same screen for an email that already exists: no enumeration.
   await page.goto("/account/sign-up");
   await page.getByLabel("Your name").fill("E2E Customer");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill("a long test passphrase 2026");
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page).toHaveURL(/\/account\/check-email/);

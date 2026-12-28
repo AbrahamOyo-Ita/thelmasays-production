@@ -70,9 +70,9 @@ function Inlines({ nodes }: { nodes: Inline[] }) {
             return <em key={i}><Inlines nodes={n.c} /></em>;
           case "link":
             return n.href.startsWith("/") ? (
-              <Link key={i} href={n.href} className="font-semibold text-burgundy-700 underline underline-offset-4"><Inlines nodes={n.c} /></Link>
+              <Link key={i} href={n.href} className="inline-link"><Inlines nodes={n.c} /></Link>
             ) : (
-              <a key={i} href={n.href} rel="noopener noreferrer" target="_blank" className="font-semibold text-burgundy-700 underline underline-offset-4"><Inlines nodes={n.c} /></a>
+              <a key={i} href={n.href} rel="noopener noreferrer" target="_blank" className="inline-link"><Inlines nodes={n.c} /></a>
             );
         }
       })}

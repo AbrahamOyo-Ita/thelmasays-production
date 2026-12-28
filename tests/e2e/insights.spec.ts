@@ -22,9 +22,10 @@ test("unknown article is a 404", async ({ page }) => {
 
 test("newsletter sign-up and confirm page", async ({ page }) => {
   await page.goto("/insights");
-  await page.getByLabel("Email address").fill("reader@example.com");
-  await page.getByRole("button", { name: "Send me letters" }).click();
-  await expect(page.getByText("Check your inbox")).toBeVisible();
+  const main = page.getByRole("main");
+  await main.getByLabel("Email address").fill("reader@example.com");
+  await main.getByRole("button", { name: "Send me letters" }).click();
+  await expect(main.getByText("Check your inbox")).toBeVisible();
   await page.goto("/newsletter/confirm?t=abc");
   await expect(page.getByRole("button", { name: "Confirm my email" })).toBeVisible();
 });

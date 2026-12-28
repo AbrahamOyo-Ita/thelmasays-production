@@ -41,7 +41,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ nu
           <p className="mt-3 text-grey-700">
             Check the number <span className="tabular font-semibold">{number.slice(0, 20)}</span> against the certificate. Numbers look like TC-7K3Q9-M2XW8.
           </p>
-          <Link href="/verify" className="mt-6 inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">Try another number</Link>
+          <Link href="/verify" className="link-soft mt-6">Try another number</Link>
         </div>
       </section>
     );

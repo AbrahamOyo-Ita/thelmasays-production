@@ -19,7 +19,7 @@ export const businesses: {
     name: "Crystal Clean",
     kind: "Cleaning",
     line: "Homes, offices and post-construction spaces, cleaned to a standard you can feel the moment you walk in.",
-    cta: { label: "Request a clean", href: "/services/crystal-clean" },
+    cta: { label: "Request a clean", href: "/services/crystal-clean/request" },
     tint: "pink",
   },
   {
@@ -27,7 +27,7 @@ export const businesses: {
     name: "Recruitment Academy",
     kind: "Talent",
     line: "Vetted candidates for employers who are done with guesswork, and a fair, private process for every applicant.",
-    cta: { label: "Hire talent", href: "/services" },
+    cta: { label: "Hire talent", href: "/jobs/employers" },
     tint: "burgundy",
   },
   {
@@ -35,7 +35,7 @@ export const businesses: {
     name: "Training",
     kind: "Skills",
     line: "Practical cohorts that leave you able to do the work on Monday morning, with a certificate that can be verified.",
-    cta: { label: "See cohorts", href: "/services" },
+    cta: { label: "See cohorts", href: "/services/training" },
     tint: "porcelain",
   },
   {
@@ -51,7 +51,7 @@ export const businesses: {
     name: "HerHaven Conference",
     kind: "Events",
     line: "One day each year when the room is full of women who make things happen. Tickets open when the date is set.",
-    cta: { label: "Get updates", href: "/herhaven" },
+    cta: { label: "See dates and tickets", href: "/herhaven/conference" },
     tint: "wine",
   },
   {
@@ -59,7 +59,7 @@ export const businesses: {
     name: "ThelmaSays Productions",
     kind: "Productions",
     line: "Events, content and campaigns produced with the same eye for detail Thelma brings to her own stage.",
-    cta: { label: "Share a brief", href: "/work-with-thelma#productions" },
+    cta: { label: "Share a brief", href: "/work-with-thelma/productions" },
     tint: "rose",
   },
 ];
@@ -114,16 +114,17 @@ export const personalServices: {
 export const mediaPlaceholders = ["Media name", "Broadcaster", "Publication", "Podcast", "Conference", "Magazine", "Radio station", "Partner brand"];
 
 export const demoStats = [
-  { value: 9, suffix: "", label: "Businesses under one standard", real: true },
+  { value: 6, suffix: "", label: "Businesses under one standard", real: true },
   { value: 1240, suffix: "+", label: "Homes and offices cleaned", real: false },
   { value: 86, suffix: "", label: "Events hosted", real: false },
   { value: 320, suffix: "+", label: "Women mentored", real: false },
 ];
 
+/** Placeholder words, shown under a Demo content label until real, permitted quotes replace them (D-052). */
 export const demoTestimonials = [
-  { quote: "Our office looked new on Monday morning. The team arrived on time and left nothing behind but the shine.", who: "Demo client", role: "Office manager, Calabar" },
-  { quote: "She held a room of four hundred people for five hours and somehow made every guest feel personally welcomed.", who: "Demo client", role: "Event organiser, Lagos" },
-  { quote: "Three sessions in and I had the plan I had been circling for two years. Clear, kind and very direct.", who: "Demo client", role: "Founder, Abuja" },
+  { quote: "She held a room of four hundred people for five hours and somehow made every guest feel personally welcomed.", who: "Demo client", role: "Event organiser, Lagos", service: "Hosting", href: "/work-with-thelma/compere" },
+  { quote: "Our office looked new on Monday morning. The team arrived on time and left nothing behind but the shine.", who: "Demo client", role: "Office manager, Calabar", service: "Crystal Clean", href: "/services/crystal-clean" },
+  { quote: "Three sessions in and I had the plan I had been circling for two years. Clear, kind and very direct.", who: "Demo client", role: "Founder, Abuja", service: "Coaching", href: "/services/coaching" },
 ];
 
 /** CLN-003 demo service areas. Real list comes from config once Thelma confirms D4. */

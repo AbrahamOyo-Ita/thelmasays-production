@@ -4,18 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
 import type { PublicEvent } from "@/domain/evt/tickets";
-import { formatDate, formatTime } from "@/lib/time";
-
-const sameDay = (a: Date, b: Date) => formatDate(a) === formatDate(b);
+import { eventWhen, formatDate, formatTime } from "@/lib/time";
 
 /** The public event page body: what, when, where, policies, then tickets. Shared by /events/[slug] and /herhaven/conference. */
 export function EventView({ event: e, accessCode, demo, eyebrow, vendorsOpen = false }: { event: PublicEvent; accessCode: string | null; demo: boolean; eyebrow: string; vendorsOpen?: boolean }) {
-  const when = sameDay(e.startsAt, e.endsAt)
-    ? `${formatDate(e.startsAt)}, ${formatTime(e.startsAt)} to ${formatTime(e.endsAt)}`
-    : `${formatDate(e.startsAt)} to ${formatDate(e.endsAt)}`;
+  const when = eventWhen(e.startsAt, e.endsAt);
   const opensLater = !e.onSale && e.salesOpenAt && e.salesOpenAt > new Date();
   return (
-    <section aria-labelledby="event-title" className="container-x pt-10 pb-[var(--section-y)] md:pt-20">
+    <section aria-labelledby="event-title" className="container-x pt-8 pb-[var(--section-y)] md:pt-12">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <div className="flex flex-wrap items-center gap-3">
@@ -32,7 +28,7 @@ export function EventView({ event: e, accessCode, demo, eyebrow, vendorsOpen = f
             {(e.venue || e.address) && <div><dt className="text-small text-grey-500">Where</dt><dd className="mt-1 font-semibold">{[e.venue, e.address].filter(Boolean).join(", ")}</dd></div>}
           </dl>
           {vendorsOpen && (
-            <Link href={`/events/${e.slug}/vendors`} className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-card bg-white px-5 py-3 ring-1 ring-grey-200 hover:ring-burgundy-700">
+            <Link href={`/events/${e.slug}/vendors`} className="mt-6 flex min-h-14 items-center justify-between gap-3 rounded-pill bg-white py-3 pr-3 pl-6 ring-1 ring-grey-200 transition-shadow duration-[200ms] hover:ring-burgundy-700">
               <span><span className="block font-semibold">Sell at this event</span><span className="block text-small text-grey-500">Vendor spaces are open for applications.</span></span>
               <span aria-hidden="true" className="text-burgundy-700">→</span>
             </Link>
@@ -56,7 +52,7 @@ export function EventView({ event: e, accessCode, demo, eyebrow, vendorsOpen = f
           )}
           {e.onSale && !accessCode && (
             <details className="mt-8">
-              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">Have a sponsor or speaker code?</summary>
+              <summary className="link-soft cursor-pointer list-none">Have a sponsor or speaker code?</summary>
               <form method="get" className="mt-3 flex flex-wrap items-end gap-2">
                 <Field id="code" label="Access code" className="min-w-0 flex-1">
                   <Input id="code" name="code" autoComplete="off" maxLength={64} />

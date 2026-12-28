@@ -80,7 +80,7 @@ export function ApplyForm({ vacancyId, title }: { vacancyId: string; title: stri
       </Field>
       <Field id="cv" label="Your CV" hint="PDF or Word (.docx), up to 5 MB." error={f.cv}>
         <Input id="cv" name="cv" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          className="py-3 file:mr-3 file:rounded-input file:border-0 file:bg-white file:px-3 file:py-1.5 file:font-semibold" {...err("cv", f.cv)} />
+          className="py-3 file:mr-3 file:rounded-pill file:border-0 file:bg-white file:px-3 file:py-1.5 file:font-semibold" {...err("cv", f.cv)} />
       </Field>
       <Field id="coverNote" label="Why this role" optional hint="A few lines is plenty." error={f.coverNote}>
         <Textarea id="coverNote" name="coverNote" rows={4} maxLength={3000} />

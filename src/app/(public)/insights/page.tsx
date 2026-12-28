@@ -53,7 +53,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           <div className="rounded-media bg-porcelain p-10">
             <p className="text-h3 text-grey-950">{topic ? `No ${TOPIC_LABEL[topic].toLowerCase()} articles yet.` : "The first articles are on their way."}</p>
             <p className="mt-3 text-grey-700">Subscribe below and they come straight to your inbox.</p>
-            {topic && <Link href="/insights" className="mt-6 inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">See all articles</Link>}
+            {topic && <Link href="/insights" className="link-soft mt-6">See all articles</Link>}
           </div>
         ) : (
           <>

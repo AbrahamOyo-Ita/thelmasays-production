@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authConfigured, supabaseEnv } from "@/lib/supabase/config";
 import { isIdleExpired, SIGN_IN, withNext, ADMIN_IDLE_LIMIT_MS } from "@/lib/auth/gate";
 import { accountSignInFor, isAccountOpen } from "@/lib/auth/customer-gate";
+import { limitsFor } from "@/lib/rate-limit";
+import { allowRequestAll } from "@/lib/rate-limit-server";
 
 const ACTIVE_COOKIE = "ts_admin_active";
 // Reachable without a session: sign-in screens, email links, invite acceptance, PWA files, offline page.
@@ -15,6 +17,22 @@ const OPEN_PATHS = ["/admin/sign-in", "/admin/auth", "/admin/invite", "/admin/ma
  */
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+
+  // SEC-09: public form submissions are counted per client; floods get a calm 429.
+  const limits = limitsFor(request.method, path, request.headers);
+  if (limits.length) {
+    const { ok, retryAfter } = await allowRequestAll(request.headers, limits);
+    if (!ok) {
+      const message = "Too many attempts from this connection. Wait a few minutes and try again.";
+      return NextResponse.json(
+        { error: { code: "RATE_LIMITED", message } },
+        { status: 429, headers: { "retry-after": String(retryAfter), "cache-control": "no-store" } },
+      );
+    }
+  }
+  const gated = path === "/admin" || path.startsWith("/admin/") || path === "/account" || path.startsWith("/account/");
+  if (!gated) return NextResponse.next();
+
   const forwarded = new Headers(request.headers);
   forwarded.set("x-ts-path", path + request.nextUrl.search);
   const next = () => NextResponse.next({ request: { headers: forwarded } });
@@ -73,4 +91,8 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/account", "/account/:path*"] };
+// Admin and account pages for the session gate, plus every other route so public POSTs can be rate limited.
+// Static assets and image optimisation never reach the proxy.
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|images/|icon|apple-icon|favicon|sw\\.js|robots\\.txt|sitemap\\.xml).*)"],
+};

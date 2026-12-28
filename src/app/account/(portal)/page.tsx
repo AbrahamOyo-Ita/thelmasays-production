@@ -110,7 +110,7 @@ export default async function AccountOverview({ searchParams }: { searchParams: 
             <Panel title="Training" icon="calendar" count={portal.registrations.length}>
               {portal.registrations.length === 0 ? (
                 <p className="text-grey-700">
-                  No seats yet. <Link href="/services/training" className="font-semibold text-burgundy-700 underline underline-offset-4">See open cohorts</Link>
+                  No seats yet. <Link href="/services/training" className="inline-link">See open cohorts</Link>
                 </p>
               ) : (
                 <ul className="flex flex-col gap-3">
@@ -300,7 +300,7 @@ function ApplicationCard({ application: a, demo }: { application: PortalApplicat
       <p className="mt-2 text-small text-grey-700">{next}</p>
       {canWithdraw && !demo && (
         <details className="mt-2">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+          <summary className="link-soft cursor-pointer list-none">
             Withdraw<span className="sr-only"> application {a.reference}</span>
           </summary>
           <form action={withdrawApplicationAction} className="mt-2 flex flex-wrap items-center gap-3">
@@ -336,7 +336,7 @@ function OrderCard({ order: o }: { order: MyOrder }) {
       {o.status === "confirmed" && o.startsAt > new Date() && (
         <form action={resendMyTicketsAction} className="mt-1">
           <input type="hidden" name="orderId" value={o.id} />
-          <button type="submit" className="inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+          <button type="submit" className="link-soft">
             Email my tickets again<span className="sr-only"> for {o.reference}</span>
           </button>
         </form>
@@ -382,7 +382,7 @@ function JobCard({ job: j }: { job: MyApplication }) {
     <li className="rounded-card bg-porcelain p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={`/jobs/${j.slug}`} className="font-semibold underline-offset-4 hover:underline">{j.vacancy}</Link>
+          <Link href={`/jobs/${j.slug}`} className="font-semibold transition-colors hover:text-burgundy-700">{j.vacancy}</Link>
           <p className="text-small text-grey-500">Applied {formatDate(j.createdAt)} · <span className="tabular">{j.reference}</span></p>
         </div>
         <StatusBadge status={j.label === "Hired" || j.label === "Offer" ? "success" : j.open ? "info" : "neutral"}>{j.label}</StatusBadge>
@@ -393,7 +393,7 @@ function JobCard({ job: j }: { job: MyApplication }) {
       {j.open && (
         <form action={withdrawJobApplicationAction} className="mt-2">
           <input type="hidden" name="applicationId" value={j.id} />
-          <button type="submit" className="min-h-11 text-small font-semibold text-grey-700 underline underline-offset-4">Withdraw my application</button>
+          <button type="submit" className="link-soft link-quiet">Withdraw my application</button>
         </form>
       )}
     </li>

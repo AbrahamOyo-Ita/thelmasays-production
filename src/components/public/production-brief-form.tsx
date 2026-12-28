@@ -98,7 +98,7 @@ export function ProductionBriefForm() {
       <Field id="production-email" label="Email"><Input id="production-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></Field>
       <Field id="production-phone" label="Phone" optional><Input id="production-phone" type="tel" autoComplete="tel" placeholder="+234…" value={phone} onChange={(event) => setPhone(event.target.value)} /></Field>
       <Field id="production-files" label="Reference files" optional hint="Up to five PDF, JPG, PNG or WebP files, 10 MB each.">
-        <Input id="production-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" className="file:rounded-input"
+        <Input id="production-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" className="file:rounded-pill"
           onChange={(event) => setFiles(Array.from(event.target.files ?? []).map((file) => ({ file, key: crypto.randomUUID() })))} /></Field>
       <div className="flex flex-wrap gap-3"><Button type="button" variant="secondary" onClick={() => setStep(1)}>Back</Button>
         <Button type="submit" loading={busy}>Send production brief</Button></div>

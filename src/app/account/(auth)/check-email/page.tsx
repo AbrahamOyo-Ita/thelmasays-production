@@ -16,7 +16,7 @@ export default function CheckEmail() {
         <p className="mb-4 text-small text-grey-700">No email after a few minutes? Check spam, or send a new link.</p>
         <ResendForm />
       </div>
-      <Link href="/account/sign-in" className="mt-6 self-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+      <Link href="/account/sign-in" className="link-soft mt-6 self-center">
         Back to sign in
       </Link>
     </>

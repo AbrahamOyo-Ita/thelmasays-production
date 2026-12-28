@@ -120,7 +120,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       ) : (
         <>
           <div className="mt-5 lg:rounded-panel lg:bg-white lg:px-2 lg:pt-3 lg:pb-2 lg:shadow-panel">
-          <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8rem_minmax(0,1.3fr)_minmax(0,1.3fr)_7rem] gap-4 border-b border-grey-200 px-4 pb-2 text-micro font-semibold tracking-[0.04em] text-grey-500 uppercase lg:grid" aria-hidden="true">
+          <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8rem_minmax(0,1.3fr)_minmax(0,1.3fr)_7rem] gap-4 border-b border-grey-200 px-4 pb-2 text-micro font-semibold tracking-[0.04em] text-grey-500 lg:grid" aria-hidden="true">
             <span>Enquiry</span>
             <span>Business</span>
             <span>Status</span>
