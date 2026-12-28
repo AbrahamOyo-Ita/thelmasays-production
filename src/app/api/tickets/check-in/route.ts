@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { checkIn } from "@/domain/evt/tickets";
 import { getStaffSession } from "@/lib/auth/staff";
 import { DomainError } from "@/lib/db/errors";

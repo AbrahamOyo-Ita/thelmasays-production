@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { ArticleEditor } from "@/components/admin/content/editor";
 import { ARTICLE_STATUS } from "@/components/admin/content/labels";
 import { RestoreButton, StatusPanel } from "@/components/admin/content/status-panel";

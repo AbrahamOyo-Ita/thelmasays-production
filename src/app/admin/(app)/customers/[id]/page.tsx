@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { DuplicateActions, NoteForm } from "@/components/admin/customers/forms";
 import { ORDER_STATUS } from "@/components/admin/events/labels";
 import { Panel, PanelTitle } from "@/components/admin/dashboard/panel";

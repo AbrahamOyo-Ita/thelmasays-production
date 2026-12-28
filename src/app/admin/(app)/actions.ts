@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { getStaffSession } from "@/lib/auth/staff";
 import { isRecentAuth, SIGN_IN, withNext } from "@/lib/auth/gate";
 import { fromDatabaseError } from "@/lib/db/errors";

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { blocksSchema, PAGE_SLUG } from "@/domain/cms/blocks";
 import { savePage, transitionPage } from "@/domain/cms/pages";
 import { getStaffSession } from "@/lib/auth/staff";

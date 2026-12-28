@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { getStaffSession } from "@/lib/auth/staff";
 import { isRecentAuth, SIGN_IN, withNext } from "@/lib/auth/gate";
 import { DomainError, fromDatabaseError } from "@/lib/db/errors";

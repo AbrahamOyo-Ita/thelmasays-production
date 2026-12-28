@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { transferTicket } from "@/domain/evt/tickets";
 import { fromDatabaseError } from "@/lib/db/errors";
 import { emailConfigured, sendEmail } from "@/lib/email";

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { payLinkForMyInvoice } from "@/domain/crm/portal";
 import { resendMyTickets } from "@/domain/evt/tickets";
 import { withdrawMyApplication } from "@/domain/ops/herhaven";

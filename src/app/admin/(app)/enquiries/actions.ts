@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { DomainError, fromDatabaseError } from "@/lib/db/errors";
 import { getEnquiryRepo } from "@/domain/crm/enquiries";
 import { ENQUIRY_STATUS_LABEL, ENQUIRY_STATUSES } from "@/domain/crm/enquiry-status";

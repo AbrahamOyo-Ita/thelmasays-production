@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { Panel, PanelTitle } from "@/components/admin/dashboard/panel";
 import { PipelineBoard, VacancyForm, VacancyStatusButtons } from "@/components/admin/recruitment/forms";
 import { StatusBadge } from "@/components/ui/labels";

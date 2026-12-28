@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { DraftPreviewFrame } from "@/components/admin/pages/draft-preview-frame";
 import { getPage } from "@/domain/cms/pages";
 import { requireStaff } from "@/lib/auth/staff";

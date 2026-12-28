@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { endBreakGlass, openBreakGlass } from "@/domain/core/break-glass";
 import { kickNotifications } from "@/domain/ntf/kick";
 import { isRecentAuth, SIGN_IN, withNext } from "@/lib/auth/gate";

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { removeSubscription, savePreferences, setPushPreference } from "@/domain/ntf/inbox";
 import { getStaffSession } from "@/lib/auth/staff";
 import { fromDatabaseError } from "@/lib/db/errors";

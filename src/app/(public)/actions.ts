@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { cleaningRequestSchema, isOutOfArea } from "@/domain/ops/cleaning-request";
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { makeReference } from "@/lib/reference";

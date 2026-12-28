@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { sharedCvLink } from "@/domain/rec/recruitment";
 import { getCustomerSession } from "@/lib/auth/customer";
 import { getFileStore } from "@/lib/storage";

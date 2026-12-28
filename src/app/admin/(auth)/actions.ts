@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { databaseConfigured, withTx } from "@/lib/db/server";
 import { decideAdminAccess, lastAuthenticatedAt, PASSWORD_MIN, safeNext, SIGN_IN, withNext } from "@/lib/auth/gate";
 import { authConfigured } from "@/lib/supabase/config";

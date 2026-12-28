@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import {
   cancelOrder, checkIn, checkInManifest, checkInSearch, checkInStats, resendOrderTickets, saveEvent, savePromoCode, saveTicketType, syncOfflineScans, transitionEvent,
   type CheckInResult, type CheckInStats, type LookupRow, type ManifestEntry, type OfflineResult, type OfflineScan,

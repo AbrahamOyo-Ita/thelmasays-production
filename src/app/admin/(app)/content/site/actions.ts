@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { endAnnouncement, POLICY_SLUGS, publishBlock, publishPolicy, saveAnnouncement, saveBlock, savePolicy, type BlockContent } from "@/domain/cms/site-content";
 import { getStaffSession } from "@/lib/auth/staff";
 import { fromDatabaseError } from "@/lib/db/errors";

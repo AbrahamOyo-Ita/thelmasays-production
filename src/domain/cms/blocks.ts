@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { PAGE_IMAGE_PATH } from "@/lib/media-file";
 
 /**

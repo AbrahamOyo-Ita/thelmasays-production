@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { PageBlocks } from "@/components/public/page-blocks";
 import { liveBlocks } from "@/domain/cms/blocks";
 import { getPage } from "@/domain/cms/pages";

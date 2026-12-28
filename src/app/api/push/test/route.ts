@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendNotification, setVapidDetails } from "web-push";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { serverEnv } from "@/lib/env.server";
 import { PUSH_HOSTS } from "@/lib/push-subscription";
 

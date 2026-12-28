@@ -16,7 +16,8 @@ const geist = Geist({
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
-  style: ["italic", "normal"],
+  // Italic only: every serif use is an italic accent, so the upright face would be a wasted download before first paint.
+  style: "italic",
   display: "swap",
   variable: "--font-instrument-serif",
   preload: true,

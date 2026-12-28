@@ -1,6 +1,6 @@
 "use server";
 
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { fromDatabaseError } from "@/lib/db/errors";
 import { absoluteUrl } from "@/lib/site";
 import { withTx } from "@/lib/db/server";

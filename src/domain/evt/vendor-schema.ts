@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { normalizeNgPhone } from "@/lib/phone";
 import { VENDOR_CATEGORIES } from "./vendor-categories";
 

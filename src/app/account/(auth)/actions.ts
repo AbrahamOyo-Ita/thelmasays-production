@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { PASSWORD_MIN } from "@/lib/auth/gate";
 import { ACCOUNT_SIGN_IN, safeAccountNext } from "@/lib/auth/customer-gate";
 import { databaseConfigured, withTx } from "@/lib/db/server";

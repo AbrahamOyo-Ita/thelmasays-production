@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { kickNotifications } from "@/domain/ntf/kick";
 import { decideApplication, HERHAVEN_KINDS, matchMentor, saveMentor, setApplicationForm, type ApplicationStatus, type FormField } from "@/domain/ops/herhaven";
 import { saveProgramme } from "@/domain/ops/training";

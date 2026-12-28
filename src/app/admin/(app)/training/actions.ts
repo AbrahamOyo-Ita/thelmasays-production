@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { kickNotifications } from "@/domain/ntf/kick";
 import { cancelRegistration, saveCohort, saveProgramme, transitionCohort, transitionProgramme } from "@/domain/ops/training";
 import { getStaffSession } from "@/lib/auth/staff";
