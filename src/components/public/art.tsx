@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { cn } from "@/lib/cn";
 import type { Tint } from "@/content/demo";
 import { AbstractArt } from "./abstract-art";

@@ -58,3 +58,17 @@ test("error reports: accepted quietly, malformed or cross-site ones ignored", as
   expect((await request.post("/api/errors", { data: "not json" })).status()).toBe(204);
   expect((await request.post("/api/errors", { data: "{}", headers: { origin: "https://evil.example" } })).status()).toBe(204);
 });
+
+test("error reports: an uncaught browser error reaches /api/errors scrubbed, from the pre-paint reporter", async ({ page }) => {
+  await page.goto("/about");
+  const report = page.waitForRequest((r) => r.url().endsWith("/api/errors") && r.method() === "POST");
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error("Payment failed for ada.obi@example.com on 08031234567");
+    });
+  });
+  const body = JSON.parse((await report).postData() ?? "{}") as Record<string, unknown>;
+  expect(body).toMatchObject({ kind: "error", name: "Error", path: "/about" });
+  expect(String(body.message)).toContain("[email]");
+  expect(JSON.stringify(body)).not.toMatch(/ada\.obi|08031234567/);
+});

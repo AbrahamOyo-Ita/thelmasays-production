@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { EventView } from "@/components/public/events/event-view";
 import { PageHero } from "@/components/public/page-hero";
 import { demoConference } from "@/content/demo-events";

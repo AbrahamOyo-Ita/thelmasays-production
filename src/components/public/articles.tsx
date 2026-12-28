@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/image";
+import Link from "@/components/ui/link";
 import { AbstractArt } from "@/components/public/abstract-art";
 import { Tag } from "@/components/ui/labels";
 import type { ArticleCard } from "@/domain/cms/articles";

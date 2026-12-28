@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Footer } from "@/components/public/footer";
 import { Header } from "@/components/public/header";
 import { ButtonLink } from "@/components/ui/button";

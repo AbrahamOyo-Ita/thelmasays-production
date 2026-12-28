@@ -1,5 +1,11 @@
 # Changelog
 
+## JavaScript budget (28 Dec 2026)
+
+- D-075: every public page loads under 150 KiB of JavaScript (was 164 to 254 KiB). Links prefetch on intent, images render without client code, analytics load as plain Vercel scripts, error capture runs before first paint, and the cleaning request form renders on the server and loads its later steps on first touch.
+- Error monitoring now also catches errors before the page hydrates and scripts that fail to load.
+- New guards: Lighthouse CI script-size assertion and a browser test over every public page.
+
 ## Audit fixes (28 Dec 2026)
 
 - D-072: branded emails; confirmations for cleaning, speaking, compere, productions and coaching requests; card payment receipts; status links and an account invitation on every confirmation.

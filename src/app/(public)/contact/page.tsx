@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Arrow } from "@/components/ui/button";
 import { PageHero } from "@/components/public/page-hero";
 import { pageMetadata } from "@/lib/seo";

@@ -2,7 +2,7 @@ import { alertTech } from "@/lib/alert";
 import { ClientErrorReport, frames, scrub } from "@/lib/error-report";
 
 /**
- * Browser error reports (sent with navigator.sendBeacon from ErrorReporter). Same origin only, at most 8 KB,
+ * Browser error reports (sent with navigator.sendBeacon by the inline observabilityBootstrap). Same origin only, at most 8 KB,
  * scrubbed again here, then forwarded to Sentry by alertTech. Rate limited per address in the proxy.
  * Always answers 204: a reporter must never cause a second error.
  */

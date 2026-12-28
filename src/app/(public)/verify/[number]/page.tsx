@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { PrintButton } from "@/components/public/verify/print-button";
 import { Wordmark } from "@/components/public/wordmark";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";

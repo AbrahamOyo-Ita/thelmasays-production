@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useState } from "react";
 
 type A = { message: string; href: string | null; label: string | null; endsAt: string };

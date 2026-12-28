@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { DemoLabel, StatusBadge, type Status } from "@/components/ui/labels";
 import { Wordmark } from "@/components/public/wordmark";

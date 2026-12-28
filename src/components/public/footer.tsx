@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { primaryNav, site } from "@/lib/site";
 import { businesses } from "@/content/demo";
 import { ButtonLink } from "@/components/ui/button";

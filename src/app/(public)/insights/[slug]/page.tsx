@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { ArticleBody, ArticleCardView, ArticleCover, ArticleMeta } from "@/components/public/articles";

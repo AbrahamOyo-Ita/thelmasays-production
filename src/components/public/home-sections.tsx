@@ -1,10 +1,10 @@
 import { ArticleCardView } from "@/components/public/articles";
 import { picnicUpcoming } from "@/components/public/picnic/feature";
-import Image from "next/image";
+import Image from "@/components/ui/image";
 import { AbstractArt } from "@/components/public/abstract-art";
 import { picnic } from "@/content/vision-board-picnic";
 import type { ArticleCard } from "@/domain/cms/articles";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { demoStats, demoTestimonials } from "@/content/demo";
 import { DemoLabel, SectionLabel } from "@/components/ui/labels";
 import { ButtonLink } from "@/components/ui/button";

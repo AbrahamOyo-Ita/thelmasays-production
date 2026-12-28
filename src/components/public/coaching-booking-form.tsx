@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, Input, RadioCard } from "@/components/ui/field";
+import { Field, Input } from "@/components/ui/field";
+import { RadioCard } from "@/components/ui/radio-card";
 import { formatNaira } from "@/lib/money";
 import type { CoachingSessionType } from "@/domain/ops/coaching";
 import { availableCoachingSlots, reserveCoachingSlot, payForCoaching, requestCoachingEnquiry } from "@/app/(public)/services/coaching/actions";

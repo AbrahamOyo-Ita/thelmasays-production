@@ -3,7 +3,7 @@
 import { useActionState, useId } from "react";
 import { subscribeAction, type SubscribeState } from "@/app/(public)/actions";
 import { Button } from "@/components/ui/button";
-import { inputClass } from "@/components/ui/field";
+import { inputClass } from "@/components/ui/field-styles";
 import { cn } from "@/lib/cn";
 import { TrackEvent } from "@/components/analytics";
 

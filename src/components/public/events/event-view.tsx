@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Checkout } from "@/components/public/events/checkout";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";

@@ -1,5 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/ui/image";
+import Link from "@/components/ui/link";
 import { ArticleBody } from "@/components/public/articles";
 import { VideoPlayer } from "@/components/public/cms/video-player";
 import { SubscribeForm } from "@/components/public/subscribe-form";

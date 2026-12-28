@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { PageHero } from "@/components/public/page-hero";
 import { AbstractArt } from "@/components/public/art";
 import { JsonLd } from "@/components/public/json-ld";
