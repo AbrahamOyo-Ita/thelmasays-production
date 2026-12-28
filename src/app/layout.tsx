@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import { observabilityBootstrap } from "@/lib/observability-bootstrap";
+import { InlineScript } from "@/components/inline-script";
 import { VercelInsights } from "@/components/vercel-insights";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -53,8 +54,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-NG" className={`${geist.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
-        {/* A Server Component: rendered into the HTML once, hydrated in place, never re-created in the browser, so no client wrapper (D-075). */}
-        <script dangerouslySetInnerHTML={{ __html: prePaint }} />
+        {/* Runs from the server HTML. If React re-creates the root in the browser (a hot reload, a hydration mismatch), the copy it builds is inert. */}
+        <InlineScript html={prePaint} />
         {/* PRD section 22: cookieless analytics and real-visitor speed, on Vercel deployments only. */}
         {process.env.VERCEL === "1" && <VercelInsights />}
       </head>

@@ -1,7 +1,9 @@
+import { InlineScript } from "@/components/inline-script";
+
 /**
  * PRD section 22, D-075: Vercel Web Analytics (cookieless page views and events) and Speed Insights (real-visitor
- * Web Vitals), installed the way Vercel documents for plain HTML: a one-line queue each, then Vercel's own deferred
- * scripts. No npm package and no app JavaScript. Page views on client navigation are tracked by the script itself.
+ * Web Vitals), installed the way Vercel documents for plain HTML: a one-line queue each, then Vercel's own
+ * scripts, loaded async so React treats them as resources and never re-creates them. No npm package. Page views on client navigation are tracked by the script itself.
  * Rendered on Vercel deployments only, so local runs and CI request nothing from `/_vercel/*`.
  */
 const queues =
@@ -11,9 +13,9 @@ const queues =
 export function VercelInsights() {
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: queues }} />
-      <script defer src="/_vercel/insights/script.js" />
-      <script defer src="/_vercel/speed-insights/script.js" />
+      <InlineScript html={queues} />
+      <script async src="/_vercel/insights/script.js" />
+      <script async src="/_vercel/speed-insights/script.js" />
     </>
   );
 }
