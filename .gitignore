@@ -13,3 +13,5 @@ lighthouse
 .env*
 .lighthouseci
 .data/
+# Rewritten by next dev, next build and next typegen
+next-env.d.ts
