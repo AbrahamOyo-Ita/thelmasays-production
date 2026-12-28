@@ -1,3 +1,4 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
@@ -39,7 +40,18 @@ const securityHeaders = [
 // Staging must never be indexed (demo content). Set STAGING_NOINDEX=1 on staging deployments.
 const stagingNoindex = process.env.STAGING_NOINDEX === "1" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : [];
 
+// `next dev` only trusts localhost. Without its dev connection React never starts, so opening the site at
+// 127.0.0.1 or from a phone on the same Wi-Fi left everything below the hero blank. Trust this machine's own addresses only.
+const ownAddresses = () => [
+  "127.0.0.1",
+  ...Object.values(networkInterfaces())
+    .flatMap((list) => list ?? [])
+    .filter((a) => a.family === "IPv4" && !a.internal)
+    .map((a) => a.address),
+];
+
 const config: NextConfig = {
+  ...(isDev ? { allowedDevOrigins: ownAddresses() } : {}),
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   reactStrictMode: true,
   poweredByHeader: false,

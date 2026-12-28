@@ -23,7 +23,6 @@ export function AbstractArt({ tint = "pink", variant = "arch", className }: { ti
     <div aria-hidden="true" className={cn("art relative h-full w-full overflow-hidden", `art-${variant}`, className)} style={style}>
       <span className="art-light" />
       <span className="art-floor" />
-      <span className="stage-grain" />
     </div>
   );
 }

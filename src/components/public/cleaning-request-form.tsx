@@ -237,7 +237,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
       {restored && (
         <div role="status" className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-card bg-pink-50 px-5 py-4 text-small text-grey-950">
           <span>We kept your answers from last time.</span>
-          <button type="button" onClick={startOver} className="min-h-11 font-semibold text-burgundy-700 underline underline-offset-4">
+          <button type="button" onClick={startOver} className="link-soft">
             Start over
           </button>
         </div>
@@ -251,7 +251,7 @@ export function CleaningRequestForm({ areas = SERVICE_AREAS, demoAreas = true }:
           <ul className="mt-2 list-disc space-y-1 pl-5 text-small text-danger-700">
             {errorEntries.map(([k, msg]) => (
               <li key={k}>
-                <a href={`#${firstFieldId[k] ?? k}`} className="underline underline-offset-2">
+                <a href={`#${firstFieldId[k] ?? k}`} className="inline-link text-danger-700">
                   {labels[k] ?? k}: {msg}
                 </a>
               </li>
@@ -459,7 +459,7 @@ function Confirmation({ result, firstName }: { result: Extract<CleaningResult, {
           </a>
         </div>
         <p className="mt-6 text-small text-grey-700">
-          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="font-semibold text-burgundy-700 underline underline-offset-4">Back to home</Link>
+          Bookmark the tracking page: it works for 90 days and only with your private link. <Link href="/" className="inline-link">Back to home</Link>
         </p>
       </div>
     </div>

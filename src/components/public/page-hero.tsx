@@ -2,11 +2,12 @@ import { SplitWords } from "@/components/motion/split-words";
 import { SectionLabel } from "@/components/ui/labels";
 import { cn } from "@/lib/cn";
 import { PortraitSlot } from "./art";
+import { CueWheel, type WheelItem } from "./cue-wheel";
 
 type Part = string | { em: string };
 
 /** A cue card: the card a host holds on stage. Carries a real step or option from the page, never decoration. */
-export type Cue = { title: string; line?: string };
+export type Cue = { title: string; line?: string; href?: string };
 
 /**
  * Inner-page hero. H1 is in first paint (word split animates transform only).
@@ -23,6 +24,7 @@ export function PageHero({
   cuesTitle,
   numbered = false,
   portrait,
+  wheel,
   children,
 }: {
   index?: string;
@@ -34,9 +36,11 @@ export function PageHero({
   /** True when the cues are a sequence (steps). Lists of options stay unnumbered. */
   numbered?: boolean;
   portrait?: { name: string; alt: string; focus?: string };
+  /** D-069: a picker wheel of options with icons, rolling on its own, instead of cue cards. */
+  wheel?: WheelItem[];
   children?: React.ReactNode;
 }) {
-  const staged = Boolean(cues?.length || portrait);
+  const staged = Boolean(cues?.length || portrait || wheel?.length);
 
   if (!staged) {
     return (
@@ -62,26 +66,38 @@ export function PageHero({
             <SectionLabel tone="dark">{label}</SectionLabel>
             <SplitWords as="h1" mode="intro" className="mt-6 max-w-[16ch] text-display text-white" parts={title} />
             {intro && <p className="intro-rise mt-7 max-w-[36rem] text-lead text-pretty text-pink-100">{intro}</p>}
+            {/* With a portrait, the page's options sit under the intro as jump links, so the photo stays clear. */}
+            {portrait && cues && cues.length > 0 && (
+              <ul aria-label={cuesTitle} className="intro-rise mt-9 flex flex-wrap gap-2">
+                {cues.map((c) => (
+                  <li key={c.title}>
+                    {c.href ? (
+                      <a href={c.href} className="glass-chip inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-small font-medium text-white transition-colors duration-[200ms] hover:bg-white/15">
+                        {c.title}
+                        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 text-pink-300" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M8 3v10M4 9l4 4 4-4" />
+                        </svg>
+                      </a>
+                    ) : (
+                      <span className="glass-chip inline-flex min-h-11 items-center rounded-pill px-4 text-small font-medium text-white">{c.title}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
             {children}
           </div>
 
-          <div className={cn("relative lg:col-span-5", portrait ? "self-end" : "lg:py-6")}>
+          <div className={cn("relative lg:col-span-5", portrait ? "stage-portrait-col self-stretch" : "lg:py-6")}>
             {portrait ? (
-              <div className="relative mx-auto aspect-[4/5] w-full max-w-[17rem] md:max-w-[24rem]">
+              <div className="stage-portrait relative mx-auto aspect-[4/5] w-full max-w-[18rem] md:max-w-[24rem] lg:mr-0">
                 <div className="stage-arch relative h-full overflow-hidden">
-                  <PortraitSlot name={portrait.name} alt={portrait.alt} focus={portrait.focus} tint="wine" variant="arch" priority sizes="(min-width: 1024px) 24rem, 70vw" />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-burgundy-900/60 via-transparent to-transparent" />
+                  <PortraitSlot name={portrait.name} alt={portrait.alt} focus={portrait.focus} tint="wine" variant="arch" priority sizes="(min-width: 1024px) 28rem, 70vw" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-burgundy-900/50 via-transparent to-transparent" />
                 </div>
-                {cues && cues.length > 0 && (
-                  <ul aria-label={cuesTitle} className="absolute inset-x-[-6%] bottom-6 flex flex-wrap justify-center gap-2">
-                    {cues.map((c) => (
-                      <li key={c.title} className="glass-chip rounded-pill px-3.5 py-2 text-small font-medium text-white">
-                        {c.title}
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
+            ) : wheel?.length ? (
+              <CueWheel items={wheel} title={cuesTitle} />
             ) : (
               <CueCards cues={cues ?? []} title={cuesTitle} numbered={numbered} />
             )}
@@ -101,11 +117,11 @@ function CueCards({ cues, title, numbered }: { cues: Cue[]; title?: string; numb
       <List aria-label={title} tabIndex={0} className="cue-fan rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-300">
         {cues.map((c, i) => (
           <li key={c.title} className="cue" style={{ ["--n" as string]: i, ["--count" as string]: cues.length }}>
-            <span className="flex items-baseline gap-3">
-              {numbered && <span className="cue-num serif-em">{i + 1}</span>}
-              <span className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-grey-950">{c.title}</span>
+            <span aria-hidden="true" className="cue-badge">
+              {numbered ? <span className="cue-num serif-em">{i + 1}</span> : <span className="cue-dot" />}
             </span>
-            {c.line && <span className="mt-2 block text-small text-pretty text-grey-700">{c.line}</span>}
+            <span className={`self-center text-[1.0625rem] font-semibold tracking-[-0.02em] text-white ${c.line ? "" : "row-span-2"}`}>{c.title}</span>
+            {c.line && <span className="col-start-2 block text-small text-pretty text-pink-100">{c.line}</span>}
           </li>
         ))}
       </List>

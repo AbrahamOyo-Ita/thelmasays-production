@@ -14,7 +14,8 @@ export const metadata = pageMetadata({
 });
 
 /** Rendered per request: the portfolio is consent-gated, so a withdrawn consent must disappear at once (Phase B). Cards and prices come from WEB-005. */
-export const dynamic = "force-dynamic";
+/** Served from cache and refreshed at most a minute later; checkout always re-checks stock on the server (D-067). */
+export const revalidate = 60;
 
 export default async function WorkWithThelmaPage() {
   const personalServices = await loadServiceCards();
@@ -44,7 +45,7 @@ export default async function WorkWithThelmaPage() {
         title={["Bring Thelma ", { em: "into the room." }]}
         intro="Four ways to work with her directly. Every engagement starts with a short request, then a clear quote. No back and forth in the DMs."
         portrait={{ name: "hero", alt: "Thelma Benson", focus: "50% 18%" }}
-        cues={personalServices.map((s) => ({ title: s.name }))}
+        cues={personalServices.map((s) => ({ title: s.name, href: `#${s.id}` }))}
         cuesTitle="Ways to work with her"
       />
       <StackedServices services={personalServices} />
@@ -57,7 +58,7 @@ export default async function WorkWithThelmaPage() {
         </article>)}</div>
       </section>}
       <section className="container-x pb-[var(--section-y)]">
-        <div className="relative grid items-center gap-8 overflow-hidden rounded-media bg-pink-50 p-8 md:grid-cols-[minmax(0,1fr)_auto] md:p-14" data-reveal>
+        <div className="relative grid items-center gap-8 overflow-hidden rounded-media bg-pink-50 px-[var(--panel-pad-x)] py-10 md:grid-cols-[minmax(0,1fr)_auto] md:py-14" data-reveal>
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-32 size-96 rounded-full bg-pink-100 blur-3xl" />
           <div className="relative">
             <p className="eyebrow text-burgundy-700">Press kit</p>

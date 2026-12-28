@@ -44,7 +44,7 @@ export default async function ConferencePage({ searchParams }: { searchParams: P
         ]}
       />
       <section className="container-x pb-[var(--section-y)]">
-        <Link href="/herhaven" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">See open HerHaven programmes</Link>
+        <Link href="/herhaven" className="link-soft">See open HerHaven programmes</Link>
       </section>
     </>
   );

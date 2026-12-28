@@ -11,8 +11,8 @@ Radix primitives, Zod, React Hook Form, Supabase (Postgres 15, Auth, Storage, Qu
 Paystack (behind a provider interface), Resend + React Email, web-push (VAPID), Sentry,
 Vitest, Playwright + axe-core, pgTAP, Lighthouse CI, Vercel. Package manager: pnpm.
 
-Motion: Lenis (smooth scroll), Motion (`motion/react`) for component and page motion,
-GSAP ScrollTrigger only for pinned or scrubbed sequences, lazy-loaded. No other animation libraries.
+Motion: native scrolling (no smooth-scroll library, D-067), Motion (`motion/react`) for component and page motion,
+no GSAP or pinned scrolling on the public site (D-068). No other animation libraries.
 
 ## Folder layout
 

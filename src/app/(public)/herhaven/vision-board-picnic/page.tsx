@@ -22,7 +22,8 @@ export const metadata = pageMetadata({
   description: "HerHaven Vision Board Picnic, Saturday 9 January 2027 at Finger Park, Calabar. Registration ₦15,000. Register here and pay by bank transfer.",
   path: picnic.path,
 });
-export const dynamic = "force-dynamic";
+/** Served from cache and refreshed at most a minute later; checkout always re-checks stock on the server (D-067). */
+export const revalidate = 60;
 
 type Account = { bank: string; name: string; number: string };
 
@@ -76,8 +77,8 @@ export default async function VisionBoardPicnicPage() {
 
       {/* The flyer pinned on a picnic blanket: the page's one big moment. */}
       <section aria-labelledby="picnic-title" className="picnic-hero relative overflow-hidden">
-        <div className="container-x relative z-10 grid gap-10 pt-8 md:pt-14 lg:grid-cols-12 lg:items-end lg:gap-6">
-          <div className="lg:col-span-6 lg:pb-[calc(var(--blanket)+2.5rem)]">
+        <div className="picnic-hero-grid container-x relative z-10 grid gap-10 pt-8 md:pt-14 lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-0">
+          <div className="picnic-hero-copy lg:col-span-7">
             <Link href="/herhaven" className="inline-flex min-h-11 items-center gap-2 text-small font-medium text-burgundy-700">
               <span aria-hidden="true" className="live-dot relative size-2 rounded-full bg-pink-500" />
               HerHaven presents
@@ -85,10 +86,10 @@ export default async function VisionBoardPicnicPage() {
             <h1 id="picnic-title" className="picnic-title mt-3 text-grey-950">
               Vision Board <em className="serif-em picnic-em">Picnic.</em>
             </h1>
-            <p className="mt-6 max-w-[34rem] text-lead text-grey-700">
+            <p className="picnic-lead mt-6 max-w-[36rem] text-lead text-grey-700">
               A day outdoors with the HerHaven community. Set your goals for 2027, then make a vision board you will want to look at every morning.
             </p>
-            <ul className="mt-8 flex flex-wrap gap-3" aria-label="Event details">
+            <ul className="picnic-notes mt-8 flex flex-wrap gap-3" aria-label="Event details">
               {notes.map((n, i) => (
                 <li key={n.k} className="picnic-note" style={{ "--r": `${[-2.2, 1.6, -1][i]}deg`, "--n": i } as CSSProperties}>
                   <span className="block text-micro text-grey-500">{n.k}</span>
@@ -96,16 +97,16 @@ export default async function VisionBoardPicnicPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="picnic-cta mt-9 flex flex-wrap items-center gap-3">
               <a href="#register" className={buttonClass("primary", "lg")}>
                 Register for {price}
               </a>
-              <a href={picnic.flyer.src} download="herhaven-vision-board-picnic.jpg" className="inline-flex min-h-11 items-center px-2 font-semibold text-burgundy-700 underline underline-offset-4">
+              <a href={picnic.flyer.src} download="herhaven-vision-board-picnic.jpg" className="link-soft">
                 Download the flyer
               </a>
             </div>
           </div>
-          <div className="flex justify-center lg:col-span-6 lg:justify-end">
+          <div className="flex justify-center lg:col-span-5 lg:justify-end">
             <figure className="picnic-poster">
               <span aria-hidden="true" className="picnic-tape picnic-tape-l" />
               <span aria-hidden="true" className="picnic-tape picnic-tape-r" />
@@ -229,7 +230,7 @@ export default async function VisionBoardPicnicPage() {
               <dt className="text-small text-grey-500">Venue</dt>
               <dd className="mt-2 text-h3 text-grey-950">
                 {event?.venue || picnic.venue}, {picnic.city}
-                <a href={picnic.mapUrl} target="_blank" rel="noopener noreferrer" className="mt-2 flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">
+                <a href={picnic.mapUrl} target="_blank" rel="noopener noreferrer" className="link-soft mt-2">
                   Open in Maps<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </dd>
@@ -243,7 +244,7 @@ export default async function VisionBoardPicnicPage() {
                 <dt className="text-small text-grey-500">Ticket policy</dt>
                 <dd className="mt-2 text-grey-700">
                   {event.policies}{" "}
-                  <Link href="/policies/booking-and-refunds" className="font-semibold text-burgundy-700 underline underline-offset-4">
+                  <Link href="/policies/booking-and-refunds" className="inline-link">
                     Booking and refunds policy
                   </Link>
                 </dd>

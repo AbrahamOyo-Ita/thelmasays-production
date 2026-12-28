@@ -38,7 +38,7 @@ function Card({ i, service: s }: { i: number; service: Service }) {
       style={{ top: `calc(var(--header-h) + ${i * 28}px)` }}
     >
       <div data-stack-card className={cn("grid origin-top overflow-hidden rounded-media md:min-h-[34rem] md:grid-cols-12", bg[s.tint])}>
-        <div className="flex flex-col justify-between gap-10 p-8 md:col-span-7 md:p-14">
+        <div className="flex flex-col justify-between gap-10 px-[var(--panel-pad-x)] py-10 md:col-span-7 md:py-14">
           {/* WEB-006: an approved price, or "Request a quote" until one is approved. */}
           {s.price ? (
             <span className={cn("tabular w-fit rounded-pill border px-3 py-1 text-small font-semibold", dark ? "border-white/20 text-pink-100" : "border-burgundy-700/20 text-burgundy-700")}>{s.price}</span>

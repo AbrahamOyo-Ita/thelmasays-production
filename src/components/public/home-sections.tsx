@@ -19,7 +19,7 @@ export function FeaturedWork() {
       <div className="container-x">
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <SectionLabel index="02">Featured work</SectionLabel>
+            <SectionLabel index="02">Watch her at work</SectionLabel>
             <SplitWords as="h2" id="work-title" className="mt-6 text-h1" parts={["Rooms she has ", { em: "held." }]} />
           </div>
         </div>
@@ -45,16 +45,8 @@ export function FeaturedWork() {
   );
 }
 
-const ChipIcon = ({ d }: { d: string }) => (
-  <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-burgundy-700 shadow-panel ring-1 ring-grey-200">
-    <svg viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  </span>
-);
-
 /**
- * D-066: a two-tone statement with two ways in, beside two real images: what is next, and her voice on air.
+ * D-066: a two-tone statement and one way in (the contact page), beside two real images: what is next, and her voice on air.
  */
 export function Intro() {
   const upcoming = picnicUpcoming();
@@ -67,27 +59,7 @@ export function Intro() {
             <span className="text-grey-500">If you are ready to bring her into your room, or your space into her care, </span>
             <em className="serif-em">let&apos;s talk.</em>
           </h2>
-          <ul className="mt-10 grid gap-5 md:grid-cols-2" data-reveal style={{ ["--i" as string]: 1 }}>
-            <li>
-              <Link href="/work-with-thelma" className="group flex items-center gap-3 rounded-pill">
-                <ChipIcon d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
-                <span className="leading-tight">
-                  <span className="block font-semibold text-grey-950 group-hover:text-burgundy-700">Book Thelma</span>
-                  <span className="block text-small text-grey-500">Speaking, hosting, coaching</span>
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/services" className="group flex items-center gap-3 rounded-pill">
-                <ChipIcon d="M4 6h16v12H4zM4 7l8 6 8-6" />
-                <span className="leading-tight">
-                  <span className="block font-semibold text-grey-950 group-hover:text-burgundy-700">Hire her teams</span>
-                  <span className="block text-small text-grey-500">Cleaning, recruitment, training</span>
-                </span>
-              </Link>
-            </li>
-          </ul>
-          <div className="mt-10" data-reveal style={{ ["--i" as string]: 2 }}>
+          <div className="mt-10" data-reveal style={{ ["--i" as string]: 1 }}>
             <ButtonLink href="/contact" size="lg" arrow variant="primary" className="bg-grey-950 hover:bg-burgundy-900">
               Start a conversation
             </ButtonLink>
@@ -157,10 +129,10 @@ export function Stats() {
     <section aria-labelledby="stats-title" className="on-dark section-y-lg bg-burgundy-900 text-white">
       <div className="container-x">
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-          <SectionLabel tone="dark">In numbers</SectionLabel>
+          <SectionLabel tone="dark">Her track record, in numbers</SectionLabel>
           <h2 id="stats-title" className="mt-6 text-[clamp(1.75rem,1.2rem+2.2vw,3.25rem)] leading-[1.12] font-medium tracking-[-0.035em] text-balance" data-reveal>
             Quiet work, <em className="serif-em text-pink-300">loud results.</em>{" "}
-            <span className="text-white/60">Nine businesses held to one standard, and the numbers that show it.</span>
+            <span className="text-white/60">Six businesses held to one standard, and the numbers that show it.</span>
           </h2>
           <DemoLabel tone="dark" className="mt-6" />
         </div>
@@ -182,37 +154,77 @@ export function Stats() {
   );
 }
 
+/**
+ * Kind words as a bento: the strongest line large on burgundy, two quieter cards beside it.
+ * Each card names the service it is about and links to it, so a quote is also a way in.
+ */
 export function Testimonials() {
+  const [lead, ...rest] = demoTestimonials;
   return (
     <section aria-labelledby="voices-title" className="section-y-lg">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <SectionLabel index="04">Kind words</SectionLabel>
+            <SectionLabel index="04">What clients say about her work</SectionLabel>
             <SplitWords as="h2" id="voices-title" className="mt-6 text-h1" parts={["In their ", { em: "words." }]} />
           </div>
           <DemoLabel />
         </div>
-        <ul className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
-          {demoTestimonials.map((t, i) => (
-            <li key={t.role} data-reveal style={{ ["--i" as string]: i }}>
-              <figure className="flex h-full flex-col justify-between gap-8 border-t border-burgundy-700 pt-8">
-                <blockquote className="font-display text-[1.5rem] leading-snug text-grey-950">
-                  <span aria-hidden="true" className="mb-2 block font-display text-[3rem] leading-none text-pink-500">
-                    “
-                  </span>
-                  {t.quote}
-                </blockquote>
-                <figcaption className="text-small">
-                  <span className="block font-semibold text-grey-950">{t.who}</span>
-                  <span className="text-grey-500">{t.role}</span>
-                </figcaption>
-              </figure>
+        <ul className="mt-14 grid gap-4 lg:grid-cols-12 lg:grid-rows-2">
+          {lead && (
+            <li data-reveal className="lg:col-span-7 lg:row-span-2">
+              <Quote t={lead} lead />
+            </li>
+          )}
+          {rest.map((t, i) => (
+            <li key={t.role} data-reveal style={{ ["--i" as string]: i + 1 }} className="lg:col-span-5">
+              <Quote t={t} tone={i === 0 ? "blush" : "plain"} />
             </li>
           ))}
         </ul>
       </div>
     </section>
+  );
+}
+
+type Voice = (typeof demoTestimonials)[number];
+
+function Quote({ t, lead = false, tone = "plain" }: { t: Voice; lead?: boolean; tone?: "blush" | "plain" }) {
+  const surface = lead ? "on-dark bg-burgundy-900 text-white" : tone === "blush" ? "bg-pink-50 text-grey-950" : "bg-porcelain text-grey-950 ring-1 ring-grey-200";
+  return (
+    <figure className={`voice relative flex h-full flex-col justify-between gap-10 overflow-hidden rounded-[2rem] p-7 md:p-10 ${surface}`}>
+      {lead && <span aria-hidden="true" className="voice-glow" />}
+      <div className="relative">
+        <span aria-hidden="true" className={`voice-mark block ${lead ? "text-pink-300" : "text-pink-500"}`}>&ldquo;</span>
+        <blockquote
+          className={
+            lead
+              ? "mt-2 text-[clamp(1.75rem,1.1rem+2.2vw,3rem)] leading-[1.12] font-medium tracking-[-0.025em] text-balance"
+              : "mt-1 text-[1.25rem] leading-snug font-medium tracking-[-0.015em] text-pretty"
+          }
+        >
+          {t.quote}
+        </blockquote>
+      </div>
+      <figcaption className="relative flex flex-wrap items-center justify-between gap-4">
+        <span className="flex items-center gap-3">
+          <span aria-hidden="true" className={`grid size-11 place-items-center rounded-full font-serif text-[1.375rem] italic ${lead ? "bg-pink-300 text-burgundy-900" : "bg-burgundy-700 text-white"}`}>
+            {t.role.charAt(0)}
+          </span>
+          <span className="text-small">
+            <span className="block font-semibold">{t.who}</span>
+            <span className={lead ? "text-pink-100" : "text-grey-700"}>{t.role}</span>
+          </span>
+        </span>
+        <Link
+          href={t.href}
+          className={`inline-flex min-h-11 items-center rounded-pill px-4 text-small font-semibold transition-colors duration-[200ms] ${lead ? "bg-white/10 text-white hover:bg-white/20" : "bg-white text-burgundy-700 ring-1 ring-grey-200 hover:bg-pink-100"}`}
+        >
+          {t.service}
+          <span className="sr-only">: see the service</span>
+        </Link>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -222,12 +234,12 @@ export function Insights({ articles, demo }: { articles: ArticleCard[]; demo: bo
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <SectionLabel index="05">Insights</SectionLabel>
+            <SectionLabel index="05">Articles and newsletter</SectionLabel>
             <SplitWords as="h2" id="insights-title" className="mt-6 text-h1" parts={["Notes from ", { em: "the work." }]} />
           </div>
           <div className="flex items-center gap-4">
             {demo && <DemoLabel />}
-            {articles.length > 0 && <Link href="/insights" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">All articles</Link>}
+            {articles.length > 0 && <Link href="/insights" className="link-soft">All articles</Link>}
           </div>
         </div>
         {articles.length > 0 && (

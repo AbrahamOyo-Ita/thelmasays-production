@@ -58,7 +58,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <header className="container-x">
           <div className="mx-auto max-w-[48rem]">
             <div className="flex flex-wrap items-center gap-3">
-              <Link href="/insights" className="inline-flex min-h-11 items-center text-small font-semibold text-burgundy-700 underline underline-offset-4">Insights</Link>
+              <Link href="/insights" className="link-soft">Insights</Link>
               {demo && <DemoLabel />}
             </div>
             <h1 className="mt-4 font-display text-[2.5rem] leading-[1.04] tracking-[-0.025em] text-grey-950 md:text-[4rem]">{a.title}</h1>

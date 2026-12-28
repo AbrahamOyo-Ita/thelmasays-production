@@ -16,7 +16,7 @@ test("REC-201..202: jobs list, job page with apply form (demo), axe clean", asyn
   await page.getByRole("button", { name: "Send my application" }).click();
   await expect(page.getByText("Enter your full name.")).toBeVisible();
   await page.getByLabel("Full name").fill("Ada Obi");
-  await page.getByLabel("Email").fill("ada@example.com");
+  await page.getByLabel("Email", { exact: true }).fill("ada@example.com");
   await page.getByLabel("Your CV").setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: pdf });
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Send my application" }).click();

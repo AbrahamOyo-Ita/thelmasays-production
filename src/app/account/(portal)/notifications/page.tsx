@@ -82,7 +82,7 @@ export default async function AccountNotifications({ searchParams }: { searchPar
         </ul>
       )}
       {inbox.nextCursor && (
-        <Link href={`/account/notifications?cursor=${encodeURIComponent(inbox.nextCursor)}`} className="self-center py-3 text-small font-semibold text-burgundy-700 underline underline-offset-4">
+        <Link href={`/account/notifications?cursor=${encodeURIComponent(inbox.nextCursor)}`} className="link-soft self-center">
           Show older updates
         </Link>
       )}

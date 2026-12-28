@@ -13,7 +13,8 @@ export const metadata = pageMetadata({
   description: "Practical training cohorts from ThelmaSays. See dates and seats, register in a minute and pay by bank transfer.",
   path: "/services/training",
 });
-export const dynamic = "force-dynamic";
+/** Served from cache and refreshed at most a minute later; checkout always re-checks stock on the server (D-067). */
+export const revalidate = 60;
 
 const steps = [
   { t: "Register", d: "Pick a cohort and add your name and email." },

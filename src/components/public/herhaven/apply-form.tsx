@@ -101,7 +101,7 @@ export function ApplyForm({ cohortId, title, form }: { cohortId: string; title: 
                   <Input id={id} name={`a:${q.id}`} type="date" required={q.required} {...describe} />
                 ) : q.kind === "file" ? (
                   <Input id={id} name={`f:${q.id}`} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required={q.required}
-                    className="py-3 file:mr-3 file:rounded-input file:border-0 file:bg-white file:px-3 file:py-1.5 file:font-semibold" {...describe} />
+                    className="py-3 file:mr-3 file:rounded-pill file:border-0 file:bg-white file:px-3 file:py-1.5 file:font-semibold" {...describe} />
                 ) : (
                   <Input id={id} name={`a:${q.id}`} maxLength={300} required={q.required} {...describe} />
                 )}

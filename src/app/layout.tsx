@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { InlineScript } from "@/components/inline-script";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -39,15 +40,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Runs before first paint: marks JS-capable browsers (so reveal start states apply)
-// and skips the intro curtain for the rest of the session once it has played (D-009).
-const prePaint = `(function(d){d.classList.add('js');try{if(sessionStorage.getItem('ts-intro'))d.classList.add('intro-seen')}catch(e){}})(document.documentElement)`;
+// Runs before first paint: marks JS-capable browsers so reveal start states apply.
+// Safety net: if RevealObserver has not started within 4 s (failed or very slow scripts), drop the class so content shows.
+const prePaint = `(function(d){d.classList.add('js');setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('js')},4000)})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-NG" className={`${geist.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: prePaint }} />
+        <InlineScript html={prePaint} />
       </head>
       <body>{children}</body>
     </html>

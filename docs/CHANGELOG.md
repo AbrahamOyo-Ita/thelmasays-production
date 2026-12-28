@@ -1,5 +1,35 @@
 # Changelog
 
+## HerHaven wheel and one-screen picnic (28 Dec 2026)
+
+- D-070: inner-page heroes match the width of the cards under them. New About hero on one screen. Work with Thelma hero rebalanced, with jump links to each service.
+- D-069: the HerHaven hero shows its offers on a picker wheel that rolls without end, with a pause button and a still version for reduced motion.
+- The Vision Board Picnic hero fits one screen from 360 px phones to 1920 px desktops.
+- Home hero: her role on one line, no rule beside it. The site counts 6 businesses.
+
+## Fix: blank sections below the home hero (28 Dec 2026)
+
+- Local dev opened at 127.0.0.1 or from a phone on the same Wi-Fi never started React, so every scroll reveal stayed invisible. `next dev` now trusts this machine's own addresses.
+- Safety net on every page: if the reveal script has not started within 4 seconds, all content shows without animation.
+- Test: home sections appear with scripts blocked.
+- The pre-paint script no longer triggers React's "script tag" console error when React re-renders the page in the browser.
+
+## Owner review, second pass: business grid and new footer (28 Dec 2026)
+
+- D-068: businesses in a calm grid with one pill button each, straight to the right form; no pinned scroll, no GSAP. No "Request a quote" chip until a price is approved.
+- Clearer section captions as pill tags; the home intro drops its two chips; the newsletter field is a full pill.
+- New footer after the owner's reference: gradient call-to-action card, link columns, newsletter, small-print strip.
+- Fixed: overlapping names in the proof row; hiring links that looped between Services and Contact; a dead coaching link on Contact.
+- Tests: business buttons open working pages, marquee copies never overlap, footer links.
+
+## Owner review: pill nav, full-bleed site and a faster feel (28 Dec 2026)
+
+- D-067: the blush frame is gone and the site fills the screen. The header is a floating glass pill with a sliding thumb on the current page; on phones the menu drops down as a rounded card.
+- Every button is a full pill. Hover underlines are gone: standalone links are soft pink pills with an arrow; links inside sentences keep a fine pink hairline.
+- Kind words is a bento, each quote naming and linking its service. HerHaven's "How applying works" is a journey with timings; its hero cards show what HerHaven offers. Cue cards are glass on the stage.
+- Faster: native scrolling (Lenis removed), no custom cursor, no route wipe, no intro curtain, no SVG grain. Eight pages that rendered on every visit are now cached for one to five minutes.
+- Tests: pill nav and phone menu, HerHaven steps.
+
 ## A modern, feminine look and the Vision Board Picnic (28 Dec 2026)
 
 - D-066: the site sits in a blush frame. New home hero ("Hello, I'm Thelma *Benson*", portrait card with quick links, her line and proof), a two-tone intro with two image tiles, a calmer proof row and a centred numbers band. Buttons are pills with a round arrow badge.

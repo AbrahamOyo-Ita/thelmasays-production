@@ -22,7 +22,7 @@ export function NewsletterStep({ mode, token }: { mode: "confirm" | "unsubscribe
       <div role="status" className="rounded-media bg-pink-50 p-8">
         <p className="text-h3 text-grey-950">{m.title}</p>
         <p className="mt-3 text-grey-700">{m.body}</p>
-        <Link href="/insights" className="mt-6 inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">Read the latest insights</Link>
+        <Link href="/insights" className="link-soft mt-6">Read the latest insights</Link>
       </div>
     );
   }

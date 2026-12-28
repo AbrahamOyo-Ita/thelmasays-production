@@ -1,5 +1,4 @@
 import { Hero } from "@/components/public/hero";
-import { IntroCurtain } from "@/components/public/intro-curtain";
 import { ProofMarquee } from "@/components/public/proof-marquee";
 import { Businesses } from "@/components/public/businesses";
 import { FeaturedWork, Insights, Intro, Stats, Testimonials, Upcoming } from "@/components/public/home-sections";
@@ -20,7 +19,6 @@ export default async function HomePage() {
   const [insights, cards] = await Promise.all([loadArticles({ limit: 3 }), loadBusinessCards()]);
   return (
     <>
-      <IntroCurtain />
       <JsonLd data={ld.person()} />
       <Hero />
       <ProofMarquee />

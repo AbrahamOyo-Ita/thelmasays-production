@@ -87,14 +87,7 @@ export function Hero() {
         </div>
 
         <div className="hero-right hero-fade" style={{ "--i": 2 } as CSSProperties}>
-          <p className="flex gap-3 text-lead leading-snug text-grey-500">
-            <span aria-hidden="true" className="w-px shrink-0 bg-grey-300" />
-            <span>
-              Entrepreneur, speaker
-              <br />
-              and host in Calabar
-            </span>
-          </p>
+          <p className="hero-role leading-snug text-grey-500">Entrepreneur, speaker and host in Calabar</p>
           <p className="hero-tagline mt-6 text-grey-950">
             When she says it, <em className="serif-em">it gets done.</em>
           </p>
@@ -105,10 +98,10 @@ export function Hero() {
                   {d.k}
                 </li>
               ))}
-              <li className="-ml-2 grid size-11 place-items-center rounded-full bg-grey-950 text-micro font-bold text-white ring-[3px] ring-white">+5</li>
+              <li className="-ml-2 grid size-11 place-items-center rounded-full bg-grey-950 text-micro font-bold text-white ring-[3px] ring-white">+2</li>
             </ul>
             <p className="leading-tight">
-              <span className="tabular block text-h3 font-semibold text-grey-950">9 businesses</span>
+              <span className="tabular block text-h3 font-semibold text-grey-950">6 businesses</span>
               <span className="block text-small text-grey-500">One standard, many doors</span>
             </p>
           </div>

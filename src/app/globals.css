@@ -11,6 +11,16 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
+    /* Jump links (#speaking, #open-title) land below the sticky pill nav, not under it. */
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  /* No double-tap zoom delay on links and buttons. */
+  a,
+  button,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
   }
   body {
     font-size: var(--text-body);
@@ -170,51 +180,22 @@
   display: inline-block;
 }
 
-/* ------------------------------------------------------- intro curtain
- * D-009: CSS-only so it runs before hydration. Hero H1 is painted under it (LCP safe).
- * Skipped under reduced motion and once seen in this session (html.intro-seen).
+/* ------------------------------------------------------- hero entrance
+ * One short entrance: the words and portrait are painted in the first frame (LCP safe)
+ * and settle within about 0.7 s (D-067). Transform only on the portrait.
  */
-.intro-curtain {
-  display: none;
-}
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.intro-seen) .intro-curtain {
-    display: grid;
-    place-items: center;
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: var(--color-burgundy-900);
-    color: var(--color-pink-100);
-    animation: curtain-lift 700ms var(--ease-scrub) 650ms forwards;
-    pointer-events: none;
+  html.js .hero-line > span {
+    animation: line-rise 700ms var(--ease-out) calc(var(--i, 0) * 60ms) both;
   }
-  html:not(.intro-seen) .intro-curtain .wordmark {
-    clip-path: inset(0 100% 0 0);
-    animation: wordmark-draw 600ms var(--ease-out) 50ms forwards;
+  html.js .hero-fade {
+    animation: fade-up 600ms var(--ease-out) calc(120ms + var(--i, 0) * 60ms) both;
   }
-  html:not(.intro-seen) .intro-curtain .rule {
-    transform: scaleX(0);
-    transform-origin: left;
-    animation: rule-draw 500ms var(--ease-out) 250ms forwards;
-  }
-
-  /* Hero lines rise as the curtain lifts. 'forwards' (not 'both') keeps the text painted in the first frame. */
-  html.js:not(.intro-seen) .hero-line > span {
-    animation: line-rise var(--duration-reveal) var(--ease-out) calc(650ms + var(--i, 0) * 80ms) forwards;
-  }
-  html.js:not(.intro-seen) .hero-fade {
-    animation: fade-up var(--duration-reveal) var(--ease-out) calc(950ms + var(--i, 0) * 80ms) forwards;
-  }
-  /* Transform only: the portrait is a possible LCP element and stays painted. */
-  html.js:not(.intro-seen) .hero-card {
-    animation: card-rise 1100ms var(--ease-out) 600ms both;
+  html.js .hero-card {
+    animation: card-rise 800ms var(--ease-out) both;
   }
   html.js .hero-action {
-    animation: pop-in 450ms var(--ease-out) calc(var(--action-delay, 1200ms) + var(--i) * 90ms) both;
-  }
-  html.js.intro-seen .hero-action {
-    --action-delay: 200ms;
+    animation: pop-in 400ms var(--ease-out) calc(300ms + var(--i) * 70ms) both;
   }
 }
 /* ------------------------------------------------ stage lighting (D-063): inner page heroes
@@ -245,17 +226,7 @@
   background: radial-gradient(50% 45% at 60% 50%, color-mix(in oklab, var(--color-pink-500) 38%, transparent), transparent 70%);
   pointer-events: none;
 }
-/* Grain on the inner stage is a pseudo-element: a blended layer element above the text misleads contrast checkers. */
-.stage-grain,
-.page-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.09;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+
 .live-dot::after {
   content: "";
   position: absolute;
@@ -265,37 +236,11 @@
   opacity: 0;
 }
 
-/* ------------------------------------------------ the frame (D-066)
- * The site sits on a white canvas inside a blush frame with rounded inner corners. One fixed layer, no blur:
- * a rounded box whose huge spread shadow paints the frame. Content is padded so nothing hides beneath it.
- */
-.site-canvas {
-  padding: var(--frame);
-}
-.site-frame {
-  position: fixed;
-  inset: 0;
-  z-index: 58;
-  pointer-events: none;
-}
-.site-frame::before {
-  content: "";
-  position: absolute;
-  inset: var(--frame);
-  border-radius: var(--frame-radius);
-  box-shadow: 0 0 0 100vmax var(--color-pink-100);
-}
-@media print {
-  .site-frame {
-    display: none;
-  }
-}
-
 /* ------------------------------------------------ hero: hello, I'm Thelma (D-066)
  * Name, portrait card, what she stands for. Phones: name, portrait, button in the first screen; the rest follows.
  */
 .hero {
-  --hero-h: calc(100svh - var(--header-h) - 2 * var(--frame));
+  --hero-h: calc(100svh - var(--header-h));
   display: flex;
   align-items: center;
   min-height: var(--hero-h);
@@ -439,10 +384,7 @@
 /* The one orchestrated moment: lights come up, the words land, she rises, "done." is written. */
 @media (prefers-reduced-motion: no-preference) {
   html.js .stage-beam {
-    animation: beam-up 1400ms var(--ease-out) 300ms both;
-  }
-  html.js.intro-seen .stage-beam {
-    animation-delay: 0ms;
+    animation: beam-up 900ms var(--ease-out) both;
   }
   .seal-text {
     animation: seal-turn 28s linear infinite;
@@ -472,14 +414,6 @@
     transform: translate3d(0, -6%, 0) scaleY(0.8);
   }
 }
-@keyframes write-in {
-  0% {
-    clip-path: inset(0 100% 0 0);
-  }
-  100% {
-    clip-path: inset(0 0 0 0);
-  }
-}
 @keyframes seal-turn {
   to {
     transform: rotate(360deg);
@@ -504,22 +438,6 @@
   }
 }
 
-@keyframes curtain-lift {
-  to {
-    transform: translate3d(0, -100%, 0);
-    visibility: hidden;
-  }
-}
-@keyframes wordmark-draw {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes rule-draw {
-  to {
-    transform: scaleX(1);
-  }
-}
 @keyframes line-rise {
   0% {
     transform: translate3d(0, 105%, 0);
@@ -556,26 +474,59 @@
 }
 
 /* ------------------------------------------------- inner stages (D-063) */
+/* Same width as the page container, so the hero lines up with every card and section under it. */
 .page-stage-wrap {
-  padding: 0 clamp(0.5rem, 0.2rem + 1.2vw, 1.5rem) clamp(3rem, 1.5rem + 5vw, 7rem);
+  width: 100%;
+  max-width: calc(var(--container-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  /* A clear gap under the pill nav, so the hero never butts against it. */
+  --stage-gap: clamp(1rem, 0.6rem + 1.2vw, 1.75rem);
+  padding: var(--stage-gap) var(--gutter) clamp(3rem, 1.5rem + 5vw, 7rem);
 }
 .page-stage {
   border-radius: clamp(1.25rem, 0.8rem + 1.6vw, 2rem);
   isolation: isolate;
 }
 .page-stage-grid {
-  padding: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) clamp(1.25rem, 0.4rem + 4vw, 4.5rem);
+  padding: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) var(--panel-pad-x);
 }
 .page-stage-grid:has(.stage-arch) {
   padding-bottom: 0;
 }
 @media (min-width: 64rem) {
   .page-stage-grid {
-    min-height: min(46rem, calc(100svh - var(--header-h) - 1.5rem));
+    min-height: min(46rem, calc(100svh - var(--header-h) - var(--stage-gap) - 1.5rem));
   }
 }
 .stage-arch {
   border-radius: 999px 999px 0 0;
+}
+/* About: name, statement and portrait share one screen on laptops. */
+@media (min-width: 64rem) {
+  .about-hero {
+    min-height: calc(100svh - var(--header-h) - 6rem);
+  }
+  .about-portrait {
+    max-height: calc(100svh - var(--header-h) - 8rem);
+    margin-inline: auto 0;
+    aspect-ratio: 4 / 5;
+  }
+}
+/* On desktop the portrait stands on the hero floor at the right edge and rises to fill the hero's height. */
+@media (min-width: 64rem) {
+  .stage-portrait-col {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-top: 1rem;
+  }
+  .stage-portrait {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: 38rem;
+    margin: 0;
+  }
 }
 .glass-chip {
   background: color-mix(in oklab, var(--color-burgundy-900) 45%, transparent);
@@ -597,42 +548,67 @@
 .cue-fan::-webkit-scrollbar {
   display: none;
 }
+/* D-067: glass cards lit by the stage, not paper rectangles. Translucent fills with no blur, so they cost nothing to scroll. */
 .cue {
-  flex: 0 0 min(78%, 20rem);
+  position: relative;
+  flex: 0 0 min(80%, 20rem);
   scroll-snap-align: start;
-  border-radius: 1.125rem;
-  background: var(--color-white);
-  padding: 1.125rem 1.375rem 1.25rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.875rem;
+  align-items: start;
+  border-radius: 1.5rem;
+  padding: 1rem 1.25rem 1.125rem 1rem;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05) 55%),
+    color-mix(in oklab, var(--color-burgundy-900) 70%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.9) inset,
-    0 24px 48px -20px rgb(0 0 0 / 0.55),
-    0 2px 6px rgb(0 0 0 / 0.12);
+    0 1px 0 rgb(255 255 255 / 0.18) inset,
+    0 24px 48px -24px rgb(0 0 0 / 0.6);
+  transition:
+    transform var(--duration-standard) var(--ease-out),
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+.cue-badge {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--color-pink-300);
+  color: var(--color-burgundy-900);
 }
 .cue-num {
-  font-size: 1.6rem;
+  font-size: 1.375rem;
   line-height: 1;
-  color: var(--color-pink-500);
+}
+.cue-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 1.5px;
+  background: var(--color-burgundy-900);
+  transform: rotate(45deg);
 }
 @media (min-width: 64rem) {
   .cue-fan {
     display: grid;
+    gap: 0.625rem;
     overflow: visible;
     margin: 0;
     padding: 0;
-    max-width: 25rem;
+    max-width: 26rem;
     margin-left: auto;
   }
+  /* A gentle staircase: each card steps right, so a sequence reads as one. */
   .cue {
-    margin-top: -0.9rem;
-    transform: translate3d(calc(var(--n) * 14px - 20px), 0, 0) rotate(calc((var(--n) - (var(--count) - 1) / 2) * 2.6deg));
-    transition: transform var(--duration-standard) var(--ease-out);
-  }
-  .cue:first-child {
-    margin-top: 0;
+    transform: translate3d(calc((var(--n) - (var(--count) - 1) / 2) * 18px), 0, 0);
   }
   .cue:hover {
-    transform: translate3d(calc(var(--n) * 14px - 32px), -4px, 0) rotate(0deg);
-    z-index: 2;
+    transform: translate3d(calc((var(--n) - (var(--count) - 1) / 2) * 18px - 6px), 0, 0);
+    border-color: rgb(255 255 255 / 0.32);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -640,7 +616,7 @@
     animation: beam-up 1400ms var(--ease-out) 100ms both;
   }
   html.js .cue {
-    animation: cue-deal 900ms var(--ease-out) calc(350ms + var(--n) * 110ms) both;
+    animation: cue-deal 700ms var(--ease-out) calc(150ms + var(--n) * 80ms) both;
   }
   html.js .stage-arch {
     animation: portrait-grow var(--duration-intro) var(--ease-out) 150ms both;
@@ -657,8 +633,7 @@
 @keyframes cue-deal {
   from {
     opacity: 0;
-    translate: 0 40px;
-    rotate: 6deg;
+    translate: 0 24px;
   }
 }
 @keyframes arch-unveil {
@@ -695,44 +670,11 @@
       animation-timeline: scroll(root block);
       animation-range: 0 900px;
     }
-    .sign-off {
-      transform-origin: left bottom;
-      animation: sign-off-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
   }
 }
 @keyframes parallax-y {
   to {
     transform: translate3d(0, 8%, 0);
-  }
-}
-@keyframes sign-off-in {
-  from {
-    transform: scale(0.86) translate3d(0, 12%, 0);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* Route wipe fallback for browsers without the View Transitions API. */
-.wipe-fallback {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: var(--color-burgundy-900);
-  transform-origin: top;
-  animation: wipe-lift 600ms var(--ease-scrub) forwards;
-  pointer-events: none;
-}
-@keyframes wipe-lift {
-  from {
-    transform: scaleY(1);
-  }
-  to {
-    transform: scaleY(0);
   }
 }
 
@@ -761,6 +703,7 @@
 }
 .marquee-track {
   display: flex;
+  flex-shrink: 0; /* never squeeze a copy: a squeezed track lets its names overlap the next copy */
   will-change: transform;
   width: max-content;
   gap: clamp(2.5rem, 5vw, 5rem);
@@ -783,6 +726,7 @@
   }
   .marquee-track {
     flex-wrap: wrap;
+    flex-shrink: 1;
     width: auto;
     justify-content: center;
   }
@@ -793,78 +737,6 @@
 @keyframes marquee {
   to {
     transform: translate3d(-100%, 0, 0);
-  }
-}
-
-/* ---------------------------------------------- page transition (View Transitions API) */
-::view-transition {
-  background: var(--color-burgundy-900);
-}
-::view-transition-group(root) {
-  animation-duration: 0s;
-}
-::view-transition-old(root) {
-  animation: vt-old 420ms var(--ease-scrub) both;
-}
-::view-transition-new(root) {
-  animation: vt-new 520ms var(--ease-out) 300ms both;
-}
-@keyframes vt-old {
-  to {
-    clip-path: inset(0 0 100% 0);
-    transform: translate3d(0, -4%, 0);
-  }
-}
-@keyframes vt-new {
-  from {
-    clip-path: inset(100% 0 0 0);
-    transform: translate3d(0, 4%, 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-  ::view-transition {
-    background: transparent;
-  }
-}
-
-/* ---------------------------------------------------- business rail */
-.rail {
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.rail::-webkit-scrollbar {
-  display: none;
-}
-.rail > * {
-  scroll-snap-align: start;
-}
-
-/* ---------------------------------------------------- lenis */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-stopped {
-  overflow: clip;
-}
-
-/* ---------------------------------------------------- cursor */
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .cursor-dot {
-    display: none !important;
   }
 }
 
@@ -928,8 +800,16 @@ html.lenis body {
   top: calc(-10% + var(--k) * 3%);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  li:hover > div > div > .biz-word {
+  .biz-card:hover .biz-word {
     transform: translate3d(-6%, 0, 0);
+  }
+}
+.biz-card {
+  transition: transform var(--duration-standard) var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .biz-card:hover {
+    transform: translate3d(0, -4px, 0);
   }
 }
 
@@ -1113,6 +993,7 @@ html.lenis body {
 .picnic-poster {
   position: relative;
   width: min(28rem, 80vw);
+  max-width: 100%;
   margin-bottom: calc(var(--blanket) * 0.42);
   padding: 0.625rem;
   rotate: 2.5deg;
@@ -1247,3 +1128,416 @@ html.lenis body {
   border: 1px solid color-mix(in oklab, var(--color-white) 80%, transparent);
   backdrop-filter: blur(14px) saturate(170%);
 }
+
+/* ------------------------------------------------ pill nav (D-067)
+ * A floating glass capsule. Blur only on this small strip, so scrolling stays cheap.
+ */
+.nav-pill {
+  background: color-mix(in oklab, var(--color-white) 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-grey-200) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    0 1px 2px rgb(17 17 19 / 0.04),
+    0 10px 30px -18px rgb(63 11 28 / 0.25);
+  transition: box-shadow 450ms var(--ease-out), background-color 450ms var(--ease-out);
+}
+.nav-pill.is-raised {
+  background: color-mix(in oklab, var(--color-white) 88%, transparent);
+  box-shadow:
+    0 1px 2px rgb(17 17 19 / 0.05),
+    0 18px 40px -20px rgb(63 11 28 / 0.35);
+}
+.nav-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-pink-100);
+  opacity: 0;
+  clip-path: inset(0 100% 0 0 round 999px);
+  pointer-events: none;
+  transition:
+    clip-path 380ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+.nav-thumb + ul a {
+  position: relative;
+}
+.menu-scrim {
+  background: rgb(17 17 19 / 0.18);
+}
+.menu-card {
+  box-shadow:
+    0 1px 2px rgb(17 17 19 / 0.06),
+    0 30px 60px -24px rgb(63 11 28 / 0.35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-scrim {
+    animation: scrim-in 200ms var(--ease-out) both;
+  }
+  .menu-card:not([hidden]) {
+    transform-origin: top center;
+    animation: menu-drop 320ms var(--ease-out) both;
+  }
+  .menu-card:not([hidden]) .menu-item {
+    animation: fade-up 380ms var(--ease-out) calc(40ms + var(--i) * 30ms) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-thumb {
+    transition: none;
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.97);
+  }
+}
+
+/* ------------------------------------------------ links (D-067)
+ * No hover underlines. A standalone link is a soft pill with a small arrow that nudges on hover.
+ * A link inside a sentence keeps a fine pink hairline, so it never relies on colour alone (WCAG 1.4.1).
+ * In the components layer so a utility (text colour, margin) can still adjust one.
+ */
+@layer components {
+  .link-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem 1rem;
+    border-radius: 999px;
+    background: var(--color-pink-50);
+    color: var(--color-burgundy-700);
+    font-size: var(--text-small);
+    font-weight: 600;
+    transition:
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .link-soft::after {
+    content: "";
+    width: 0.45em;
+    height: 0.45em;
+    border-top: 1.75px solid currentColor;
+    border-right: 1.75px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 200ms var(--ease-out);
+  }
+  .link-soft:hover {
+    background: var(--color-pink-100);
+    color: var(--color-burgundy-900);
+  }
+  .link-soft:hover::after {
+    transform: translate3d(3px, 0, 0) rotate(45deg);
+  }
+  .link-quiet {
+    background: var(--color-grey-100);
+    color: var(--color-grey-700);
+  }
+  .link-quiet:hover {
+    background: var(--color-grey-200);
+    color: var(--color-grey-950);
+  }
+  summary.link-soft::after {
+    transform: rotate(135deg);
+  }
+  details[open] > summary.link-soft::after {
+    transform: rotate(-45deg);
+  }
+  .inline-link {
+    color: var(--color-burgundy-700);
+    font-weight: 600;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-pink-300);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition:
+      color 200ms var(--ease-out),
+      text-decoration-color 200ms var(--ease-out);
+  }
+  .inline-link:hover {
+    color: var(--color-burgundy-900);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ------------------------------------------------ kind words (D-067) */
+.voice-mark {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 5.5rem;
+  line-height: 0.6;
+  height: 2.25rem;
+}
+.voice-glow {
+  position: absolute;
+  inset: auto -20% -45% 25%;
+  height: 90%;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--color-pink-500) 45%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------ HerHaven journey (D-067)
+ * The steps as a path: a track drawn through four stops, the last one lit. Vertical on phones.
+ */
+.journey-glow {
+  position: absolute;
+  inset: -40% -10% auto 45%;
+  height: 120%;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--color-pink-300) 55%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.journey-line {
+  position: absolute;
+  left: 1.75rem;
+  top: 1.75rem;
+  bottom: 1.75rem;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--color-pink-300), var(--color-burgundy-700));
+  transform-origin: top;
+}
+@media (min-width: 64rem) {
+  .journey-line {
+    left: 1.75rem;
+    right: calc((100% - 4.5rem) / 4 - 1.75rem);
+    top: 1.75rem;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    margin: -1px 0 0;
+    background: linear-gradient(to right, var(--color-pink-300), var(--color-burgundy-700));
+    transform-origin: left;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .journey-path .journey-line {
+    transform: scaleY(0);
+    transition: transform 1200ms var(--ease-out) 150ms;
+  }
+  html.js .journey-path .journey-node {
+    transform: scale(0.6);
+    opacity: 0;
+    transition:
+      transform 600ms var(--ease-out) calc(200ms + var(--n) * 220ms),
+      opacity 300ms var(--ease-out) calc(200ms + var(--n) * 220ms);
+  }
+  html.js .journey-path[data-in] .journey-line {
+    transform: none;
+  }
+  html.js .journey-path[data-in] .journey-node {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+  html.js .journey-path .journey-line {
+    transform: scaleX(0);
+  }
+}
+
+/* ------------------------------------------------ footer (D-068)
+ * A warm call-to-action card: burgundy at the centre where the words sit, pink light pooling at the corners,
+ * and one soft swoosh, all gradients (no blur, no image). Then quiet grey links that warm to burgundy.
+ */
+.footer-cta {
+  background:
+    radial-gradient(55% 85% at 0% 100%, color-mix(in oklab, var(--color-pink-500) 80%, transparent), transparent 62%),
+    radial-gradient(45% 70% at 100% 0%, color-mix(in oklab, var(--color-pink-500) 60%, transparent), transparent 60%),
+    linear-gradient(115deg, var(--color-burgundy-900), var(--color-burgundy-700) 50%, var(--color-burgundy-500));
+}
+.footer-cta-swoosh {
+  position: absolute;
+  width: 85%;
+  aspect-ratio: 1;
+  left: -32%;
+  top: -55%;
+  border-radius: 50%;
+  border: clamp(2.5rem, 6vw, 5.5rem) solid rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 120px rgb(63 11 28 / 0.35);
+  pointer-events: none;
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-grey-700);
+  font-size: var(--text-small);
+  transition: color 200ms var(--ease-out);
+}
+.footer-link:hover {
+  color: var(--color-burgundy-700);
+}
+
+/* Her role on one line wherever the column allows it: phones and tablets (it spans the width there) and 1280 up.
+ * Only the narrow three-column hero at 1024 to 1279 lets it wrap (D-068). */
+.hero-role {
+  font-size: clamp(0.9375rem, 0.45rem + 2.4vw, var(--text-lead));
+  white-space: nowrap;
+}
+@media (min-width: 64rem) {
+  .hero-role {
+    font-size: clamp(0.9375rem, 0.35rem + 0.9vw, 1.1875rem);
+    white-space: normal;
+  }
+}
+@media (min-width: 80rem) {
+  .hero-role {
+    white-space: nowrap;
+  }
+}
+
+/* Desktop: the picnic hero is exactly one screen. The title, the flyer and the blanket take their size from the
+ * screen's height as well as its width, so the details, the button and the whole flyer show without scrolling
+ * on any laptop from 1280x720 up (D-068). Phones keep the natural stack: title, details and button first. */
+@media (min-width: 64rem) {
+  .picnic-hero {
+    --blanket: clamp(4.5rem, 13svh, 9rem);
+    --hero-room: calc(100svh - var(--header-h));
+    min-height: var(--hero-room);
+    display: flex;
+  }
+  .picnic-hero-grid {
+    width: 100%;
+    min-height: calc(var(--hero-room) - var(--blanket) * 0.55);
+    padding-block: clamp(1rem, 3svh, 2.5rem);
+  }
+  .picnic-title {
+    font-size: min(7rem, 6.4vw, 8.6svh);
+  }
+  .picnic-lead {
+    margin-top: clamp(0.75rem, 2.2svh, 1.5rem);
+  }
+  .picnic-notes {
+    margin-top: clamp(1rem, 3svh, 2rem);
+  }
+  .picnic-notes .picnic-note {
+    padding: 0.6rem 0.9rem 0.65rem;
+    font-size: var(--text-small);
+  }
+  .picnic-cta {
+    margin-top: clamp(1rem, 3.2svh, 2.25rem);
+  }
+  /* 864x1080 flyer: width is 0.8 of the height left once the header, frame padding and tape are taken off. */
+  .picnic-poster {
+    width: min(28rem, calc((var(--hero-room) - var(--blanket) * 0.55 - 6rem) * 0.8));
+    margin-bottom: 0;
+  }
+}
+/* Phones and tablets: title, details and the Register button fit the first screen; the flyer follows. */
+@media (max-width: 63.999rem) {
+  .picnic-hero-grid {
+    padding-top: 0.75rem;
+  }
+  .picnic-title {
+    font-size: clamp(2.75rem, 1.2rem + 6.4vw, 5rem);
+  }
+  .picnic-lead {
+    margin-top: 1rem;
+    font-size: var(--text-body, 1.0625rem);
+  }
+  .picnic-notes {
+    margin-top: 1.25rem;
+    gap: 0.5rem;
+  }
+  .picnic-notes .picnic-note {
+    padding: 0.55rem 0.8rem 0.6rem;
+    font-size: var(--text-small);
+  }
+  .picnic-cta {
+    margin-top: 1.25rem;
+  }
+}
+/* Tablets in portrait: the flyer sits under the copy, sized from the height that is left so it fits too. */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .picnic-poster {
+    width: min(28rem, max(16rem, calc((100svh - 37rem) * 0.8)));
+    margin-bottom: 1rem;
+  }
+}
+
+/* ------------------------------------------------ HerHaven picker wheel (D-069)
+ * Cards ride a fixed ladder of slots: --d is the signed distance from the card in focus, --a its size.
+ * Moving between slots is transform and opacity only; the blur is two still bands the cards pass under.
+ */
+.cue-wheel {
+  --step: 4.4rem;
+  position: relative;
+  height: calc(var(--step) * 5 + 1rem);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+.cue-wheel-item {
+  position: absolute;
+  top: 50%;
+  /* Inset so the card in focus can grow 5% without the fade mask clipping its edges. */
+  left: 1rem;
+  right: 1rem;
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0 1.25rem 0 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--color-white);
+  color: var(--color-grey-950);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.5);
+  /* --d: signed distance from the middle, --a: its size, --f: 1 in the middle falling to 0 one card away.
+     Set every frame by CueWheel, so there are no transitions here. */
+  transform: translate3d(0, calc(-50% + var(--d) * var(--step)), 0) scale(calc(1 - var(--a) * 0.075 + var(--f) * 0.05));
+  opacity: clamp(0, calc(1 - var(--a) * 0.3 - max(0, var(--a) - 2) * 0.6), 1);
+  will-change: transform, opacity;
+}
+/* The card in focus: a touch larger, with a deeper shadow that fades in rather than snapping. */
+.cue-wheel-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 26px 50px -18px rgb(0 0 0 / 0.65);
+  opacity: var(--f);
+  pointer-events: none;
+}
+.cue-wheel-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cue-wheel-label::before {
+  content: attr(data-label);
+}
+.cue-wheel-blur {
+  position: absolute;
+  inset-inline: -1rem;
+  height: calc(var(--step) * 1.7);
+  z-index: 20;
+  pointer-events: none;
+  backdrop-filter: blur(5px);
+}
+.cue-wheel-blur-top {
+  top: 0;
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.cue-wheel-blur-bottom {
+  bottom: 0;
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+@media (max-width: 47.999rem) {
+  .cue-wheel {
+    --step: 3.9rem;
+  }
+  .cue-wheel-item {
+    height: 3.6rem;
+    font-size: 1rem;
+  }
+}
+

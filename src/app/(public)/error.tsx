@@ -16,7 +16,7 @@ export default function PublicError({ error, reset }: { error: Error & { digest?
       <p className="mt-6 max-w-[36rem] text-lead text-grey-700">Try again in a moment. If it keeps happening, message us and we will sort it out.</p>
       <div className="mt-10 flex flex-wrap items-center gap-4">
         <Button size="lg" onClick={reset}>Try again</Button>
-        <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold text-burgundy-700 underline underline-offset-4">Contact us</Link>
+        <Link href="/contact" className="link-soft">Contact us</Link>
       </div>
       {error.digest && <p className="mt-8 text-micro text-grey-500">Reference {error.digest}</p>}
     </section>
