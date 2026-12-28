@@ -21,3 +21,16 @@ test("WEB-001: page builder adds, orders and checks blocks (preview), axe clean"
 test("WEB-001: an unknown page address is a 404", async ({ request }) => {
   expect((await request.get("/no-such-page-here")).status()).toBe(404);
 });
+
+test("WEB-003: draft previews are private and noindex", async ({ request }) => {
+  const response = await request.get("/preview/11111111-1111-4111-8111-111111111111");
+  expect(response.status()).toBe(404);
+  expect(response.headers()["x-robots-tag"]).toContain("noindex");
+  expect(response.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+});
+
+test("WEB-010: media library is linked from content", async ({ page }) => {
+  await page.goto("/admin/content");
+  await page.getByRole("link", { name: "Media library" }).click();
+  await expect(page.getByRole("heading", { name: "Media library", level: 1 })).toBeVisible();
+});

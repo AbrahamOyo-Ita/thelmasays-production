@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArticleBody } from "@/components/public/articles";
+import { VideoPlayer } from "@/components/public/cms/video-player";
 import { SubscribeForm } from "@/components/public/subscribe-form";
 import { ButtonLink } from "@/components/ui/button";
 import type { Block } from "@/domain/cms/blocks";
+import { publicMedia, videoForPlayer } from "@/domain/cms/media-library";
 import { cn } from "@/lib/cn";
 import { mediaUrl } from "@/lib/media-file";
 import { formatDate } from "@/lib/time";
@@ -14,6 +16,18 @@ const isExternal = (href: string) => href.startsWith("https://");
 
 function Heading({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
   return <h2 id={id} className={cn("text-h1 text-grey-950", className)}>{children}</h2>;
+}
+
+async function VideoBlock({ mediaId, title }: { mediaId: string; title: string }) {
+  const media = await publicMedia(mediaId);
+  const video = media ? videoForPlayer(media) : null;
+  if (!video) return null;
+  return (
+    <section aria-label={title || video.title} className="container-x py-10 md:py-14">
+      <VideoPlayer video={video} title={title || undefined} className="rounded-media" />
+      {video.caption && <p className="mt-3 text-small text-grey-500">{video.caption}</p>}
+    </section>
+  );
 }
 
 /**
@@ -54,6 +68,8 @@ export function PageBlocks({ blocks, events }: { blocks: Block[]; events: EventI
                 {b.caption && <figcaption className="mt-3 text-small text-grey-500">{b.caption}</figcaption>}
               </figure>
             );
+          case "video":
+            return <VideoBlock key={i} mediaId={b.mediaId} title={b.title} />;
           case "card_grid":
             return (
               <section key={i} aria-labelledby={b.title ? id : undefined} aria-label={b.title ? undefined : "Cards"} className="container-x section-y">

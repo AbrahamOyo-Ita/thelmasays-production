@@ -12,3 +12,4 @@ test-results
 lighthouse
 .env*
 .lighthouseci
+.data/

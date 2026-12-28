@@ -7,6 +7,7 @@ import { Panel, PanelTitle } from "@/components/admin/dashboard/panel";
 import { DemoLabel, StatusBadge } from "@/components/ui/labels";
 import { emptyBlock, liveBlocks } from "@/domain/cms/blocks";
 import { getPage } from "@/domain/cms/pages";
+import { listMedia } from "@/domain/cms/media-library";
 import { requireStaff } from "@/lib/auth/staff";
 import { formatDate } from "@/lib/time";
 
@@ -25,6 +26,9 @@ export default async function PageEdit({ params }: { params: Promise<{ id: strin
   const p = found?.page;
   // Blocks that no longer match the schema are dropped, never shown half-broken.
   const blocks = p ? liveBlocks(p.blocks) : [emptyBlock("hero")];
+  const library = live && rights.write ? (await listMedia(session.actor)).map((m) => ({
+    id: m.id, kind: m.kind, title: m.title, path: m.path, alt: m.alt,
+  })) : [];
 
   return (
     <div className="pt-3 pb-6 md:pt-5">
@@ -37,7 +41,7 @@ export default async function PageEdit({ params }: { params: Promise<{ id: strin
         </div>
       </header>
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <PageEditor page={{ id: p?.id ?? "", slug: p?.slug ?? "", title: p?.title ?? "", seoTitle: p?.seoTitle ?? "", seoDescription: p?.seoDescription ?? "", blocks }} canEdit={rights.write} />
+        <PageEditor page={{ id: p?.id ?? "", slug: p?.slug ?? "", title: p?.title ?? "", seoTitle: p?.seoTitle ?? "", seoDescription: p?.seoDescription ?? "", blocks }} canEdit={rights.write} library={library} />
         {p && (
           <Panel aria-labelledby="status-title" className="h-fit">
             <PanelTitle id="status-title" sub={p.status === "published" && p.publishedAt ? `Version ${p.liveVersion}, live since ${formatDate(p.publishedAt)}.` : "Not on the site."}>Publishing</PanelTitle>

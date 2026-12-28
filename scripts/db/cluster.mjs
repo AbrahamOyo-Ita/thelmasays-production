@@ -23,6 +23,8 @@ export async function startCluster({ port = 54329 + Math.floor(Math.random() * 4
     password,
     port,
     persistent: false,
+    // pnpm 10 can skip the native package's symlink install hook in CI.
+    autoRehydrateSymlinks: true,
     initdbFlags: ["--encoding=UTF8", "--locale=C"],
     postgresFlags: ["-c", "max_connections=120", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off", "-c", "timezone=UTC"],
     onLog: () => {},

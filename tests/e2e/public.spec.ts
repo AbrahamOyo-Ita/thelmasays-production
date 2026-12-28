@@ -144,6 +144,8 @@ test("every business card has one button that opens a working page, and no unapp
 });
 
 test("proof marquee names never overlap where the two copies meet", async ({ page }) => {
+  // The suite runs with reduced motion (settled colours for axe); this test is about the motion itself.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const gap = await page.evaluate(() => {
@@ -172,6 +174,8 @@ test("home sections still appear when the page scripts never load", async ({ pag
 });
 
 test("HerHaven wheel rolls, can be paused, and stands still with reduced motion", async ({ page }) => {
+  // The suite runs with reduced motion (settled colours for axe); this test is about the motion itself.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/herhaven");
   await expect(page.getByRole("list", { name: "What HerHaven offers" }).getByRole("listitem").first()).toHaveText("Mentorship programmes");
   const focus = page.locator(".cue-wheel-item.is-focus .cue-wheel-label");

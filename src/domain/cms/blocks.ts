@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COVER_PATH } from "@/lib/media-file";
+import { PAGE_IMAGE_PATH } from "@/lib/media-file";
 
 /**
  * WEB-001: the ten typed blocks a page is built from. Client-safe: the editor, the server action and the public
@@ -10,15 +10,16 @@ const text = (max: number) => z.string().trim().max(max);
 const req = (max: number, what: string) => z.string().trim().min(1, `Add ${what}.`).max(max, `Keep ${what} under ${max} characters.`);
 /** Site paths, anchors or https links only. */
 const href = z.string().trim().regex(/^(\/[a-zA-Z0-9/#?=&._-]*|https:\/\/[^\s<>"']+)$/, "Use a site path like /contact, or a full https link.");
-const image = z.object({ path: z.string().regex(COVER_PATH, "Upload the image again."), alt: req(200, "a description of the image") });
+const image = z.object({ path: z.string().regex(PAGE_IMAGE_PATH, "Upload the image again."), alt: req(200, "a description of the image") });
 
-export const BLOCK_TYPES = ["hero", "rich_text", "media", "card_grid", "cta_band", "faq", "testimonials", "stats", "form_embed", "event_list"] as const;
+export const BLOCK_TYPES = ["hero", "rich_text", "media", "video", "card_grid", "cta_band", "faq", "testimonials", "stats", "form_embed", "event_list"] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
 
 export const blockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("hero"), eyebrow: text(60), title: req(120, "a headline"), intro: text(400), ctaLabel: text(40), ctaHref: z.union([z.literal(""), href]) }),
   z.object({ type: z.literal("rich_text"), body: req(20000, "some text") }),
   z.object({ type: z.literal("media"), image, caption: text(200) }),
+  z.object({ type: z.literal("video"), mediaId: z.uuid(), title: text(120) }),
   z.object({
     type: z.literal("card_grid"),
     title: text(120),
@@ -50,7 +51,7 @@ export type Block = z.infer<typeof blockSchema>;
 export const blocksSchema = z.array(blockSchema).max(40, "A page can have up to 40 blocks.");
 
 export const BLOCK_LABEL: Record<BlockType, string> = {
-  hero: "Hero", rich_text: "Rich text", media: "Image", card_grid: "Card grid", cta_band: "Call to action", faq: "FAQ",
+  hero: "Hero", rich_text: "Rich text", media: "Image", video: "Video", card_grid: "Card grid", cta_band: "Call to action", faq: "FAQ",
   testimonials: "Testimonials", stats: "Stats", form_embed: "Form", event_list: "Event list",
 };
 
@@ -59,6 +60,7 @@ export function emptyBlock(type: BlockType): Block {
     case "hero": return { type, eyebrow: "", title: "", intro: "", ctaLabel: "", ctaHref: "" };
     case "rich_text": return { type, body: "" };
     case "media": return { type, image: { path: "", alt: "" }, caption: "" };
+    case "video": return { type, mediaId: "", title: "" };
     case "card_grid": return { type, title: "", cards: [{ title: "", body: "", href: "" }] };
     case "cta_band": return { type, title: "", body: "", ctaLabel: "", ctaHref: "" };
     case "faq": return { type, title: "Questions", items: [{ q: "", a: "" }] };

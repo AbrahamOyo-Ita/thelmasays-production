@@ -17,6 +17,7 @@ function Result({ state }: { state: PageState }) {
 
 type Item = Record<string, string>;
 type Draft = Block & Record<string, unknown>;
+export type LibraryChoice = { id: string; kind: "image" | "video"; title: string; path: string | null; alt: string | null };
 
 /** A repeating list of small records (cards, questions, quotes, figures). */
 function ListEditor({ id, items, fields, max, onChange, addLabel }: {
@@ -49,7 +50,7 @@ function ListEditor({ id, items, fields, max, onChange, addLabel }: {
   );
 }
 
-function ImageField({ id, value, onChange }: { id: string; value: { path: string; alt: string }; onChange: (v: { path: string; alt: string }) => void }) {
+function ImageField({ id, value, onChange, library }: { id: string; value: { path: string; alt: string }; onChange: (v: { path: string; alt: string }) => void; library: LibraryChoice[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function upload(file: File | undefined) {
@@ -66,6 +67,17 @@ function ImageField({ id, value, onChange }: { id: string; value: { path: string
   }
   return (
     <div className="flex flex-col gap-3">
+      {library.some((m) => m.kind === "image" && m.path) && (
+        <Field id={`${id}-library`} label="Choose from media library" optional>
+          <Select id={`${id}-library`} value={library.find((m) => m.path === value.path)?.id ?? ""} onChange={(e) => {
+            const m = library.find((x) => x.id === e.target.value);
+            if (m?.path) onChange({ path: m.path, alt: m.alt ?? "" });
+          }}>
+            <option value="">Choose an image</option>
+            {library.filter((m) => m.kind === "image" && m.path).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+          </Select>
+        </Field>
+      )}
       {value.path && (
         // eslint-disable-next-line @next/next/no-img-element -- admin preview of a just-uploaded file
         <img src={mediaUrl(value.path)} alt="" className="aspect-[16/9] w-full max-w-md rounded-card object-cover" />
@@ -82,7 +94,7 @@ function ImageField({ id, value, onChange }: { id: string; value: { path: string
   );
 }
 
-function BlockFields({ id, b, set }: { id: string; b: Draft; set: (patch: Record<string, unknown>) => void }) {
+function BlockFields({ id, b, set, library }: { id: string; b: Draft; set: (patch: Record<string, unknown>) => void; library: LibraryChoice[] }) {
   const input = (key: string, label: string, max: number, hint?: string) => (
     <Field id={`${id}-${key}`} label={label} hint={hint}>
       <Input id={`${id}-${key}`} value={String(b[key] ?? "")} maxLength={max} onChange={(e) => set({ [key]: e.target.value })} />
@@ -100,7 +112,17 @@ function BlockFields({ id, b, set }: { id: string; b: Draft; set: (patch: Record
     case "rich_text":
       return <div className="grid gap-4 md:grid-cols-2">{area("body", "Text", 20000, 10, "## for headings, **bold**, *italic*, - for lists, [text](/link) for links. A blank line between paragraphs.")}</div>;
     case "media":
-      return <div className="flex flex-col gap-4"><ImageField id={id} value={b.image} onChange={(image) => set({ image })} />{input("caption", "Caption", 200)}</div>;
+      return <div className="flex flex-col gap-4"><ImageField id={id} value={b.image} onChange={(image) => set({ image })} library={library} />{input("caption", "Caption", 200)}</div>;
+    case "video":
+      return <div className="grid gap-4 md:grid-cols-2">
+        <Field id={`${id}-video`} label="Video from media library" hint="Add a video to the library first.">
+          <Select id={`${id}-video`} value={b.mediaId} onChange={(e) => set({ mediaId: e.target.value })}>
+            <option value="">Choose a video</option>
+            {library.filter((m) => m.kind === "video").map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+          </Select>
+        </Field>
+        {input("title", "Override title", 120, "Optional. Uses the library title by default.")}
+      </div>;
     case "card_grid":
       return <div className="flex flex-col gap-4">{input("title", "Section title", 120)}<ListEditor id={`${id}-c`} items={b.cards} max={9} addLabel="Add a card" onChange={(cards) => set({ cards })}
         fields={[{ key: "title", label: "Card title", max: 80 }, { key: "href", label: "Link", max: 300 }, { key: "body", label: "Text", max: 300, long: true }]} /></div>;
@@ -153,7 +175,7 @@ function BlockFields({ id, b, set }: { id: string; b: Draft; set: (patch: Record
 export type EditorPage = { id: string; slug: string; title: string; seoTitle: string; seoDescription: string; blocks: Block[] };
 
 /** WEB-001: build a page from typed blocks. Save keeps a draft; a publisher publishes from the status panel. */
-export function PageEditor({ page, canEdit }: { page: EditorPage; canEdit: boolean }) {
+export function PageEditor({ page, canEdit, library = [] }: { page: EditorPage; canEdit: boolean; library?: LibraryChoice[] }) {
   const router = useRouter();
   const [state, action, pending] = useActionState<PageState, FormData>(savePageAction, null);
   const [title, setTitle] = useState(page.title);
@@ -164,7 +186,8 @@ export function PageEditor({ page, canEdit }: { page: EditorPage; canEdit: boole
   const f = state?.fields ?? {};
 
   useEffect(() => {
-    if (state?.ok && state.id && !page.id) router.replace(`/admin/content/pages/${state.id}`);
+    if (state?.ok && state.id && state.preview) router.push(`/admin/content/pages/${state.id}/preview`);
+    else if (state?.ok && state.id && !page.id) router.replace(`/admin/content/pages/${state.id}`);
   }, [state, page.id, router]);
 
   const move = (i: number, d: -1 | 1) => setBlocks((bs) => {
@@ -208,7 +231,7 @@ export function PageEditor({ page, canEdit }: { page: EditorPage; canEdit: boole
             </div>
             {f[`block.${i}`] && <p role="alert" className="mb-3 text-small text-danger-700">{f[`block.${i}`]}</p>}
             <fieldset disabled={!canEdit}>
-              <BlockFields id={`b${i}`} b={b} set={(patch) => setBlocks((bs) => bs.map((x, j) => (j === i ? ({ ...x, ...patch } as Draft) : x)))} />
+              <BlockFields id={`b${i}`} b={b} library={library} set={(patch) => setBlocks((bs) => bs.map((x, j) => (j === i ? ({ ...x, ...patch } as Draft) : x)))} />
             </fieldset>
           </li>
         ))}
@@ -228,7 +251,10 @@ export function PageEditor({ page, canEdit }: { page: EditorPage; canEdit: boole
 
       {canEdit && (
         <div className="flex flex-col gap-3">
-          <div><Button type="submit" size="lg" disabled={pending}>{pending ? "Saving…" : "Save draft"}</Button></div>
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" size="lg" disabled={pending}>{pending ? "Saving…" : "Save draft"}</Button>
+            <Button type="submit" name="intent" value="preview" variant="secondary" size="lg" disabled={pending}>Save and preview</Button>
+          </div>
           <Result state={state} />
         </div>
       )}
