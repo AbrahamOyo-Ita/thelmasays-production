@@ -1,46 +1,38 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
-import { scrub } from "@/lib/error-report";
+import * as Sentry from "@sentry/nextjs";
+import { scrub, type ClientErrorReport } from "@/lib/error-report";
+
+const FLUSH_MS = 5_000;
 
 /**
  * NTF-012: tell the technical admin when background work fails, through Sentry, independent of push.
- * Sends a minimal event to the Sentry store endpoint from SENTRY_DSN. Only codes and IDs, never personal data.
+ * Only codes and IDs in tags, never personal data. Waits for delivery, because a serverless function may stop as soon
+ * as it answers. Without SENTRY_DSN it only logs.
  */
-export function parseDsn(dsn: string | undefined): { url: string; key: string } | null {
-  if (!dsn) return null;
-  try {
-    const u = new URL(dsn);
-    const project = u.pathname.replace(/^\/+/, "");
-    if (!u.username || !/^\d+$/.test(project) || u.protocol !== "https:") return null;
-    return { url: `${u.protocol}//${u.host}/api/${project}/store/`, key: u.username };
-  } catch {
-    return null;
-  }
-}
-
-export async function alertTech(where: string, error: unknown, tags: Record<string, string> = {}, extra: Record<string, unknown> = {}): Promise<void> {
+export async function alertTech(where: string, error: unknown, tags: Record<string, string> = {}): Promise<void> {
   // Messages can carry values from the failing input (a SQL error, a parse error): scrub them like browser reports.
   const code = error instanceof Error ? scrub(`${error.name}: ${error.message}`) : "Unknown error";
   console.error(`[alert] ${where}`, code, tags);
-  const dsn = parseDsn(process.env.SENTRY_DSN);
-  if (!dsn) return;
-  await fetch(dsn.url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Sentry-Auth": `Sentry sentry_version=7, sentry_key=${dsn.key}, sentry_client=thelmasays-alert/1.0`,
-    },
-    body: JSON.stringify({
-      event_id: randomUUID().replaceAll("-", ""),
-      timestamp: new Date().toISOString(),
-      level: "error",
-      platform: "node",
-      logger: where,
-      message: { formatted: `${where}: ${code}` },
-      tags: { where, ...tags },
-      extra,
-      environment: process.env.VERCEL_ENV ?? "development",
-    }),
-    signal: AbortSignal.timeout(5_000),
-  }).catch(() => {});
+  Sentry.captureException(error instanceof Error ? error : new Error("Unknown error"), { tags: { where, ...tags } });
+  await Sentry.flush(FLUSH_MS);
+}
+
+/** `/_next/static/chunks/a.js:1:200` to a Sentry frame. Null when it is not a location. */
+export function browserFrame(location: string): Sentry.StackFrame | null {
+  const m = location.match(/^(.+):(\d+):(\d+)$/);
+  return m ? { filename: m[1], lineno: Number(m[2]), colno: Number(m[3]), in_app: true } : null;
+}
+
+/** A browser error, already validated and scrubbed by /api/errors. Keeps the browser's stack, not this server's. */
+export async function alertBrowserError(report: ClientErrorReport): Promise<void> {
+  // Sentry lists the frame that threw last; browsers list it first.
+  const frames = report.frames.map(browserFrame).filter((f) => f !== null).reverse();
+  Sentry.captureEvent({
+    level: "error",
+    // Not "javascript": Sentry attaches the sender's IP address to those.
+    platform: "node",
+    exception: { values: [{ type: report.name, value: report.message, ...(frames.length ? { stacktrace: { frames } } : {}) }] },
+    tags: { where: "browser", kind: report.kind, path: report.path, ...(report.digest ? { digest: report.digest } : {}) },
+  });
+  await Sentry.flush(FLUSH_MS);
 }

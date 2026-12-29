@@ -1,6 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNext, SIGN_IN } from "@/lib/auth/gate";
+import { emailLinkNext, SIGN_IN } from "@/lib/auth/gate";
 import { authConfigured } from "@/lib/supabase/config";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -12,7 +12,7 @@ const TYPES: EmailOtpType[] = ["signup", "invite", "magiclink", "recovery", "ema
  */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
-  const next = safeNext(url.searchParams.get("next"));
+  const next = emailLinkNext(url.searchParams.get("next"));
   const fail = NextResponse.redirect(new URL(`${SIGN_IN}/forgot?expired=1`, request.url));
   if (!authConfigured()) return NextResponse.redirect(new URL(SIGN_IN, request.url));
 

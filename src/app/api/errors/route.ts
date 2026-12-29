@@ -1,9 +1,9 @@
-import { alertTech } from "@/lib/alert";
+import { alertBrowserError } from "@/lib/alert";
 import { ClientErrorReport, frames, scrub } from "@/lib/error-report";
 
 /**
  * Browser error reports (sent with navigator.sendBeacon by the inline observabilityBootstrap). Same origin only, at most 8 KB,
- * scrubbed again here, then forwarded to Sentry by alertTech. Rate limited per address in the proxy.
+ * scrubbed again here, then forwarded to Sentry by alertBrowserError. Rate limited per address in the proxy.
  * Always answers 204: a reporter must never cause a second error.
  */
 export async function POST(request: Request) {
@@ -20,13 +20,13 @@ export async function POST(request: Request) {
   const r = ClientErrorReport.safeParse(body);
   if (!r.success) return new Response(null, { status: 204 });
   const e = r.data;
-  const err = new Error(scrub(e.message));
-  err.name = scrub(e.name, 80);
-  await alertTech(
-    "browser",
-    err,
-    { kind: e.kind, path: scrub(e.path.split("?")[0] ?? "/", 200), ...(e.digest ? { digest: scrub(e.digest, 80) } : {}) },
-    { frames: e.frames.flatMap((f) => frames(` ${f}`, 1)) },
-  );
+  await alertBrowserError({
+    kind: e.kind,
+    name: scrub(e.name, 80),
+    message: scrub(e.message),
+    path: scrub(e.path.split("?")[0] ?? "/", 200),
+    frames: e.frames.flatMap((f) => frames(` ${f}`, 1)),
+    ...(e.digest ? { digest: scrub(e.digest, 80) } : {}),
+  });
   return new Response(null, { status: 204 });
 }

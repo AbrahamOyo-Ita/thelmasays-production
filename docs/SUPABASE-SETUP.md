@@ -46,6 +46,9 @@ article covers at 4 MB and media library images at 15 MB.
 
 ## Authentication settings
 
+`pnpm setup:auth --check` shows what differs from the list below; `pnpm setup:auth` applies it, with the URLs and email
+templates. It needs `SUPABASE_ACCESS_TOKEN` in `.env` (supabase.com, Account, Access tokens). Remove the token afterwards.
+
 - **Sign-ups:** keep email sign-up on (invited staff create their account through `/admin/invite`). Turn off every provider we do not use.
 - **Email confirmation:** on.
 - **Password:** minimum 10 characters; turn on leaked-password protection (FND-ID-01).
@@ -57,11 +60,11 @@ article covers at 4 MB and media library images at 15 MB.
 ## URL configuration
 
 - Site URL: the production domain.
-- Redirect URLs: `https://<domain>/admin/auth/confirm`, `https://<staging>/admin/auth/confirm`, `http://localhost:3000/admin/auth/confirm`.
+- Redirect URLs, for the domain, staging and `http://localhost:3000`: `<origin>/admin/auth/confirm**` and `<origin>/account/auth/confirm**`. The `**` matters: the links carry `?next=`.
 
 ## Email templates (link to our confirm route, works on any device)
 
-- Reset password: `{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/admin/sign-in/new-password`
+- Reset password: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery` (RedirectTo carries the staff or customer page, so one template serves both)
 - Confirm sign-up: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup` (RedirectTo already carries `?next=/admin/invite?token=...`)
 - Sender: Resend SMTP, from `ThelmaSays <no-reply@thelmasays.com>`.
 
