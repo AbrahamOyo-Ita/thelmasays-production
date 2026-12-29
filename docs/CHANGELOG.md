@@ -1,5 +1,9 @@
 # Changelog
 
+## Browser tests stay off the real database (29 Dec 2026)
+
+- `pnpm test:e2e` now runs the site in demo mode with the Supabase, email, payment and Sentry keys blank, and refuses a build that is connected to Supabase. Build with `pnpm build:demo` first.
+
 ## Sentry connected (28 Dec 2026)
 
 - D-076: server errors, traces and logs go to Sentry with readable stack traces, scrubbed of personal data. No JavaScript added to public pages.

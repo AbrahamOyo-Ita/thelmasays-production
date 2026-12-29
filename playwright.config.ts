@@ -16,5 +16,6 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel: process.env.CI ? undefined : "chrome" } },
   ],
-  webServer: process.env.BASE_URL ? undefined : { command: `pnpm start -p ${port}`, port, reuseExistingServer: true, timeout: 60_000, env: { SENTRY_DSN: "" } },
+  // Demo mode only, and never a server that is already running: it could be connected to the real database.
+  webServer: process.env.BASE_URL ? undefined : { command: `pnpm start:demo -p ${port}`, port, reuseExistingServer: false, timeout: 60_000 },
 });

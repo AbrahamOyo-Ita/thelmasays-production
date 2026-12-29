@@ -8,6 +8,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/upload-sourcemaps.mjs",
     "start": "next start",
+    "build:demo": "node scripts/demo-site.mjs build",
+    "start:demo": "node scripts/demo-site.mjs start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
