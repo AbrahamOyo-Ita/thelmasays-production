@@ -44,7 +44,10 @@ export default function DesignPage() {
           <h1 className="mt-6 font-display text-h1">Design system</h1>
           <p className="mt-3 max-w-xl text-grey-700">Tokens, type, components and motion for the public site and the admin. Source: src/styles/tokens.css. Contrast is checked in CI.</p>
         </div>
-        <DemoLabel />
+        <div className="flex items-center gap-3">
+          <ButtonLink href="/design/emails" variant="secondary">See every email</ButtonLink>
+          <DemoLabel />
+        </div>
       </header>
 
       <section aria-labelledby="color" className="py-14">

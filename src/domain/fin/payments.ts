@@ -201,8 +201,9 @@ async function emailCardReceipt(reference: string, amountKobo: bigint, deps: Rec
   try {
     const { token, hash } = newGuestToken();
     const c = await withTx({ kind: "service" }, async (tx) => {
-      const { rows } = await tx.query<{ email: string | null; full_name: string; number: string; invoice_id: string; unit: string }>(
-        `select c.email, c.full_name, i.number, i.id as invoice_id, u.name as unit
+      const { rows } = await tx.query<{ email: string | null; full_name: string; number: string; invoice_id: string; unit: string; outstanding: string | null }>(
+        `select c.email, c.full_name, i.number, i.id as invoice_id, u.name as unit,
+           (select b.outstanding_kobo::text from fin.invoice_balance b where b.invoice_id = i.id) as outstanding
          from fin.payment_intents pi join fin.invoices i on i.id = pi.invoice_id join crm.customers c on c.id = i.customer_id
          join core.business_units u on u.id = pi.business_unit_id where pi.reference = $1`,
         [reference],
@@ -213,7 +214,7 @@ async function emailCardReceipt(reference: string, amountKobo: bigint, deps: Rec
     });
     if (!c?.email) return;
     await sendConfirmation(send, paymentReceived({ to: c.email, name: c.full_name, amount: formatNaira(amountKobo), invoiceNumber: c.number,
-      unit: c.unit, invoiceUrl: `${deps.origin ?? site.url}${guestInvoicePath(c.number, token)}` }));
+      unit: c.unit, invoiceUrl: `${deps.origin ?? site.url}${guestInvoicePath(c.number, token)}`, method: "card", balance: c.outstanding && BigInt(c.outstanding) > 0n ? formatNaira(BigInt(c.outstanding)) : null }));
   } catch (e) {
     // The payment is settled; a receipt that could not be sent must never undo or fail it.
     console.error("card receipt failed", (e as { code?: string }).code ?? "unknown");

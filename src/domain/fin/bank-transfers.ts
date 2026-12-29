@@ -4,6 +4,7 @@ import type { UserActor } from "@/lib/auth/actor";
 import { DomainError } from "@/lib/db/errors";
 import { withTx } from "@/lib/db/server";
 import type { SendEmail } from "@/lib/email";
+import { paymentReceived, transferNeedsReview, transferReceiptReceived, transferRejected } from "@/domain/ntf/emails";
 import { guestInvoicePath, hashGuestToken, newGuestToken } from "@/lib/guest-token";
 import { formatNaira } from "@/lib/money";
 import { checkReceipt } from "@/lib/receipt-file";
@@ -80,7 +81,16 @@ export async function submitTransfer(input: SubmitInput, deps: TransferDeps): Pr
     );
     return rows[0]!;
   });
-  if (row.created) await notifyApprovers(row.transfer_id, deps).catch((e) => console.error("transfer notify failed", (e as Error).message));
+  if (row.created) {
+    await notifyApprovers(row.transfer_id, deps).catch((e) => console.error("transfer notify failed", (e as Error).message));
+    // D-077: the customer's own copy, with the link they used (it is theirs, so it is not re-issued).
+    await (async () => {
+      const c = await customerContact(row.transfer_id);
+      if (!c.email) return;
+      await deps.sendEmail(transferReceiptReceived({ to: c.email, name: c.name, unit: c.unit, invoiceNumber: c.number, reference: c.reference,
+        amount: formatNaira(input.claimedKobo ?? BigInt(invoice.outstandingKobo)), invoiceUrl: `${deps.origin}${guestInvoicePath(input.number, input.token)}` }));
+    })().catch((e) => console.error("transfer receipt email failed", (e as { code?: string }).code ?? "unknown"));
+  }
   return { reference: row.reference, replay: !row.created };
 }
 
@@ -97,18 +107,8 @@ async function notifyApprovers(transferId: string, deps: TransferDeps) {
   });
   const amount = formatNaira(BigInt(info.claimed ?? info.expected));
   for (const email of info.to) {
-    await deps.sendEmail({
-      to: email,
-      subject: `Receipt uploaded: ${amount} for ${info.number}`,
-      text: [
-        `A customer uploaded a bank transfer receipt for ${info.number} (${info.unit}).`,
-        `They say they sent ${amount}. Check your bank app before you approve.`,
-        ``,
-        `Review it: ${deps.origin}/admin/finance/transfers/${transferId}`,
-        ``,
-        `Transfer reference ${info.reference}. Nothing counts as paid until you approve it.`,
-      ].join("\n"),
-    });
+    await deps.sendEmail(transferNeedsReview({ to: email, unit: info.unit, invoiceNumber: info.number, amount, reference: info.reference,
+      reviewUrl: `${deps.origin}/admin/finance/transfers/${transferId}` }));
   }
 }
 
@@ -163,8 +163,9 @@ export async function getTransfer(actor: UserActor, id: string, store: FileStore
 
 async function customerContact(transferId: string) {
   return withTx({ kind: "service" }, async (tx) => {
-    const { rows } = await tx.query<{ email: string | null; first: string; number: string; unit: string; invoice_id: string }>(
-      `select c.email, split_part(c.full_name, ' ', 1) as first, i.number, u.name as unit, i.id as invoice_id
+    const { rows } = await tx.query<{ email: string | null; name: string; number: string; unit: string; invoice_id: string; reference: string; outstanding: string | null }>(
+      `select c.email, c.full_name as name, i.number, u.name as unit, i.id as invoice_id, t.reference,
+         (select b.outstanding_kobo::text from fin.invoice_balance b where b.invoice_id = i.id) as outstanding
        from fin.bank_transfers t join crm.customers c on c.id = t.customer_id join fin.invoices i on i.id = t.invoice_id
        join core.business_units u on u.id = t.business_unit_id where t.id = $1`,
       [transferId],
@@ -197,18 +198,9 @@ export async function approveTransfer(
     const c = await customerContact(input.id);
     if (!c.email) return;
     const link = await freshLink(c.invoice_id, c.number, deps.origin);
-    await deps.sendEmail({
-      to: c.email,
-      subject: `Payment confirmed: ${formatNaira(input.receivedKobo)} for ${c.number}`,
-      text: [
-        `Hello ${c.first},`,
-        ``,
-        `${c.unit} has confirmed your bank transfer of ${formatNaira(input.receivedKobo)} received on ${formatDate(new Date(`${input.receivedOn}T12:00:00+01:00`))}.`,
-        `See your invoice and what is left to pay: ${link}`,
-        ``,
-        `Thank you.`,
-      ].join("\n"),
-    });
+    const left = c.outstanding && BigInt(c.outstanding) > 0n ? formatNaira(BigInt(c.outstanding)) : null;
+    await deps.sendEmail(paymentReceived({ to: c.email, name: c.name, amount: formatNaira(input.receivedKobo), invoiceNumber: c.number, unit: c.unit,
+      invoiceUrl: link, method: "transfer", paidOn: formatDate(new Date(`${input.receivedOn}T12:00:00+01:00`)), balance: left }));
   })().catch((e) => console.error("approval email failed", (e as Error).message));
   return result;
 }
@@ -219,19 +211,7 @@ export async function rejectTransfer(actor: UserActor, input: { id: string; reas
     const c = await customerContact(input.id);
     if (!c.email) return;
     const link = await freshLink(c.invoice_id, c.number, deps.origin);
-    await deps.sendEmail({
-      to: c.email,
-      subject: `We could not confirm your transfer for ${c.number}`,
-      text: [
-        `Hello ${c.first},`,
-        ``,
-        `${c.unit} could not confirm the transfer you uploaded for ${c.number}.`,
-        `Reason: ${input.reason}`,
-        ``,
-        `You can upload a clearer receipt or pay again here: ${link}`,
-        `If you think this is a mistake, reply to this email or message us on WhatsApp.`,
-      ].join("\n"),
-    });
+    await deps.sendEmail(transferRejected({ to: c.email, name: c.name, unit: c.unit, invoiceNumber: c.number, reason: input.reason, invoiceUrl: link }));
   })().catch((e) => console.error("rejection email failed", (e as Error).message));
 }
 

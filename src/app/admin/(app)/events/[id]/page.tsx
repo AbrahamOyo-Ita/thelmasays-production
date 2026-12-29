@@ -143,7 +143,7 @@ export default async function EventAdmin({ params }: { params: Promise<{ id: str
             <div className="mt-4">
               <EventForm units={[]} event={{ id: e.id, unitId: e.unitId, name: e.name, slug: e.slug, theme: e.theme, summary: e.summary, venue: e.venue, address: e.address,
                 startsAt: toLocalInput(e.startsAt), endsAt: toLocalInput(e.endsAt), salesOpenAt: toLocalInput(e.salesOpenAt), salesCloseAt: toLocalInput(e.salesCloseAt),
-                capacity: e.capacity, policies: e.policies }} />
+                capacity: e.capacity, policies: e.policies, ticketStyle: e.ticketStyle }} />
             </div>
           </Panel>
         </div>

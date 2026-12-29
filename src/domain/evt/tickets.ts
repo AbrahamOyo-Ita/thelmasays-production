@@ -7,7 +7,8 @@ import type { SendEmail } from "@/lib/email";
 import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
 import { formatNaira } from "@/lib/money";
 import { tokenFromScan } from "@/lib/ticket-scan";
-import { eventWhen, formatTime } from "@/lib/time";
+import type { TicketStyle } from "@/lib/email-template";
+import { ticketForGuest, ticketPassedOn, ticketsHeld, ticketsIssued, type TicketFacts } from "@/domain/ntf/emails";
 
 /**
  * EVT-001..009, EVT-101..105: events, ticket types, 10 minute holds, multi-attendee orders, QR tickets and the door.
@@ -100,17 +101,14 @@ export async function reserveTickets(input: ReserveInput, deps: TicketsDeps): Pr
       "select * from evt.fn_reserve_tickets($1, $2, $3, $4, $5, $6, $7, $8)",
       [input.eventId, input.buyerName, input.email, input.phone, JSON.stringify(items), input.accessCode, input.promoCode, input.idempotencyKey])).rows[0]!;
     const payPath = row.invoice_id && row.status === "reserved" ? await issuePayLink(tx, row.invoice_id) : null;
-    const ev = (await tx.query<{ name: string; starts_at: Date; venue: string }>("select e.name, e.starts_at, e.venue from evt.events e join evt.orders o on o.event_id = e.id where o.id = $1", [row.order_id])).rows[0]!;
+    const ev = (await tx.query<{ name: string; starts_at: Date; host: string }>(
+      `select e.name, e.starts_at, u.name as host from evt.events e join evt.orders o on o.event_id = e.id
+       join core.business_units u on u.id = e.business_unit_id where o.id = $1`, [row.order_id])).rows[0]!;
     return { row, payPath, ev };
   });
   if (r.row.created && r.row.status === "reserved" && r.payPath) {
-    await deps.sendEmail({
-      to: input.email.trim().toLowerCase(),
-      subject: `Your tickets are held: ${r.row.reference}`,
-      text: `We are holding your tickets for ${r.ev.name} until ${r.row.expires_at ? formatTime(r.row.expires_at) : "soon"}.\n\n` +
-        `To pay: ${formatNaira(BigInt(r.row.total_kobo))}\nPay by bank transfer and upload your receipt here:\n${deps.origin}${r.payPath}\n\n` +
-        `Once your receipt is uploaded the tickets stay yours while we confirm the payment.\n\nReference: ${r.row.reference}\nHerHaven, ThelmaSays`,
-    }).catch((e) => console.error("ticket hold email failed", (e as { code?: string }).code ?? "unknown"));
+    await deps.sendEmail(ticketsHeld({ to: input.email.trim().toLowerCase(), name: input.buyerName, host: r.ev.host, event: r.ev.name, startsAt: r.ev.starts_at,
+      reference: r.row.reference, total: formatNaira(BigInt(r.row.total_kobo)), expiresAt: r.row.expires_at, payUrl: `${deps.origin}${r.payPath}` })).catch((e) => console.error("ticket hold email failed", (e as { code?: string }).code ?? "unknown"));
   }
   if (r.row.status === "confirmed") await issueTickets(deps).catch((e) => console.error("ticket issue failed", (e as { code?: string }).code ?? "unknown"));
   return { reference: r.row.reference, status: r.row.status, payPath: r.payPath, expiresAt: r.row.expires_at, totalKobo: r.row.total_kobo, replay: !r.row.created };
@@ -134,8 +132,16 @@ export async function orderForInvoice(invoiceId: string) {
 
 // ---------------------------------------------------------------- issuing
 
-type Issued = { orderId: string; reference: string; buyerEmail: string; event: { name: string; starts_at: Date; venue: string; address: string };
-  tickets: { name: string; email: string | null; type: string; token: string }[] };
+type TicketRow = { reference: string; attendee: string; type: string; name: string; starts_at: Date; venue: string; theme: string; ticket_style: TicketStyle; host: string };
+
+/** One ticket as the email designs it (D-077). */
+const ticketFacts = (d: TicketRow, token: string): TicketFacts => ({
+  style: d.ticket_style, host: d.host, event: d.name, theme: d.theme || null, startsAt: d.starts_at, venue: d.venue || null,
+  attendee: d.attendee, ticketType: d.type, reference: d.reference, token,
+});
+
+type Issued = { orderId: string; reference: string; buyerEmail: string; buyerName: string; place: string | null;
+  tickets: (TicketFacts & { email: string | null })[] };
 
 /** Give every valid, unsent ticket a fresh token and email it. Runs after free orders, payment, and each minute from cron. */
 export async function issueTickets(deps: TicketsDeps, onlyTicketIds?: string[]): Promise<number> {
@@ -145,33 +151,26 @@ export async function issueTickets(deps: TicketsDeps, onlyTicketIds?: string[]):
     for (const id of ids) {
       const { token, hash } = newTicketToken();
       await tx.query("select evt.fn_set_ticket_token($1, $2)", [id, hash]);
-      const d = (await tx.query<{ order_id: string; reference: string; email: string; attendee: string; attendee_email: string | null; type: string; name: string; starts_at: Date; venue: string; address: string }>(
-        `select o.id as order_id, o.reference, o.email, a.full_name as attendee, a.email as attendee_email, tt.name as type, e.name, e.starts_at, e.venue, e.address
-         from evt.tickets t join evt.orders o on o.id = t.order_id join evt.event_attendees a on a.id = t.attendee_id
-         join evt.ticket_types tt on tt.id = t.ticket_type_id join evt.events e on e.id = t.event_id where t.id = $1`, [id])).rows[0]!;
-      const o = byOrder.get(d.order_id) ?? { orderId: d.order_id, reference: d.reference, buyerEmail: d.email, event: d, tickets: [] };
-      o.tickets.push({ name: d.attendee, email: d.attendee_email, type: d.type, token });
+      const d = (await tx.query<TicketRow & { order_id: string; email: string; buyer: string; attendee_email: string | null; address: string }>(
+        `select o.id as order_id, o.reference, o.email, c.full_name as buyer, a.full_name as attendee, a.email as attendee_email, tt.name as type,
+           e.name, e.starts_at, e.venue, e.address, e.theme, e.ticket_style, u.name as host
+         from evt.tickets t join evt.orders o on o.id = t.order_id join crm.customers c on c.id = o.customer_id
+         join evt.event_attendees a on a.id = t.attendee_id
+         join evt.ticket_types tt on tt.id = t.ticket_type_id join evt.events e on e.id = t.event_id
+         join core.business_units u on u.id = e.business_unit_id where t.id = $1`, [id])).rows[0]!;
+      const o = byOrder.get(d.order_id) ?? { orderId: d.order_id, reference: d.reference, buyerEmail: d.email, buyerName: d.buyer,
+        place: [d.venue, d.address].filter(Boolean).join(", ") || null, tickets: [] };
+      o.tickets.push({ ...ticketFacts(d, token), email: d.attendee_email });
       byOrder.set(d.order_id, o);
     }
     return [...byOrder.values()];
   });
   for (const o of orders) {
-    const when = eventWhen(o.event.starts_at);
-    const where = [o.event.venue, o.event.address].filter(Boolean).join(", ");
-    const lines = o.tickets.map((t) => `${t.name} (${t.type}): ${deps.origin}${ticketPath(t.token)}`).join("\n");
-    await deps.sendEmail({
-      to: o.buyerEmail,
-      subject: `Your tickets: ${o.event.name}`,
-      text: `You are going to ${o.event.name}.\n${when}${where ? `\n${where}` : ""}\n\nOpen each ticket to show its QR code at the door:\n${lines}\n\n` +
-        `Each code works once. Keep the links private.\n\nReference: ${o.reference}\nHerHaven, ThelmaSays`,
-    }).catch((e) => console.error("ticket email failed", (e as { code?: string }).code ?? "unknown"));
+    await deps.sendEmail(ticketsIssued({ to: o.buyerEmail, name: o.buyerName, tickets: o.tickets, origin: deps.origin, place: o.place }))
+      .catch((e) => console.error("ticket email failed", (e as { code?: string }).code ?? "unknown"));
     for (const t of o.tickets) {
       if (!t.email || t.email === o.buyerEmail) continue;
-      await deps.sendEmail({
-        to: t.email,
-        subject: `Your ticket: ${o.event.name}`,
-        text: `${t.name}, a ticket for ${o.event.name} was booked for you.\n${when}${where ? `\n${where}` : ""}\n\nShow this at the door:\n${deps.origin}${ticketPath(t.token)}\n\nReference: ${o.reference}\nHerHaven, ThelmaSays`,
-      }).catch(() => {});
+      await deps.sendEmail(ticketForGuest({ to: t.email, ticket: t, origin: deps.origin, bookedBy: o.buyerName })).catch(() => {});
     }
   }
   return orders.reduce((n, o) => n + o.tickets.length, 0);
@@ -187,16 +186,20 @@ export async function sweepTickets(deps: TicketsDeps): Promise<{ expired: number
 export type TicketView = {
   reference: string; status: TicketStatus; usedAt: Date | null; attendee: string; ticketType: string; event: string; venue: string; address: string;
   startsAt: Date; endsAt: Date; slug: string;
+  /** D-077: how the ticket looks (set per event by staff), the event's theme line and who is hosting. */
+  theme: string; style: TicketStyle; host: string;
 };
 
 export async function ticketByToken(token: string): Promise<TicketView | null> {
   const hash = hashTicketToken(token);
   if (!hash) return null;
   const j = await withTx({ kind: "anon" }, async (tx) =>
-    (await tx.query<{ t: { reference: string; status: TicketStatus; used_at: string | null; attendee: string; ticket_type: string; event: string; venue: string; address: string; starts_at: string; ends_at: string; slug: string } | null }>(
+    (await tx.query<{ t: { reference: string; status: TicketStatus; used_at: string | null; attendee: string; ticket_type: string; event: string; venue: string; address: string;
+      starts_at: string; ends_at: string; slug: string; theme: string | null; ticket_style: TicketStyle | null; host: string | null } | null }>(
       "select evt.fn_ticket_by_token($1) as t", [hash])).rows[0]?.t ?? null);
   return j ? { reference: j.reference, status: j.status, usedAt: j.used_at ? new Date(j.used_at) : null, attendee: j.attendee, ticketType: j.ticket_type,
-    event: j.event, venue: j.venue, address: j.address, startsAt: new Date(j.starts_at), endsAt: new Date(j.ends_at), slug: j.slug } : null;
+    event: j.event, venue: j.venue, address: j.address, startsAt: new Date(j.starts_at), endsAt: new Date(j.ends_at), slug: j.slug,
+    theme: j.theme ?? "", style: j.ticket_style ?? "signature", host: j.host ?? "ThelmaSays" } : null;
 }
 
 // ---------------------------------------------------------------- portal
@@ -245,7 +248,7 @@ export type PromoRow = { id: string; code: string; kind: "fixed" | "percent"; am
 export type OrderRow = { id: string; reference: string; status: OrderStatus; buyer: string | null; email: string; tickets: number; totalKobo: string; createdAt: Date; expiresAt: Date | null };
 export type EventDetail = {
   id: string; unitId: string; slug: string; name: string; theme: string; summary: string; venue: string; address: string; startsAt: Date; endsAt: Date;
-  salesOpenAt: Date | null; salesCloseAt: Date | null; capacity: number; policies: string; status: EventStatus; canManage: boolean;
+  salesOpenAt: Date | null; salesCloseAt: Date | null; capacity: number; policies: string; status: EventStatus; canManage: boolean; ticketStyle: TicketStyle;
   ticketTypes: TicketTypeRow[]; promos: PromoRow[]; orders: OrderRow[];
 };
 
@@ -253,7 +256,7 @@ export async function getEvent(actor: UserActor, id: string): Promise<EventDetai
   if (!UUID.test(id)) return null;
   return withTx(actor, async (tx) => {
     const e = (await tx.query<{ id: string; business_unit_id: string; slug: string; name: string; theme: string; summary: string; venue: string; address: string; starts_at: Date; ends_at: Date;
-      sales_open_at: Date | null; sales_close_at: Date | null; capacity: number; policies: string; status: EventStatus; can_manage: boolean }>(
+      sales_open_at: Date | null; sales_close_at: Date | null; capacity: number; policies: string; status: EventStatus; can_manage: boolean; ticket_style: TicketStyle }>(
       "select e.*, evt.can_manage(e.business_unit_id) as can_manage from evt.events e where e.id = $1", [id])).rows[0];
     if (!e) return null;
     const types = (await tx.query<{ id: string; name: string; description: string; price_kobo: string; quantity: number; per_order_limit: number; sales_start_at: Date | null; sales_end_at: Date | null;
@@ -270,7 +273,7 @@ export async function getEvent(actor: UserActor, id: string): Promise<EventDetai
     return {
       id: e.id, unitId: e.business_unit_id, slug: e.slug, name: e.name, theme: e.theme, summary: e.summary, venue: e.venue, address: e.address,
       startsAt: e.starts_at, endsAt: e.ends_at, salesOpenAt: e.sales_open_at, salesCloseAt: e.sales_close_at, capacity: e.capacity, policies: e.policies,
-      status: e.status, canManage: e.can_manage,
+      status: e.status, canManage: e.can_manage, ticketStyle: e.ticket_style,
       ticketTypes: types.map((t) => ({ id: t.id, name: t.name, description: t.description, priceKobo: t.price_kobo, quantity: t.quantity, perOrderLimit: t.per_order_limit,
         salesStartAt: t.sales_start_at, salesEndAt: t.sales_end_at, visibility: t.visibility, position: t.position, active: t.active, sold: t.sold })),
       promos: promos.map((p) => ({ id: p.id, code: p.code, kind: p.kind, amount: p.amount, maxUses: p.max_uses, used: p.used, active: p.active })),
@@ -289,6 +292,11 @@ export async function saveEvent(actor: UserActor, e: EventInput): Promise<string
   return withTx(actor, async (tx) => (await tx.query<{ id: string }>(
     "select evt.fn_save_event($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) as id",
     [e.id, e.unitId, e.slug, e.name, e.theme, e.summary, e.venue, e.address, e.startsAt, e.endsAt, e.salesOpenAt, e.salesCloseAt, e.capacity, e.policies])).rows[0]!.id);
+}
+
+/** D-077: the look of this event's tickets, on the page and in email. Audited in the database. */
+export async function setTicketStyle(actor: UserActor, eventId: string, style: TicketStyle): Promise<void> {
+  await withTx(actor, (tx) => tx.query("select evt.fn_set_ticket_style($1, $2)", [eventId, style]));
 }
 
 export async function transitionEvent(actor: UserActor, id: string, to: EventStatus): Promise<void> {
@@ -374,16 +382,13 @@ export async function transferTicket(token: string, to: { name: string; email: s
   const fresh = newTicketToken();
   const t = await withTx(SERVICE, async (tx) => {
     const id = (await tx.query<{ id: string }>("select evt.fn_transfer_ticket($1, $2, $3, $4) as id", [hash, to.name, to.email, fresh.hash])).rows[0]!.id;
-    return (await tx.query<{ name: string; starts_at: Date; venue: string; type: string; reference: string }>(
-      `select e.name, e.starts_at, e.venue, tt.name as type, o.reference from evt.tickets t join evt.events e on e.id = t.event_id
-       join evt.ticket_types tt on tt.id = t.ticket_type_id join evt.orders o on o.id = t.order_id where t.id = $1`, [id])).rows[0]!;
+    return (await tx.query<TicketRow>(
+      `select e.name, e.starts_at, e.venue, e.theme, e.ticket_style, u.name as host, tt.name as type, o.reference, a.full_name as attendee
+       from evt.tickets t join evt.events e on e.id = t.event_id join core.business_units u on u.id = e.business_unit_id
+       join evt.ticket_types tt on tt.id = t.ticket_type_id join evt.orders o on o.id = t.order_id
+       join evt.event_attendees a on a.id = t.attendee_id where t.id = $1`, [id])).rows[0]!;
   });
-  await deps.sendEmail({
-    to: to.email.trim().toLowerCase(),
-    subject: `A ticket for you: ${t.name}`,
-    text: `${to.name.trim()}, a ${t.type} ticket for ${t.name} was passed on to you.\n${eventWhen(t.starts_at)}${t.venue ? `\n${t.venue}` : ""}\n\n` +
-      `Show this at the door:\n${deps.origin}${ticketPath(fresh.token)}\n\nReference: ${t.reference}\nHerHaven, ThelmaSays`,
-  }).catch((e) => console.error("transfer email failed", (e as { code?: string }).code ?? "unknown"));
+  await deps.sendEmail(ticketPassedOn({ to: to.email.trim().toLowerCase(), ticket: ticketFacts({ ...t, attendee: to.name.trim() }, fresh.token), origin: deps.origin })).catch((e) => console.error("transfer email failed", (e as { code?: string }).code ?? "unknown"));
 }
 
 // ---------------------------------------------------------------- offline door (D-043)

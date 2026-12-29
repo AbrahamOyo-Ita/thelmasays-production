@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import type { TicketStyle } from "@/lib/email-template";
 
 const err = (id: string, e?: string) => (e ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {});
 
@@ -21,8 +22,44 @@ function Result({ state }: { state: EventsState }) {
 
 export type EventFormValues = {
   id: string; unitId: string; name: string; slug: string; theme: string; summary: string; venue: string; address: string;
-  startsAt: string; endsAt: string; salesOpenAt: string; salesCloseAt: string; capacity: number; policies: string;
+  startsAt: string; endsAt: string; salesOpenAt: string; salesCloseAt: string; capacity: number; policies: string; ticketStyle?: TicketStyle;
 };
+
+/** D-077: the four ticket looks. Each swatch is a tiny ticket in that style, so staff see what guests get. */
+const STYLE_CHOICES: { value: TicketStyle; label: string; hint: string; field: string; ink: string; line: string }[] = [
+  { value: "signature", label: "Signature", hint: "Deep burgundy", field: "bg-burgundy-900", ink: "bg-white", line: "bg-pink-300" },
+  { value: "blush", label: "Blush", hint: "Soft pink", field: "bg-pink-100", ink: "bg-burgundy-900", line: "bg-burgundy-700" },
+  { value: "midnight", label: "Midnight", hint: "Black and pink", field: "bg-grey-950", ink: "bg-white", line: "bg-pink-300" },
+  { value: "porcelain", label: "Porcelain", hint: "Clean and light", field: "bg-porcelain", ink: "bg-grey-950", line: "bg-burgundy-700" },
+];
+
+function TicketStylePicker({ name, defaultValue, idPrefix }: { name: string; defaultValue: TicketStyle; idPrefix: string }) {
+  return (
+    <fieldset>
+      <legend className="text-small font-semibold text-grey-950">Ticket style</legend>
+      <p className="mt-0.5 text-small text-grey-500">How tickets look on the ticket page and in the email guests receive.</p>
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {STYLE_CHOICES.map((c) => (
+          <label key={c.value} htmlFor={`${idPrefix}-${c.value}`}
+            className="group relative flex cursor-pointer flex-col gap-2 rounded-card border border-grey-200 bg-white p-2.5 transition-colors duration-200 hover:border-grey-300 has-checked:border-burgundy-700 has-checked:ring-2 has-checked:ring-burgundy-700/20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-burgundy-700">
+            <input id={`${idPrefix}-${c.value}`} type="radio" name={name} value={c.value} defaultChecked={c.value === defaultValue} className="sr-only" />
+            <span aria-hidden="true" className="block overflow-hidden rounded-tile ring-1 ring-grey-200">
+              <span className={cn("flex h-14 flex-col justify-end gap-1.5 p-2.5", c.field)}>
+                <span className={cn("block h-1.5 w-3/4 rounded-full", c.ink)} />
+                <span className={cn("block h-1 w-1/3 rounded-full", c.line)} />
+              </span>
+              <span className="flex h-6 items-center justify-between border-t border-dashed border-grey-200 bg-white px-2.5">
+                <span className="block size-3 rounded-[2px] bg-grey-950" />
+                <span className="block h-1 w-1/3 rounded-full bg-grey-200" />
+              </span>
+            </span>
+            <span className="px-0.5"><span className="block text-small font-semibold text-grey-950">{c.label}</span><span className="block text-micro text-grey-500">{c.hint}</span></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export function EventForm({ units, event }: { units: { id: string; name: string }[]; event?: EventFormValues }) {
   const [state, action, pending] = useActionState<EventsState, FormData>(saveEventAction, null);
@@ -91,6 +128,8 @@ export function EventForm({ units, event }: { units: { id: string; name: string 
       <Field id={id("policies")} label="Ticket policies" optional hint="Refunds, transfers, age limits. Shown before buying.">
         <Textarea id={id("policies")} name="policies" rows={4} maxLength={3000} defaultValue={e?.policies} />
       </Field>
+      <input type="hidden" name="currentStyle" value={e?.ticketStyle ?? "signature"} />
+      <TicketStylePicker name="ticketStyle" defaultValue={e?.ticketStyle ?? "signature"} idPrefix={id("style")} />
       <Result state={state} />
       <div><Button type="submit" loading={pending}>{e ? "Save event" : "Create event"}</Button></div>
     </form>

@@ -5,6 +5,7 @@ import { checkCv } from "@/lib/cv-file";
 import { DomainError } from "@/lib/db/errors";
 import { withTx, type Actor } from "@/lib/db/server";
 import type { SendEmail } from "@/lib/email";
+import { employerRegistered, jobApplicationReceived } from "@/domain/ntf/emails";
 import type { FileStore } from "@/lib/storage";
 import { CONSENT_VERSION } from "./schema";
 import type { ApplicationStage, EmployerStatus, VacancyStatus, WorkMode } from "./labels";
@@ -59,11 +60,7 @@ export async function applyForVacancy(input: ApplyInput, deps: { store: FileStor
   )).rows[0]!);
   if (r.created) {
     const title = await withTx(SERVICE, async (tx) => (await tx.query<{ title: string }>("select title from rec.vacancies where id = $1", [input.vacancyId])).rows[0]?.title ?? "the role");
-    await deps.sendEmail({
-      to: input.email,
-      subject: `Application received: ${r.reference}`,
-      text: `Thank you for applying for ${title}. Your reference is ${r.reference}.\n\nWe read every application. Follow its progress any time by signing in with this email at ${deps.origin}/account.\n\nRecruitment Academy, ThelmaSays`,
-    }).catch(() => {});
+    await deps.sendEmail(jobApplicationReceived({ to: input.email, name: input.fullName, reference: r.reference, role: title, accountUrl: `${deps.origin}/account` })).catch(() => {});
   }
   return { reference: r.reference, replay: !r.created };
 }
@@ -77,11 +74,8 @@ export async function registerEmployer(input: EmployerInput, deps: { sendEmail: 
     [input.organisation, input.contactName, input.email, input.phone, input.industry, input.location, input.cacNumber, input.idempotencyKey],
   )).rows[0]!);
   if (r.created && r.reference) {
-    await deps.sendEmail({
-      to: input.email,
-      subject: `We received your employer details: ${r.reference}`,
-      text: `Thank you, ${input.contactName}. We check every employer before their vacancies go live, usually within 2 working days.\n\nOnce verified, sign in with this email at ${deps.origin}/account to see your vacancies and the candidates we share with you.\n\nRecruitment Academy, ThelmaSays`,
-    }).catch(() => {});
+    await deps.sendEmail(employerRegistered({ to: input.email, name: input.contactName, reference: r.reference, organisation: input.organisation,
+      accountUrl: `${deps.origin}/account` })).catch(() => {});
   }
 }
 

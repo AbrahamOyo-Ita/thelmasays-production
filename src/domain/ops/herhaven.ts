@@ -7,6 +7,7 @@ import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
 import { checkReceipt } from "@/lib/receipt-file";
 import type { FileStore } from "@/lib/storage";
 import { formatDay } from "./training";
+import { applicationDecision, placeFeeDue, programmeApplicationReceived, type ApplicationDecision } from "@/domain/ntf/emails";
 
 /** HHV-001..005: HerHaven applications on the shared programme engine. Rules and checks live in the database. */
 
@@ -84,11 +85,8 @@ export async function applyToCohort(input: ApplyInput, deps: HerHavenDeps): Prom
     return { row, what };
   });
   if (r.row.created) {
-    await deps.sendEmail({
-      to: input.email,
-      subject: `We received your application: ${r.row.reference}`,
-      text: `Thank you for applying to ${r.what.title}, ${r.what.name}.\n\nA person reads every application. We will email you when there is a decision, usually within 10 working days.\n\nReference: ${r.row.reference}\n${r.what.unit}, ThelmaSays`,
-    }).catch((e) => console.error("application email failed", (e as { code?: string }).code ?? "unknown"));
+    await deps.sendEmail(programmeApplicationReceived({ to: input.email, name: input.fullName, reference: r.row.reference, programme: r.what.title,
+      cohort: r.what.name, unit: r.what.unit, accountUrl: `${deps.origin}/account` })).catch((e) => console.error("application email failed", (e as { code?: string }).code ?? "unknown"));
   }
   return { reference: r.row.reference, replay: !r.row.created };
 }
@@ -181,31 +179,21 @@ export async function applicationFileUrl(actor: UserActor, id: string, fieldId: 
   return path ? store.signedUrl(path, 300) : null;
 }
 
-const DECISION_EMAIL: Partial<Record<ApplicationStatus, (what: string, pay: string | null) => { subject: string; body: string }>> = {
-  accepted: (what, pay) => ({
-    subject: "You are accepted",
-    body: pay
-      ? `Good news: you are accepted to ${what}.\n\nYour place is confirmed once the fee is paid. Pay by bank transfer and upload your receipt here:\n${pay}\n\nThe link works for 7 days.`
-      : `Good news: you are accepted to ${what}. We will send joining details before the start.`,
-  }),
-  waitlisted: (what) => ({ subject: "You are on the waitlist", body: `Thank you for applying to ${what}. All places are taken for now, so you are on the waitlist. We will email you if a place opens.` }),
-  declined: (what) => ({ subject: "An update on your application", body: `Thank you for applying to ${what}. We are not able to offer you a place this time. Future cohorts are listed on our HerHaven page.` }),
-};
-
 /** HHV-003 decisions. Accepting a paid place bills it as a separate system step (HHV-004), then emails the pay link. */
 export async function decideApplication(actor: UserActor, id: string, to: ApplicationStatus, note: string | null, deps: Omit<HerHavenDeps, "store">): Promise<void> {
   await withTx(actor, (tx) => tx.query("select ops.fn_application_transition($1, $2, $3)", [id, to, note]));
   if (to === "accepted" || to === "waitlisted" || to === "declined") {
     const sent = await withTx(SERVICE, async (tx) => {
       const pay = to === "accepted" ? await billAndLink(tx, id) : null;
-      const a = (await tx.query<{ email: string; reference: string; title: string; cohort: string; starts_on: Date | string; unit: string }>(
-        `select a.email, a.reference, p.title, c.name as cohort, c.starts_on, u.name as unit from ops.applications a join ops.programmes p on p.id = a.programme_id
-         join ops.cohorts c on c.id = a.cohort_id join core.business_units u on u.id = a.business_unit_id where a.id = $1`, [id])).rows[0]!;
+      const a = (await tx.query<{ email: string; full_name: string | null; reference: string; title: string; cohort: string; starts_on: Date | string; unit: string }>(
+        `select a.email, cu.full_name, a.reference, p.title, c.name as cohort, c.starts_on, u.name as unit from ops.applications a join ops.programmes p on p.id = a.programme_id
+         join ops.cohorts c on c.id = a.cohort_id join core.business_units u on u.id = a.business_unit_id
+         left join crm.customers cu on cu.id = a.customer_id where a.id = $1`, [id])).rows[0]!;
       return { a, pay };
     });
-    const what = `${sent.a.title}, ${sent.a.cohort} (starts ${formatDay(dateOnly(sent.a.starts_on))})`;
-    const mail = DECISION_EMAIL[to]!(what, sent.pay ? `${deps.origin}${sent.pay}` : null);
-    await deps.sendEmail({ to: sent.a.email, subject: `${mail.subject}: ${sent.a.reference}`, text: `${mail.body}\n\nReference: ${sent.a.reference}\n${sent.a.unit}, ThelmaSays` })
+    await deps.sendEmail(applicationDecision({ to: sent.a.email, name: sent.a.full_name, decision: to as ApplicationDecision, reference: sent.a.reference,
+      payUrl: sent.pay ? `${deps.origin}${sent.pay}` : null,
+      c: { unit: sent.a.unit, programme: sent.a.title, cohort: sent.a.cohort, startsOn: formatDay(dateOnly(sent.a.starts_on)) } }))
       .catch((e) => console.error("decision email failed", (e as { code?: string }).code ?? "unknown"));
   }
   if (to === "withdrawn") await withTx(SERVICE, (tx) => tx.query("select ops.fn_void_withdrawn_invoices()"));
@@ -227,12 +215,13 @@ export async function sweepHerHaven(deps: Omit<HerHavenDeps, "store">): Promise<
   for (const id of ids) {
     const r = await withTx(SERVICE, async (tx) => {
       const pay = await billAndLink(tx, id);
-      const email = (await tx.query<{ email: string; reference: string }>("select email, reference from ops.applications where id = $1", [id])).rows[0]!;
+      const email = (await tx.query<{ email: string; reference: string; unit: string }>(
+        "select a.email, a.reference, u.name as unit from ops.applications a join core.business_units u on u.id = a.business_unit_id where a.id = $1", [id])).rows[0]!;
       return { pay, email };
     });
     if (r.pay) {
       billed++;
-      await deps.sendEmail({ to: r.email.email, subject: `Your HerHaven place: ${r.email.reference}`, text: `Your place is confirmed once the fee is paid. Pay here:\n${deps.origin}${r.pay}\n\nReference: ${r.email.reference}` }).catch(() => {});
+      await deps.sendEmail(placeFeeDue({ to: r.email.email, reference: r.email.reference, unit: r.email.unit, payUrl: `${deps.origin}${r.pay}` })).catch(() => {});
     }
   }
   const voided = await withTx(SERVICE, async (tx) => (await tx.query<{ n: number }>("select ops.fn_void_withdrawn_invoices() as n")).rows[0]!.n);

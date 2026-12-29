@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type { UserActor } from "@/lib/auth/actor";
 import { withTx, type Actor } from "@/lib/db/server";
+import { newsletterConfirm } from "@/domain/ntf/emails";
 import type { SendEmail } from "@/lib/email";
 import { mediaUrl } from "@/lib/media-file";
 
@@ -143,11 +144,7 @@ export async function subscribe(email: string, source: string, deps: { sendEmail
   );
   if (!send) return;
   const link = `${deps.origin}/newsletter/confirm?t=${token}`;
-  await deps.sendEmail({
-    to: email.trim().toLowerCase(),
-    subject: "Confirm your letters from Thelma",
-    text: `Tap to confirm you want letters from Thelma Benson:\n\n${link}\n\nOne useful email a month. If you did not ask for this, ignore this email and nothing happens.\n\nUnsubscribe at any time: ${deps.origin}/newsletter/unsubscribe?t=${token}`,
-  });
+  await deps.sendEmail(newsletterConfirm({ to: email.trim().toLowerCase(), confirmUrl: link, unsubscribeUrl: `${deps.origin}/newsletter/unsubscribe?t=${token}` }));
 }
 
 export type ConfirmResult = "confirmed" | "expired" | "not_found" | "unsubscribed";

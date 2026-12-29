@@ -15,7 +15,8 @@ The order to follow once the production Supabase project exists. Details for eac
 - [ ] Every variable in `.env.example` set; `LIVE_SITE=1`; `STAGING_NOINDEX` unset; `PAYMENTS_PROVIDER` unset
 - [ ] `vercel env pull .env.production.local` then `pnpm check:env .env.production.local` shows no ✗ (delete the file afterwards)
 - [ ] Paystack secret key entered by the owner, webhook URL `https://<domain>/api/webhooks/paystack` set in Paystack
-- [ ] Resend domain verified (SPF, DKIM), `EMAIL_FROM` on that domain
+- [ ] Email provider connected as in `EMAIL-SETUP.md` (Gmail SMTP now, or Resend once the domain is verified), then `pnpm setup:auth` so Supabase sends with it too
+- [ ] Send one of each email to yourself: request a clean, send it a quote, book a free ticket, and check `/design/emails` against what arrived
 
 ## 2a. Domain
 - [ ] Vercel, Project, Settings, Domains: add `thelmasays.com` and `www.thelmasays.com` (redirect www to the apex, or the reverse; pick one)

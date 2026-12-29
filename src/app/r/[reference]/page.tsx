@@ -175,7 +175,7 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
               <div className="mt-4 grid gap-4"><ChangeRequest reference={ref} token={t} kind="reschedule" keyValue={randomUUID()} /><ChangeRequest reference={ref} token={t} kind="cancel" keyValue={randomUUID()} /></div>
             </section>}
             {booking.changeRequested && <p className="rounded-card bg-warning-50 p-4 text-small text-warning-700">Your change request is awaiting review.</p>}
-            {!demo && t && booking.status === "completed" && !booking.reviewSubmitted && <section aria-labelledby="review-heading">
+            {!demo && t && booking.status === "completed" && !booking.reviewSubmitted && <section id="review" aria-labelledby="review-heading" className="scroll-mt-24">
               <h2 id="review-heading" className="font-display text-h3">How did we do?</h2>
               <div className="mt-4"><GuestReview reference={ref} token={t} keyValue={randomUUID()} /></div>
             </section>}

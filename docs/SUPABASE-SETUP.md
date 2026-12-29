@@ -10,8 +10,8 @@ Do this once the project exists (OPEN-QUESTIONS Q2). Everything in code is ready
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project settings, API keys (publishable) | Public |
 | `DATABASE_URL` | Connect, Transaction pooler (port 6543) | Server only. Role `postgres` so `SET LOCAL ROLE authenticated` works (D-021) |
 | `SUPABASE_SERVICE_ROLE_KEY` | API keys (secret) | Server only. Not used by sign-in |
-| `RESEND_API_KEY` | resend.com, API keys | Server only. Sends staff invitations |
-| `EMAIL_FROM` | A verified Resend sender, like `ThelmaSays <team@yourdomain>` | Server only |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | The sender, like `ThelmaSays <thelmasays.team@gmail.com>` | Server only. See `EMAIL-SETUP.md` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` or `RESEND_API_KEY` | Gmail app password, or resend.com API keys | Server only. One provider is enough (D-077) |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Generate once: `npx web-push generate-vapid-keys` | Push alerts. The private key is server only |
 | `CRON_SECRET` | Any long random string | Vercel Cron and Supabase Cron send it as `Authorization: Bearer ...` |
 | `SENTRY_DSN` | sentry.io, project settings, Client keys | Optional. Background failures alert the technical admin (NTF-012) |
@@ -66,7 +66,8 @@ templates. It needs `SUPABASE_ACCESS_TOKEN` in `.env` (supabase.com, Account, Ac
 
 - Reset password: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery` (RedirectTo carries the staff or customer page, so one template serves both)
 - Confirm sign-up: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup` (RedirectTo already carries `?next=/admin/invite?token=...`)
-- Sender: Resend SMTP, from `ThelmaSays <no-reply@thelmasays.com>`.
+- Sender: the same provider as the app (`pnpm setup:auth` sets it from `.env`: SMTP, such as Gmail, or Resend SMTP).
+- Design: `pnpm setup:auth` uploads both templates with the shared email design (`src/lib/auth-email-content.ts`).
 
 ## First owner account
 

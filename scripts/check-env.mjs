@@ -19,7 +19,6 @@ const checks = [
   ["SUPABASE_SERVICE_ROLE_KEY", (v) => v.length > 30, "the service role or secret key"],
   ["DATABASE_URL", (v) => /^postgres(ql)?:\/\/.+:6543\//.test(v), "transaction pooler URL on port 6543"],
   ["CRON_SECRET", (v) => v.length >= 32, "at least 32 random characters"],
-  ["RESEND_API_KEY", (v) => v.startsWith("re_"), "starts with re_"],
   ["EMAIL_FROM", (v) => /<?[^@\s]+@[^@\s]+>?$/.test(v), "like ThelmaSays <hello@thelmasays.com>"],
   ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", (v) => v.length > 60, "VAPID public key (npx web-push generate-vapid-keys)"],
   ["VAPID_PRIVATE_KEY", (v) => v.length > 30, "VAPID private key"],
@@ -28,7 +27,18 @@ const checks = [
 const optional = [
   ["PAYSTACK_SECRET_KEY", (v) => /^sk_(live|test)_/.test(v), "only if card payments are on"],
   ["SENTRY_DSN", (v) => /^https:\/\//.test(v), "recommended for failure alerts"],
+  ["EMAIL_REPLY_TO", (v) => /^[^@\s]+@[^@\s]+$/.test(v), "where customer replies go, if not EMAIL_FROM"],
 ];
+
+// D-077: one email provider is required. SMTP (for example Gmail with an app password) or Resend.
+const smtp = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"].filter((k) => env[k]);
+const emailBad = [];
+if (smtp.length && smtp.length < 3) emailBad.push(`✗ SMTP is half set: add ${["SMTP_HOST", "SMTP_USER", "SMTP_PASS"].filter((k) => !env[k]).join(", ")}`);
+else if (smtp.length === 3) {
+  if (env.SMTP_PORT && !["465", "587"].includes(env.SMTP_PORT)) emailBad.push("✗ SMTP_PORT looks wrong (465 or 587)");
+  if (/gmail\.com$/i.test(env.SMTP_HOST) && env.SMTP_PASS.replace(/\s/g, "").length !== 16) emailBad.push("✗ SMTP_PASS looks wrong (a 16 letter Google app password)");
+} else if (!env.RESEND_API_KEY) emailBad.push("✗ No email provider: set RESEND_API_KEY, or SMTP_HOST, SMTP_USER and SMTP_PASS");
+else if (!env.RESEND_API_KEY.startsWith("re_")) emailBad.push("✗ RESEND_API_KEY looks wrong (starts with re_)");
 
 let bad = 0;
 for (const [k, ok, hint] of checks) {
@@ -42,6 +52,8 @@ for (const [k, ok, hint] of optional) {
   console.log(!v ? `- ${k} not set (${hint})` : ok(v) ? `✓ ${k}` : `✗ ${k} looks wrong (${hint})`);
   if (v && !ok(v)) bad++;
 }
+if (emailBad.length) { for (const m of emailBad) console.log(m); bad += emailBad.length; }
+else console.log(`✓ Email provider: ${smtp.length === 3 ? `SMTP (${env.SMTP_HOST})` : "Resend"}`);
 if (env.PAYMENTS_PROVIDER === "fake") { console.log("✗ PAYMENTS_PROVIDER=fake must not be set in production"); bad++; }
 if (env.STAGING_NOINDEX === "1") { console.log("✗ STAGING_NOINDEX=1 would hide the live site from search"); bad++; }
 console.log(bad ? `\n${bad} setting(s) need attention.` : "\nAll required settings are present.");
