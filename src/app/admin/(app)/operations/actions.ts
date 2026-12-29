@@ -6,6 +6,7 @@ import { z } from "@/lib/zod";
 import { getStaffSession } from "@/lib/auth/staff";
 import { withTx } from "@/lib/db/server";
 import { DomainError, fromDatabaseError } from "@/lib/db/errors";
+import { unassignCleaner } from "@/domain/ops/bookings";
 import { getJobPhotoStorage } from "@/domain/ops/photo-storage";
 
 export type BookingActionState = { ok: boolean; message: string; at: number } | null;
@@ -51,6 +52,15 @@ export async function assignCleaner(_: BookingActionState, form: FormData): Prom
         [parsed.data.id, parsed.data.staff, rows[0].scheduled_start_at, rows[0].scheduled_end_at, parsed.data.key]);
     });
     return "Team member assigned.";
+  });
+}
+
+export async function removeCleaner(_: BookingActionState, form: FormData): Promise<BookingActionState> {
+  const parsed = z.object({ id: uuid, assignment: uuid }).safeParse({ id: form.get("id"), assignment: form.get("assignment") });
+  if (!parsed.success) return state(false, "Choose a team member to remove.");
+  return run(parsed.data.id, async (actor) => {
+    await unassignCleaner(actor, parsed.data.id, parsed.data.assignment);
+    return "Team member removed.";
   });
 }
 

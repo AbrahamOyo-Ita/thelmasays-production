@@ -1,5 +1,6 @@
 import "server-only";
 import { withTx, type Actor } from "@/lib/db/server";
+import { DomainError } from "@/lib/db/errors";
 
 export type BookingRow = {
   booking_id: string; reference: string; status: string; payment_status: string | null;
@@ -46,6 +47,21 @@ export async function getBookingDetail(actor: Actor, id: string): Promise<Bookin
       "select * from ops.fn_assignable_cleaners($1)", [booking.business_unit_id],
     );
     return { booking, assignments: assignments.rows, history: history.rows, pendingChanges: pendingChanges.rows, availableStaff: staff.rows };
+  });
+}
+
+/** CLN-008: takes a team member off a booking that has not started, which frees their time for another job. */
+export async function unassignCleaner(actor: Actor, bookingId: string, assignmentId: string): Promise<void> {
+  await withTx(actor, async (tx) => {
+    const { rows } = await tx.query<{ status: string }>(
+      `select b.status::text from ops.bookings b join ops.booking_assignments a on a.booking_id = b.id
+       where b.id = $1 and a.id = $2 and a.cancelled_at is null`, [bookingId, assignmentId],
+    );
+    if (!rows[0]) throw new DomainError("NOT_FOUND", "This team member is no longer on the booking.");
+    if (!["confirmed", "assigned"].includes(rows[0].status)) {
+      throw new DomainError("INVALID_TRANSITION", "The job has started, so the team can no longer change.");
+    }
+    await tx.query("select ops.fn_unassign_staff($1)", [assignmentId]);
   });
 }
 

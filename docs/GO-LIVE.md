@@ -4,11 +4,12 @@ The order to follow once the production Supabase project exists. Details for eac
 `SUPABASE-SETUP.md`. Tick each line as you go.
 
 ## 1. Database
-- [ ] Create the Supabase project in the region closest to Nigeria (eu-west or eu-central)
-- [ ] Apply every migration in `supabase/migrations` in order (`supabase db push`), never edited after applying
+- [x] Create the Supabase project in the region closest to Nigeria (eu-west or eu-central)
+- [x] Apply every migration in `supabase/migrations` in order (`supabase db push`), never edited after applying
 - [ ] Run `pnpm test:db` against a fresh local copy first: all pgTAP files pass
-- [ ] Storage: bucket `private-files` (private) and bucket `public-media` (public, images only, 4 MB)
-- [ ] Auth: settings, URL configuration and email templates as in SUPABASE-SETUP
+- [x] Storage: bucket `private-files` (private) and bucket `public-media` (public, images only, 4 MB)
+- [x] Auth: sign-in rules, two-step sign-in, Site URL and redirect URLs (`pnpm setup:auth`, 29 Dec 2026)
+- [ ] Auth: designed email templates. Supabase's free plan accepts them only after an email provider is connected, so run `pnpm setup:auth` again then
 - [ ] Cron: the every-minute call to `/api/cron/notifications` with the `CRON_SECRET`
 
 ## 2. Vercel environment (Production)
@@ -19,6 +20,7 @@ The order to follow once the production Supabase project exists. Details for eac
 - [ ] Send one of each email to yourself: request a clean, send it a quote, book a free ticket, and check `/design/emails` against what arrived
 
 ## 2a. Domain
+- [ ] Buy `thelmasays.com`. On 29 Dec 2026 it was not registered. Resend can only verify a domain the business owns; until then use Gmail (`EMAIL-SETUP.md`, option A)
 - [ ] Vercel, Project, Settings, Domains: add `thelmasays.com` and `www.thelmasays.com` (redirect www to the apex, or the reverse; pick one)
 - [ ] At the domain registrar, add the DNS records Vercel shows (an A record for the apex, a CNAME for www). HTTPS is issued automatically
 - [ ] Set `NEXT_PUBLIC_SITE_URL=https://thelmasays.com` (no trailing slash) and redeploy, so emails, pay links and the sitemap use the domain
