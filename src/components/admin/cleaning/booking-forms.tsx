@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { assignCleaner, completeJob, decideChange, resolveDispute, scheduleBooking, startJob, type BookingActionState } from "@/app/admin/(app)/operations/actions";
+import { assignCleaner, completeJob, decideChange, removeCleaner, resolveDispute, scheduleBooking, startJob, type BookingActionState } from "@/app/admin/(app)/operations/actions";
 
 function Message({ value }: { value: BookingActionState }) {
   return value && <p role="status" className={`mt-2 text-small ${value.ok ? "text-success-700" : "text-danger-700"}`}>{value.message}</p>;
@@ -24,6 +24,11 @@ export function AssignCleanerForm({ id, staff, keyValue }: { id: string; staff: 
     </Select></Field>
     <div><Button type="submit" loading={pending} disabled={!keyValue || !staff.length}>Assign team member</Button><Message value={value} /></div>
   </form>;
+}
+export function RemoveCleanerForm({ id, assignmentId, name }: { id: string; assignmentId: string; name: string }) {
+  const [value, action, pending] = useActionState<BookingActionState, FormData>(removeCleaner, null);
+  return <form action={action}><input type="hidden" name="id" value={id} /><input type="hidden" name="assignment" value={assignmentId} />
+    <Button type="submit" variant="secondary" loading={pending} aria-label={`Remove ${name} from this booking`}>Remove</Button><Message value={value} /></form>;
 }
 export function StartJobForm({ id }: { id: string }) {
   const [value, action, pending] = useActionState<BookingActionState, FormData>(startJob, null);

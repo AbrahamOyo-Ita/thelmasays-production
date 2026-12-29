@@ -4,6 +4,7 @@ import { withTx } from "@/lib/db/server";
 import { FakeProvider } from "@/domain/fin/providers/fake";
 import { newGuestToken } from "@/lib/guest-token";
 import { settleByReference, startCheckout } from "@/domain/fin/payments";
+import { unassignCleaner } from "@/domain/ops/bookings";
 import { adminDb, count, createUser, userActor } from "./helpers";
 
 async function booking(email: string) {
@@ -36,6 +37,31 @@ describe("Phase A concurrent capacity and payment", () => {
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(results.filter((r) => r.status === "rejected")).toHaveLength(49);
     expect(await count("select 1 from ops.booking_assignments where staff_id = $1 and cancelled_at is null", [cleaner.id])).toBe(1);
+  });
+
+  it("removes a cleaner, frees their time, and refuses field staff and started jobs (CLN-008)", async () => {
+    const manager = userActor(await createUser("unit_manager", "crystal-clean", "Manager C"));
+    const cleaner = await createUser("field_staff", "crystal-clean", "Swap Staff");
+    const first = await booking(`${randomUUID()}@example.test`);
+    const second = await booking(`${randomUUID()}@example.test`);
+    await adminDb().query(
+      "update ops.bookings set status = 'confirmed', scheduled_start_at = '2027-01-21 09:00+01', scheduled_end_at = '2027-01-21 13:00+01' where id = any($1::uuid[])",
+      [[first.id, second.id]],
+    );
+    const assign = async (id: string) => (await withTx(manager, (tx) => tx.query<{ id: string }>(
+      "select ops.fn_assign_staff($1, $2, '2027-01-21 09:00+01', '2027-01-21 13:00+01', $3) as id", [id, cleaner.id, randomUUID()]))).rows[0]!.id;
+    const assignment = await assign(first.id);
+    await expect(assign(second.id)).rejects.toThrow();
+
+    await expect(unassignCleaner(userActor(cleaner), first.id, assignment)).rejects.toThrow();
+    await expect(unassignCleaner(manager, second.id, assignment)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await unassignCleaner(manager, first.id, assignment);
+    expect((await withTx(userActor(cleaner), (tx) => tx.query("select * from ops.fn_my_jobs()"))).rows).toHaveLength(0);
+    await expect(unassignCleaner(manager, first.id, assignment)).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    const moved = await assign(second.id);
+    await adminDb().query("update ops.bookings set status = 'in_progress' where id = $1", [second.id]);
+    await expect(unassignCleaner(manager, second.id, moved)).rejects.toMatchObject({ code: "INVALID_TRANSITION" });
   });
 
   it("confirms once when the same deposit settlement is replayed 50 ways", async () => {

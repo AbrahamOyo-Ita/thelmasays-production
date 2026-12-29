@@ -1,5 +1,9 @@
 # Changelog
 
+## Remove a cleaner from a booking (29 Dec 2026)
+
+- CLN-008: a manager can take a team member off a booking that has not started. Their time is free for another job at once.
+
 ## Designed emails and tickets (29 Dec 2026)
 
 - D-077: 58 designed emails, one for every scenario, each with a plain-text version. Preview them all at `/design/emails`.
