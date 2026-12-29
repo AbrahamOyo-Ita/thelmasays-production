@@ -25,7 +25,7 @@ describe("recruitment (REC-001..209)", () => {
 
     const empUser = await createUser(undefined, undefined, "Employer");
     await registerEmployer({ organisation: `Acme ${tag}`, contactName: "Hauwa", email: empUser.email, phone: null, industry: "Retail", location: "Calabar", cacNumber: "", idempotencyKey: randomUUID() }, deps(sent));
-    expect(sent.at(-1)?.subject).toMatch(/^We received your employer details: EM-/);
+    expect(sent.at(-1)?.subject).toMatch(/^We received your employer details \(EM-/);
     const employer = (await recruitmentOverview(mgr)).employers.find((e) => e.organisation === `Acme ${tag}`)!;
     await transitionEmployer(mgr, employer.id, "verified", null);
 

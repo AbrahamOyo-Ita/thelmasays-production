@@ -49,6 +49,10 @@ describe("bank transfer with receipt (FND-PAY-10, D-034)", () => {
     expect(d.store.files.size).toBe(1);
     expect(d.sent.some((m) => m.subject.startsWith("Receipt uploaded: ₦60,000") && m.text.includes(`${origin}/admin/finance/transfers/`))).toBe(true);
     expect((await invoiceBalance(s.inv.invoiceId)).payment_status).toBe("unpaid");
+    // D-077: the customer gets their own copy straight away, with the link they used.
+    const received = d.sent.find((m) => m.to === s.customerEmail && m.subject === `We have your transfer receipt for ${s.number}`);
+    expect(received?.text).toContain("₦60,000");
+    expect(received?.text).toContain(s.link);
 
     const { waiting } = await listTransfers(s.owner);
     const t = waiting.find((w) => w.reference === r.reference)!;
@@ -64,7 +68,7 @@ describe("bank transfer with receipt (FND-PAY-10, D-034)", () => {
     expect((await invoiceBalance(s.inv.invoiceId)).payment_status).toBe("paid");
     const after = await liveToday(s.owner);
     expect(BigInt(after.collections!.todayKobo) - BigInt(before.collections!.todayKobo)).toBe(6_000_000n);
-    const mail = d.sent.find((m) => m.to === s.customerEmail)!;
+    const mail = d.sent.find((m) => m.to === s.customerEmail && m.subject.startsWith("Payment confirmed"))!;
     expect(mail.subject).toBe(`Payment confirmed: ₦60,000 for ${s.number}`);
     expect(mail.text).toContain(`${origin}/pay/${s.number}?t=`);
     expect((await getGuestInvoice(s.number, s.token))!.transfers[0]).toMatchObject({ status: "approved", receivedKobo: "6000000" });
@@ -90,7 +94,7 @@ describe("bank transfer with receipt (FND-PAY-10, D-034)", () => {
     const id = (await listTransfers(s.owner)).waiting.find((w) => w.reference === r.reference)!.id;
     await rejectTransfer(s.owner, { id, reason: "No transfer of this amount reached our account" }, d);
     expect((await invoiceBalance(s.inv.invoiceId)).payment_status).toBe("unpaid");
-    const mail = d.sent.find((m) => m.to === s.customerEmail)!;
+    const mail = d.sent.find((m) => m.to === s.customerEmail && m.subject === `We could not confirm your transfer for ${s.number}`)!;
     expect(mail.text).toContain("Reason: No transfer of this amount reached our account");
     expect((await getGuestInvoice(s.number, s.token))!.transfers[0]).toMatchObject({ status: "rejected", note: "No transfer of this amount reached our account" });
   });

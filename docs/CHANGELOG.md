@@ -1,5 +1,13 @@
 # Changelog
 
+## Designed emails and tickets (29 Dec 2026)
+
+- D-077: 58 designed emails, one for every scenario, each with a plain-text version. Preview them all at `/design/emails`.
+- New customer emails: quote ready, deposit due, booking confirmed, rescheduled and cancelled, the day-before reminder (and an hour before coaching), how did we do, transfer receipt received, refund approved and sent, milestone invoices, certificates, hiring stages, employer decisions and the day-before event reminder. Each is sent once, logged without personal data, and retried if the provider fails.
+- Event tickets: four designed styles chosen per event in the admin. The ticket page and the ticket email match, and the email QR code shows in Gmail and Outlook.
+- Email can be sent through Gmail (SMTP with an app password) before a domain is bought, or through Resend. See `docs/EMAIL-SETUP.md`.
+- The Supabase sign-in emails (confirm email, reset password) use the same design.
+
 ## Sentry connected (28 Dec 2026)
 
 - D-076: server errors, traces and logs go to Sentry with readable stack traces, scrubbed of personal data. No JavaScript added to public pages.

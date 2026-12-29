@@ -1,6 +1,9 @@
 // Applies the Supabase Auth settings in docs/SUPABASE-SETUP.md through the Management API.
 // Usage: pnpm setup:auth [--check]   Reads .env. Never prints a secret.
 import { existsSync, readFileSync } from "node:fs";
+// D-077: the sign-in emails use the same design as every other email. Node 24 loads these TypeScript files directly.
+import { renderEmailHtml } from "../src/lib/email-template.ts";
+import { AUTH_EMAILS } from "../src/lib/auth-email-content.ts";
 
 const env = {};
 if (existsSync(".env")) {
@@ -19,10 +22,8 @@ if (!token) { console.error("Add SUPABASE_ACCESS_TOKEN to .env. Create one at ht
 
 const LIVE = "https://thelmasays.com";
 const origins = [LIVE, "https://www.thelmasays.com", "https://thelmasays-staging.vercel.app", "http://localhost:3000"];
-const button = (type, label) =>
-  `<p style="margin:24px 0"><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=${type}" style="background:#6D1A33;color:#ffffff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:600">${label}</a></p>`;
-const email = (title, body, action, note) =>
-  `<div style="font-family:Helvetica,Arial,sans-serif;color:#111113;font-size:16px;line-height:1.6;max-width:520px"><h1 style="font-size:24px">${title}</h1><p>${body}</p>${action}<p style="color:#6E6E75;font-size:14px">${note}</p></div>`;
+// Supabase fills the {{ }} tags, so these links are trusted as written.
+const authHtml = (k) => renderEmailHtml(AUTH_EMAILS[k].content, { trustedHrefs: true, siteUrl: LIVE });
 
 // Groups are sent separately, so a setting the plan does not include never blocks the rest.
 const groups = {
@@ -40,21 +41,27 @@ const groups = {
     uri_allow_list: origins.flatMap((o) => [`${o}/admin/auth/confirm**`, `${o}/account/auth/confirm**`]).join(","),
   },
   "Email templates": {
-    mailer_subjects_confirmation: "Confirm your email for ThelmaSays",
-    mailer_templates_confirmation_content: email("Confirm your email", "Tap the button to finish setting up your ThelmaSays account.", button("signup", "Confirm my email"), "Did not ask for this? You can ignore this email."),
-    mailer_subjects_recovery: "Choose a new ThelmaSays password",
-    mailer_templates_recovery_content: email("Choose a new password", "Tap the button to set a new password for your ThelmaSays account.", button("recovery", "Choose a new password"), "Did not ask for this? Ignore this email and your password stays the same."),
+    mailer_subjects_confirmation: AUTH_EMAILS.confirmation.subject,
+    mailer_templates_confirmation_content: authHtml("confirmation"),
+    mailer_subjects_recovery: AUTH_EMAILS.recovery.subject,
+    mailer_templates_recovery_content: authHtml("recovery"),
   },
   "Leaked-password protection (paid plans)": { password_hibp_enabled: true },
   "12 hour inactivity limit (paid plans)": { sessions_inactivity_timeout: 12 },
 };
 const from = /^(?:(.*?)\s*<)?([^<>\s]+@[^<>\s]+)>?$/.exec(env.EMAIL_FROM ?? "");
-if (env.RESEND_API_KEY && from) {
+// Same provider as the app (src/lib/email.ts): SMTP, such as Gmail with an app password, wins over Resend.
+if (from && env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
+  groups[`Email sending through ${env.SMTP_HOST}`] = {
+    smtp_host: env.SMTP_HOST, smtp_port: String(env.SMTP_PORT || 465), smtp_user: env.SMTP_USER, smtp_pass: env.SMTP_PASS,
+    smtp_admin_email: from[2], smtp_sender_name: from[1] || "ThelmaSays",
+  };
+} else if (from && env.RESEND_API_KEY) {
   groups["Email sending through Resend"] = {
     smtp_host: "smtp.resend.com", smtp_port: "465", smtp_user: "resend", smtp_pass: env.RESEND_API_KEY,
     smtp_admin_email: from[2], smtp_sender_name: from[1] || "ThelmaSays",
   };
-} else console.log("- Email sending: skipped until RESEND_API_KEY and EMAIL_FROM are set");
+} else console.log("- Email sending: skipped until EMAIL_FROM and a provider (SMTP_* or RESEND_API_KEY) are set");
 
 async function api(method, body) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth`, {

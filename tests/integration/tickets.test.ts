@@ -50,7 +50,7 @@ describe("conference tickets (EVT-001..009)", () => {
     expect(r).toMatchObject({ status: "reserved", totalKobo: "4500000", replay: false });
     expect(r.reference).toMatch(/^TK-[2-9A-Z]{5}$/);
     expect(r.expiresAt!.getTime() - Date.now()).toBeGreaterThan(9 * 60_000);
-    expect(mail.sent[0]).toMatchObject({ to: email, subject: `Your tickets are held: ${r.reference}` });
+    expect(mail.sent[0]).toMatchObject({ to: email, subject: `Your tickets are held (${r.reference})` });
 
     const url = new URL(r.payPath!, origin);
     const number = url.pathname.split("/").pop()!;
@@ -71,7 +71,7 @@ describe("conference tickets (EVT-001..009)", () => {
     const issued = mailbox();
     expect(await issueTickets(issued.deps)).toBeGreaterThanOrEqual(2);
     const buyerMail = issued.sent.find((m) => m.to === email)!;
-    expect(buyerMail.subject).toBe("Your tickets: HerHaven Summit");
+    expect(buyerMail.subject).toBe("Your 2 tickets: HerHaven Summit");
     const links = [...buyerMail.text.matchAll(/https:\/\/staging\.example\.test\/t\/([\w-]{22})/g)].map((m) => m[1]!);
     expect(links).toHaveLength(2);
     expect(issued.sent.some((m) => m.to === "bisi@example.test" && m.text.includes("Bisi Ade"))).toBe(true);

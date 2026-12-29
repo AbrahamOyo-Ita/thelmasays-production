@@ -46,6 +46,26 @@ test("EVT-005: the ticket shows a QR code, is private and prints cleanly", async
   expect((await page.goto("/t/not-a-real-ticket-token"))?.status()).toBe(404);
 });
 
+test("D-077: the ticket QR for email is a private GIF; anything but a ticket token is not found", async ({ request }) => {
+  const res = await request.get("/api/tickets/qr/SampleTicketToken00000.gif");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("image/gif");
+  expect(res.headers()["cache-control"]).toContain("private");
+  expect(res.headers()["x-robots-tag"]).toContain("noindex");
+  expect((await res.body()).subarray(0, 6).toString("latin1")).toBe("GIF87a");
+  expect((await request.get("/api/tickets/qr/not-a-token.gif")).status()).toBe(404);
+});
+
+test("D-077: every email design is on one noindex page, with a plain-text version each", async ({ page }) => {
+  await page.goto("/design/emails");
+  await expect(page.getByRole("heading", { level: 1, name: "Email designs" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(await page.locator("iframe").count()).toBeGreaterThanOrEqual(55);
+  await expect(page.getByRole("article", { name: "Tickets issued, blush style" })).toBeVisible();
+  // The emails are checked by unit tests; the frames are sandboxed, so axe checks the page around them.
+  expect((await new AxeBuilder({ page }).exclude("iframe").analyze()).violations).toEqual([]);
+});
+
 test("EVT-102: the check-in API refuses anyone who is not signed-in staff", async ({ request }) => {
   const res = await request.post("/api/tickets/check-in", { data: { eventId: "00000000-0000-4000-8000-000000000001", token: "x" } });
   expect(res.status()).toBe(401);

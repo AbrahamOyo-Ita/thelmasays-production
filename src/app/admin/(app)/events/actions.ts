@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "@/lib/zod";
 import {
-  cancelOrder, checkIn, checkInManifest, checkInSearch, checkInStats, resendOrderTickets, saveEvent, savePromoCode, saveTicketType, syncOfflineScans, transitionEvent,
+  cancelOrder, checkIn, checkInManifest, checkInSearch, checkInStats, resendOrderTickets, saveEvent, savePromoCode, saveTicketType, setTicketStyle, syncOfflineScans, transitionEvent,
   type CheckInResult, type CheckInStats, type LookupRow, type ManifestEntry, type OfflineResult, type OfflineScan,
 } from "@/domain/evt/tickets";
 import { decideVendor, saveVendorSlot, setVendorsOpen } from "@/domain/evt/vendors";
@@ -12,6 +12,7 @@ import { kickNotifications } from "@/domain/ntf/kick";
 import { getStaffSession } from "@/lib/auth/staff";
 import { fromDatabaseError } from "@/lib/db/errors";
 import { emailConfigured, sendEmail } from "@/lib/email";
+import { TICKET_STYLES } from "@/lib/email-template";
 import { parseNairaInput } from "@/lib/money";
 
 export type EventsState = { ok: boolean; message: string; fields?: Record<string, string>; id?: string } | null;
@@ -49,6 +50,8 @@ const eventInput = z.object({
   capacity: z.coerce.number({ error: "Enter a number." }).int().min(1, "At least 1 place.").max(100000),
   policies: z.string().trim().max(3000),
   entry: z.enum(["free", "paid"]).optional(),
+  ticketStyle: z.enum(TICKET_STYLES as unknown as [string, ...string[]], { error: "Choose a ticket style." }).optional(),
+  currentStyle: z.string().optional(),
 });
 
 /** EVT-001 */
@@ -65,6 +68,8 @@ export async function saveEventAction(_: EventsState, form: FormData): Promise<E
       id: d.id || null, unitId: d.unitId, slug: d.slug, name: d.name, theme: d.theme, summary: d.summary, venue: d.venue, address: d.address,
       startsAt: lagos(d.startsAt)!, endsAt: lagos(d.endsAt)!, salesOpenAt: lagos(d.salesOpenAt), salesCloseAt: lagos(d.salesCloseAt), capacity: d.capacity, policies: d.policies,
     });
+    // D-077: only a real change is written, so the audit log shows style changes and nothing else.
+    if (d.ticketStyle && d.ticketStyle !== (d.currentStyle || "signature")) await setTicketStyle(actor, id, d.ticketStyle as (typeof TICKET_STYLES)[number]);
     // A free event gets its one free ticket type straight away, so it is ready to publish.
     if (!d.id && d.entry === "free") {
       await saveTicketType(actor, { id: null, eventId: id, name: "Free entry", description: "Registration required", priceKobo: 0n, quantity: d.capacity,

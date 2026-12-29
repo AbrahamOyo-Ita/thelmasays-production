@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { publishDueArticles } from "@/domain/cms/articles";
 import { sweepTickets } from "@/domain/evt/tickets";
 import { sweepVendors } from "@/domain/evt/vendors";
+import { runCustomerMail } from "@/domain/ntf/customer-mail";
 import { runNotificationWorker } from "@/domain/ntf/worker";
 import { sweepHerHaven } from "@/domain/ops/herhaven";
 import { sweepRegistrations } from "@/domain/ops/training";
@@ -37,7 +38,12 @@ export async function GET(request: Request) {
       for (const p of ["/", "/insights", "/sitemap.xml", ...articles.map((s) => `/insights/${s}`)]) revalidatePath(p);
     }
     const worker = await runNotificationWorker({ sendPush: webPushSender(), alert: alertTech });
-    return NextResponse.json({ training, herhaven, tickets, vendors, articles: articles.length, worker });
+    // D-077: customer emails from committed events (quotes, bookings, refunds, certificates, hiring) and reminders.
+    // Without an email provider nothing is claimed, so every email goes out once a provider is connected (48 hour window).
+    const customerMail = emailConfigured()
+      ? await runCustomerMail({ sendEmail, origin: process.env.NEXT_PUBLIC_SITE_URL ?? "" }).catch(async (e) => (await alertTech("customer_mail", e), null))
+      : null;
+    return NextResponse.json({ training, herhaven, tickets, vendors, articles: articles.length, worker, customerMail });
   } catch (e) {
     await alertTech("notification_worker", e);
     return NextResponse.json({ error: { code: "INTERNAL", message: "The notification worker failed." } }, { status: 500 });

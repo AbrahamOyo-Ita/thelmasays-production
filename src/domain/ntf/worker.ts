@@ -1,6 +1,7 @@
 import "server-only";
 import { withTx } from "@/lib/db/server";
 import type { SendEmail } from "@/lib/email";
+import { morningDigest } from "./emails";
 import type { PushOutcome, SendPush } from "@/lib/push";
 
 /**
@@ -102,7 +103,7 @@ export async function runDigest(deps: { sendEmail: SendEmail; origin: string; at
       await withTx(SERVICE, async (tx) => {
         const { rows } = await tx.query<{ unit_name: string; title: string; deep_link: string }>("select * from ntf.fn_take_digest($1, $2)", [p.user_id, at]);
         if (rows.length === 0) return;
-        await deps.sendEmail({ to: p.email, subject: `Your morning update: ${rows.length} ${rows.length === 1 ? "item" : "items"}`, text: digestText(rows, deps.origin) });
+        await deps.sendEmail(morningDigest({ to: p.email, rows, origin: deps.origin }));
       });
       sent++;
     } catch {

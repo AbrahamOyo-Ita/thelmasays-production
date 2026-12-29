@@ -45,7 +45,7 @@ describe("vendors (EVT-201..204)", () => {
     const r = await applyAsVendor({ eventId, contactName: "Ada Obi", email, phone: null, businessName: "Ada Bakes", category: "food", products: "Cakes",
       spaceNeeds: "Two tables", needsPower: true, documents: [{ label: "CAC certificate", bytes: pdf }], idempotencyKey: randomUUID() }, { ...mail.deps, store });
     expect(r.reference).toMatch(/^VD-[2-9A-Z]{5}$/);
-    expect(mail.sent[0]?.subject).toBe(`Vendor application received: ${r.reference}`);
+    expect(mail.sent[0]?.subject).toBe(`Vendor application received (${r.reference})`);
 
     const board = await getVendorBoard(mgr, eventId);
     const app = board!.applications[0]!;
@@ -57,7 +57,8 @@ describe("vendors (EVT-201..204)", () => {
 
     const decided = mailbox();
     await decideVendor(mgr, app.id, "approved", board!.slots[0]!.id, null, decided.deps);
-    expect(decided.sent[0]?.text).toMatch(/Pay ₦50,000 by .* to keep the space/);
+    expect(decided.sent[0]?.text).toMatch(/Pay by .* After that the space goes to the next vendor\./);
+    expect(decided.sent[0]?.text).toContain("To pay: ₦50,000");
     expect(decided.sent[0]?.text).toMatch(/\/pay\/INV-\d{4}-\d{6}\?t=/);
     expect((await getVendorBoard(mgr, eventId))!.slots[0]!.heldBy).toBe("Ada Bakes");
     expect((await getPublicVendorInfo(slug))?.spacesFree).toBe(0);
@@ -65,7 +66,7 @@ describe("vendors (EVT-201..204)", () => {
     await adminDb().query("update evt.vendor_applications set pay_by = now() - interval '1 minute' where id = $1", [app.id]);
     const swept = mailbox();
     expect((await sweepVendors(swept.deps)).released).toBeGreaterThanOrEqual(1);
-    expect(swept.sent.find((m) => m.to === email)?.subject).toBe(`Your vendor space was released: ${r.reference}`);
+    expect(swept.sent.find((m) => m.to === email)?.subject).toBe(`Your vendor space was released (${r.reference})`);
     expect((await getPublicVendorInfo(slug))?.spacesFree).toBe(1);
 
     const buyer = actorOf(await createUser(undefined, undefined, "Ada Obi"));

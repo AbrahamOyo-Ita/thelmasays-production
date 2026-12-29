@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { DomainError } from "@/lib/db/errors";
 import { withTx, type Actor } from "@/lib/db/server";
+import { staffInvite } from "@/domain/ntf/emails";
 import type { SendEmail } from "@/lib/email";
 
 type UserActor = Extract<Actor, { kind: "user" }>;
@@ -43,20 +44,7 @@ export async function inviteStaff(
   const where = created.unit_names?.length ? created.unit_names.join(", ") : "every ThelmaSays business";
   const link = `${deps.origin}/admin/invite?token=${token}`;
   try {
-    await deps.sendEmail({
-      to: created.email,
-      subject: "You are invited to join the ThelmaSays team",
-      text: [
-        `Hello,`,
-        ``,
-        `${created.inviter ?? "The ThelmaSays team"} has invited you to join ThelmaSays Business as ${created.role_name} for ${where}.`,
-        ``,
-        `Accept your invitation: ${link}`,
-        ``,
-        `This link works for 72 hours and only for ${created.email}.`,
-        `If you did not expect this email, you can ignore it.`,
-      ].join("\n"),
-    });
+    await deps.sendEmail(staffInvite({ to: created.email, inviter: created.inviter, role: created.role_name, where, link }));
   } catch (error) {
     await withTx(actor, (tx) => tx.query("select core.fn_revoke_invite($1)", [created.id])).catch(() => {});
     const reason = error instanceof DomainError && error.message.startsWith("Email is not set up") ? error.message : "We could not send the email.";

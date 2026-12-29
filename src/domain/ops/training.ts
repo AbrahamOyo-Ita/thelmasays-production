@@ -5,7 +5,9 @@ import { withTx, type Actor } from "@/lib/db/server";
 import type { SendEmail } from "@/lib/email";
 import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
 import { formatNaira } from "@/lib/money";
-import { formatDate, formatTime } from "@/lib/time";
+import { formatDate } from "@/lib/time";
+import type { EmailMessage } from "@/lib/email";
+import { registrationUpdate, type RegistrationStatusMail } from "@/domain/ntf/emails";
 
 /**
  * TRN-001..003: programmes, cohorts, registration with a 30 minute seat hold, waitlist offers for 24 hours.
@@ -58,11 +60,12 @@ export async function registerForCohort(input: RegisterInput, deps: TrainingDeps
     const cohort = (await tx.query<{ name: string; title: string; starts_on: Date | string; unit: string }>(
       `select c.name, p.title, c.starts_on, u.name as unit from ops.cohorts c join ops.programmes p on p.id = c.programme_id
        join core.business_units u on u.id = c.business_unit_id where c.id = $1`, [input.cohortId])).rows[0]!;
-    return { row, payPath, cohort };
+    const fee = row.invoice_id ? (await tx.query<{ amount_kobo: string }>("select amount_kobo::text from fin.invoices where id = $1", [row.invoice_id])).rows[0]?.amount_kobo ?? null : null;
+    return { row, payPath, cohort, fee };
   });
   // A replay keeps its seat but cannot re-show an old link (tokens are stored hashed): it gets a fresh one above.
   if (r.row.created) {
-    await deps.sendEmail(registrationEmail(input.email, r.row.status, r.row.reference, r.cohort, r.payPath ? `${deps.origin}${r.payPath}` : null, r.row.hold_expires_at))
+    await deps.sendEmail(registrationEmail(input.email, r.row.status, r.row.reference, r.cohort, r.payPath ? `${deps.origin}${r.payPath}` : null, r.row.hold_expires_at, input.fullName, r.fee))
       .catch((e) => console.error("registration email failed", (e as { code?: string }).code ?? "unknown"));
   }
   return { reference: r.row.reference, status: r.row.status, payPath: r.payPath, holdExpiresAt: r.row.hold_expires_at, replay: !r.row.created };
@@ -75,24 +78,14 @@ async function issueLink(tx: import("@/lib/db/server").Tx, invoiceId: string): P
   return guestInvoicePath(n, token);
 }
 
+/** D-077: the designed registration email for each status. A replay never re-sends (created only). */
 export function registrationEmail(
   to: string, status: RegistrationStatus, reference: string, cohort: { name: string; title: string; starts_on: Date | string; unit: string },
-  payLink: string | null, holdUntil: Date | null,
-) {
-  const what = `${cohort.title}, ${cohort.name} (starts ${formatDay(dateOnly(cohort.starts_on))})`;
-  const subjects: Partial<Record<RegistrationStatus, string>> = {
-    held: `Your seat is held: ${reference}`,
-    offered: `A seat opened for you: ${reference}`,
-    confirmed: `You are registered: ${reference}`,
-    waitlisted: `You are on the waitlist: ${reference}`,
-  };
-  const bodies: Partial<Record<RegistrationStatus, string>> = {
-    held: `We are holding your seat on ${what} until ${holdUntil ? formatTime(holdUntil) : "soon"}.\n\nPay by bank transfer and upload your receipt here:\n${payLink}\n\nOnce your receipt is uploaded the seat stays yours while we confirm the payment.`,
-    offered: `A seat opened on ${what}. It is yours for 24 hours${holdUntil ? `, until ${formatDate(holdUntil)} at ${formatTime(holdUntil)}` : ""}.\n\nPay and upload your receipt here:\n${payLink}`,
-    confirmed: `You are registered for ${what}. We will send joining details before the start.`,
-    waitlisted: `${what} is full. You are on the waitlist and we will email you if a seat opens.`,
-  };
-  return { to, subject: subjects[status] ?? `Your registration: ${reference}`, text: `${bodies[status] ?? ""}\n\nReference: ${reference}\n${cohort.unit}, ThelmaSays` };
+  payLink: string | null, holdUntil: Date | null, name: string | null = null, feeKobo: string | null = null,
+): EmailMessage {
+  const mailStatus: RegistrationStatusMail = status === "held" || status === "offered" || status === "confirmed" ? status : "waitlisted";
+  return registrationUpdate({ to, name, status: mailStatus, reference, payUrl: payLink, holdUntil, fee: feeKobo && BigInt(feeKobo) > 0n ? formatNaira(BigInt(feeKobo)) : null,
+    c: { unit: cohort.unit, programme: cohort.title, cohort: cohort.name, startsOn: formatDay(dateOnly(cohort.starts_on)) } });
 }
 
 /** Pay page: what this invoice is holding, after the token was checked by getGuestInvoice. */
@@ -113,13 +106,13 @@ export async function sweepRegistrations(deps: TrainingDeps): Promise<{ expired:
     for (const r of rows) {
       out[r.outcome]++;
       if (r.outcome === "expired") continue;
-      const d = (await tx.query<{ email: string | null; reference: string; invoice_id: string | null; hold_expires_at: Date | null; name: string; title: string; starts_on: Date | string; unit: string }>(
-        `select cu.email, r.reference, r.invoice_id, r.hold_expires_at, c.name, p.title, c.starts_on, u.name as unit
+      const d = (await tx.query<{ email: string | null; full_name: string | null; reference: string; invoice_id: string | null; fee: string | null; hold_expires_at: Date | null; name: string; title: string; starts_on: Date | string; unit: string }>(
+        `select cu.email, cu.full_name, r.reference, r.invoice_id, (select i.amount_kobo::text from fin.invoices i where i.id = r.invoice_id) as fee, r.hold_expires_at, c.name, p.title, c.starts_on, u.name as unit
          from ops.registrations r join crm.customers cu on cu.id = r.customer_id join ops.cohorts c on c.id = r.cohort_id
          join ops.programmes p on p.id = c.programme_id join core.business_units u on u.id = r.business_unit_id where r.id = $1`, [r.registration_id])).rows[0];
       if (!d?.email) continue;
       const link = d.invoice_id ? `${deps.origin}${await issueLink(tx, d.invoice_id)}` : null;
-      mails.push(registrationEmail(d.email, r.outcome, d.reference, d, link, d.hold_expires_at));
+      mails.push(registrationEmail(d.email, r.outcome, d.reference, d, link, d.hold_expires_at, d.full_name, d.fee));
     }
     return mails;
   });

@@ -39,7 +39,7 @@ describe("training registration (TRN-001..003)", () => {
     expect(r.status).toBe("held");
     expect(r.reference).toMatch(/^TR-[2-9A-Z]{5}$/);
     expect(r.payPath).toMatch(/^\/pay\/INV-\d{4}-\d{6}\?t=[\w-]{43}$/);
-    expect(mail.sent[0]).toMatchObject({ to: email, subject: `Your seat is held: ${r.reference}` });
+    expect(mail.sent[0]).toMatchObject({ to: email, subject: `Your seat is held (${r.reference})` });
     expect(mail.sent[0]!.text).toContain(`${origin}${r.payPath}`);
 
     const url = new URL(r.payPath!, origin);
@@ -72,7 +72,7 @@ describe("training registration (TRN-001..003)", () => {
     const waitEmail = `${randomUUID().slice(0, 8)}@example.test`;
     const second = await registerForCohort({ cohortId, fullName: "Second Person", email: waitEmail, phone: null, idempotencyKey: randomUUID() }, mail.deps);
     expect(second).toMatchObject({ status: "waitlisted", payPath: null });
-    expect(mail.sent.find((m) => m.to === waitEmail)?.subject).toBe(`You are on the waitlist: ${second.reference}`);
+    expect(mail.sent.find((m) => m.to === waitEmail)?.subject).toBe(`You are on the waitlist (${second.reference})`);
 
     const firstId = (await adminDb().query<{ id: string }>("select id from ops.registrations where reference = $1", [first.reference])).rows[0]!.id;
     await cancelRegistration(mgr, firstId, "Changed plans");
@@ -89,7 +89,7 @@ describe("training registration (TRN-001..003)", () => {
     const key = randomUUID();
     const r = await registerForCohort({ cohortId, fullName: "Free Person", email, phone: null, idempotencyKey: key }, mail.deps);
     expect(r).toMatchObject({ status: "confirmed", payPath: null, replay: false });
-    expect(mail.sent[0]?.subject).toBe(`You are registered: ${r.reference}`);
+    expect(mail.sent[0]?.subject).toBe(`You are registered (${r.reference})`);
     const again = await registerForCohort({ cohortId, fullName: "Free Person", email, phone: null, idempotencyKey: key }, mail.deps);
     expect(again).toMatchObject({ reference: r.reference, replay: true });
     expect(mail.sent).toHaveLength(1);

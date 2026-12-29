@@ -7,7 +7,8 @@ import { guestInvoicePath, newGuestToken } from "@/lib/guest-token";
 import { formatNaira } from "@/lib/money";
 import { checkReceipt } from "@/lib/receipt-file";
 import type { FileStore } from "@/lib/storage";
-import { formatDate, formatTime } from "@/lib/time";
+import { vendorApplicationReceived, vendorApproved, vendorConfirmed, vendorDeclined, vendorReleased, vendorSpaceAssigned, type VendorMailFacts } from "@/domain/ntf/emails";
+import type { EmailMessage } from "@/lib/email";
 
 /** EVT-201..204: vendor applications, a 72 hour pay window and named spaces. States and the space lock live in the database. */
 
@@ -56,15 +57,13 @@ export async function applyAsVendor(input: VendorApplyInput, deps: VendorDeps & 
       "select * from evt.fn_apply_vendor($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11)",
       [input.eventId, input.contactName, input.email, input.phone, input.businessName, input.category, input.products, input.spaceNeeds, input.needsPower,
         JSON.stringify(docs), input.idempotencyKey])).rows[0]!;
-    const ev = (await tx.query<{ name: string }>("select name from evt.events where id = $1", [input.eventId])).rows[0]!;
+    const ev = (await tx.query<{ name: string; host: string }>(
+      "select e.name, u.name as host from evt.events e join core.business_units u on u.id = e.business_unit_id where e.id = $1", [input.eventId])).rows[0]!;
     return { row, ev };
   });
   if (r.row.created) {
-    await deps.sendEmail({
-      to: input.email.trim().toLowerCase(),
-      subject: `Vendor application received: ${r.row.reference}`,
-      text: `Thank you for applying to sell at ${r.ev.name} as ${input.businessName.trim()}.\n\nA person reviews every application. If you are approved we email a pay link for your space; it works for 72 hours.\n\nReference: ${r.row.reference}\nHerHaven Conference, ThelmaSays`,
-    }).catch((e) => console.error("vendor email failed", (e as { code?: string }).code ?? "unknown"));
+    await deps.sendEmail(vendorApplicationReceived({ to: input.email.trim().toLowerCase(), name: input.contactName, reference: r.row.reference,
+      business: input.businessName.trim(), event: r.ev.name, host: r.ev.host })).catch((e) => console.error("vendor email failed", (e as { code?: string }).code ?? "unknown"));
   }
   return { reference: r.row.reference, replay: !r.row.created };
 }
@@ -136,22 +135,21 @@ async function billAndLink(tx: Tx, id: string): Promise<string | null> {
   return guestInvoicePath(n, token);
 }
 
-type MailFacts = { email: string; reference: string; business_name: string; event: string; starts_at: Date; slot: string | null; fee_kobo: string | null; pay_by: Date | null; status: VendorStatus; decision_note: string | null };
+type MailFacts = { email: string; contact: string; host: string; reference: string; business_name: string; event: string; starts_at: Date; slot: string | null; fee_kobo: string | null; pay_by: Date | null; status: VendorStatus; decision_note: string | null };
 const facts = async (tx: Tx, id: string) => (await tx.query<MailFacts>(
-  `select a.email, a.reference, a.business_name, e.name as event, e.starts_at, s.name as slot, s.fee_kobo, a.pay_by, a.status, a.decision_note
-   from evt.vendor_applications a join evt.events e on e.id = a.event_id left join evt.vendor_slots s on s.id = a.slot_id where a.id = $1`, [id])).rows[0]!;
+  `select a.email, cu.full_name as contact, u.name as host, a.reference, a.business_name, e.name as event, e.starts_at, s.name as slot, s.fee_kobo, a.pay_by, a.status, a.decision_note
+   from evt.vendor_applications a join evt.events e on e.id = a.event_id join core.business_units u on u.id = e.business_unit_id
+   join crm.customers cu on cu.id = a.customer_id left join evt.vendor_slots s on s.id = a.slot_id where a.id = $1`, [id])).rows[0]!;
 
-function vendorEmail(f: MailFacts, pay: string | null): { subject: string; text: string } | null {
-  const sign = `\n\nReference: ${f.reference}\nHerHaven Conference, ThelmaSays`;
-  if (f.status === "awaiting_payment" && pay) {
-    return { subject: `Your vendor space is approved: ${f.reference}`, text: `Good news: ${f.business_name} is approved to sell at ${f.event}, in space ${f.slot}.\n\n` +
-      `Pay ${formatNaira(BigInt(f.fee_kobo ?? "0"))} by ${f.pay_by ? `${formatDate(f.pay_by)} at ${formatTime(f.pay_by)}` : "the deadline"} to keep the space. After that it goes to the next vendor.\n` +
-      `Pay by bank transfer and upload your receipt here:\n${pay}${sign}` };
-  }
-  if (f.status === "confirmed") return { subject: `Your vendor space is confirmed: ${f.reference}`, text: `${f.business_name} is confirmed for ${f.event}${f.slot ? `, space ${f.slot}` : ""}. We will send set-up times before the day.${sign}` };
-  if (f.status === "space_assigned") return { subject: `Your vendor space: ${f.slot}`, text: `${f.business_name} is in space ${f.slot} at ${f.event}, ${formatDate(f.starts_at)}. We will send set-up times before the day.${sign}` };
-  if (f.status === "rejected") return { subject: `An update on your vendor application: ${f.reference}`, text: `Thank you for applying to sell at ${f.event}. We are not able to offer ${f.business_name} a space this time.${sign}` };
-  if (f.status === "cancelled") return { subject: `Your vendor space was released: ${f.reference}`, text: `The space held for ${f.business_name} at ${f.event} was released.${f.decision_note ? ` ${f.decision_note}` : ""} Reply to this email if you think this is a mistake.${sign}` };
+/** D-077: one designed email per vendor decision. */
+function vendorEmail(f: MailFacts, pay: string | null): EmailMessage | null {
+  const v: VendorMailFacts = { to: f.email, name: f.contact, host: f.host, reference: f.reference, business: f.business_name, event: f.event, startsAt: f.starts_at,
+    space: f.slot, fee: f.fee_kobo ? formatNaira(BigInt(f.fee_kobo)) : null, payBy: f.pay_by, note: f.decision_note };
+  if (f.status === "awaiting_payment" && pay) return vendorApproved({ ...v, payUrl: pay });
+  if (f.status === "confirmed") return vendorConfirmed(v);
+  if (f.status === "space_assigned") return vendorSpaceAssigned(v);
+  if (f.status === "rejected") return vendorDeclined(v);
+  if (f.status === "cancelled") return vendorReleased(v);
   return null;
 }
 
@@ -169,7 +167,7 @@ export async function decideVendor(actor: UserActor, id: string, to: VendorStatu
     return { f: await facts(tx, id), pay };
   });
   const mail = vendorEmail(sent.f, sent.pay ? `${deps.origin}${sent.pay}` : null);
-  if (mail) await deps.sendEmail({ to: sent.f.email, ...mail }).catch((e) => console.error("vendor email failed", (e as { code?: string }).code ?? "unknown"));
+  if (mail) await deps.sendEmail(mail).catch((e) => console.error("vendor email failed", (e as { code?: string }).code ?? "unknown"));
 }
 
 /** Cron: release unpaid spaces after 72 hours and bill approvals that missed their billing step. */
@@ -184,7 +182,7 @@ export async function sweepVendors(deps: VendorDeps): Promise<{ released: number
     if (r.outcome === "released") out.released++;
     else out.billed++;
     const mail = vendorEmail(sent.f, sent.pay ? `${deps.origin}${sent.pay}` : null);
-    if (mail) await deps.sendEmail({ to: sent.f.email, ...mail }).catch(() => {});
+    if (mail) await deps.sendEmail(mail).catch(() => {});
   }
   return out;
 }
