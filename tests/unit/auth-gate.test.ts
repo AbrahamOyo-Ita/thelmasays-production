@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAdminAccess, isIdleExpired, isRecentAuth, lastAuthenticatedAt, safeNext, type GateInput } from "@/lib/auth/gate";
+import { decideAdminAccess, emailLinkNext, isIdleExpired, isRecentAuth, lastAuthenticatedAt, safeNext, type GateInput } from "@/lib/auth/gate";
 
 const base: GateInput = { signedIn: true, isStaff: true, needsMfa: false, aal: "aal1", hasVerifiedFactor: false, path: "/admin/enquiries" };
 
@@ -35,6 +35,12 @@ describe("safeNext", () => {
     ["/administrator", "/admin"],
     [null, "/admin"],
   ])("%s → %s", (input, out) => expect(safeNext(input as string | null)).toBe(out));
+});
+
+describe("emailLinkNext", () => {
+  it("lets a password reset reach the new password page", () => expect(emailLinkNext("/admin/sign-in/new-password")).toBe("/admin/sign-in/new-password"));
+  it.each(["/admin/sign-in/code", "/admin/sign-in/new-password/../code", "https://evil.com/admin/sign-in/new-password", "//evil.com", null])("%s → /admin", (n) =>
+    expect(emailLinkNext(n)).toBe("/admin"));
 });
 
 describe("sessions (FND-ID-06)", () => {

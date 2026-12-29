@@ -1,5 +1,15 @@
 # Changelog
 
+## Sentry connected (28 Dec 2026)
+
+- D-076: server errors, traces and logs go to Sentry with readable stack traces, scrubbed of personal data. No JavaScript added to public pages.
+
+## Supabase connected: sign-in setup and a password reset fix (28 Dec 2026)
+
+- Fixed: a staff password reset link opened the dashboard instead of the new password page (FND-ID-01).
+- Fixed: the documented reset email sent customers to the staff page. One template now serves both.
+- `pnpm setup:auth` applies the Supabase sign-in settings, redirect URLs and email templates.
+
 ## JavaScript budget (28 Dec 2026)
 
 - D-075: every public page loads under 150 KiB of JavaScript (was 164 to 254 KiB). Links prefetch on intent, images render without client code, analytics load as plain Vercel scripts, error capture runs before first paint, and the cleaning request form renders on the server and loads its later steps on first touch.

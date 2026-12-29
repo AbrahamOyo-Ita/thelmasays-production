@@ -4,7 +4,6 @@ vi.mock("server-only", () => ({}));
 
 const { pushState, encodeCursor, decodeCursor } = await import("@/domain/ntf/inbox");
 const { pushMessage, digestText } = await import("@/domain/ntf/worker");
-const { parseDsn } = await import("@/lib/alert");
 const { cronAuthorised } = await import("@/lib/cron-auth");
 const { deviceLabel, pushSubscriptionSchema } = await import("@/lib/push-subscription");
 const { pushConfigured } = await import("@/lib/push");
@@ -65,15 +64,6 @@ describe("inbox cursor", () => {
     expect(decodeCursor("not-a-cursor")).toBeNull();
     expect(decodeCursor(Buffer.from("2026|'; drop table").toString("base64url"))).toBeNull();
     expect(decodeCursor(undefined)).toBeNull();
-  });
-});
-
-describe("tech alerts (NTF-012)", () => {
-  it("parses a Sentry DSN into the store endpoint", () => {
-    expect(parseDsn("https://abc123@o1.ingest.sentry.io/4507")).toEqual({ url: "https://o1.ingest.sentry.io/api/4507/store/", key: "abc123" });
-    expect(parseDsn("http://abc@host/1")).toBeNull();
-    expect(parseDsn("nonsense")).toBeNull();
-    expect(parseDsn(undefined)).toBeNull();
   });
 });
 

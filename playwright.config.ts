@@ -16,5 +16,5 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel: process.env.CI ? undefined : "chrome" } },
   ],
-  webServer: process.env.BASE_URL ? undefined : { command: `pnpm start -p ${port}`, port, reuseExistingServer: true, timeout: 60_000 },
+  webServer: process.env.BASE_URL ? undefined : { command: `pnpm start -p ${port}`, port, reuseExistingServer: true, timeout: 60_000, env: { SENTRY_DSN: "" } },
 });

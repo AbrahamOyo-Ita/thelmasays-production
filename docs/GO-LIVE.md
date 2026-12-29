@@ -29,7 +29,9 @@ The order to follow once the production Supabase project exists. Details for eac
 ## 2b. Analytics and monitoring (D-073)
 - [ ] Vercel, Project, Analytics: enable Web Analytics. Custom events (form started, checkout started and the rest) need the Pro plan; page views work on Hobby
 - [ ] Vercel, Project, Speed Insights: enable, to see real-visitor load times
-- [ ] Sentry: create a project, set `SENTRY_DSN`. Browser errors, error boundaries, server errors and failed background jobs all report there, scrubbed of personal data
+- [x] Sentry project created: `thr3creates/thelmasays-production` (EU region)
+- [ ] Sentry on Vercel: set `SENTRY_DSN` (Production and Preview) and `SENTRY_AUTH_TOKEN` (build time, an organization token from Sentry, Settings, Auth Tokens), then redeploy. Errors, traces (1 in 10 requests), warnings and failed background jobs report there, scrubbed of personal data
+- [ ] Sentry, project settings, Security and Privacy: turn on "Prevent Storing of IP Addresses" as a second safeguard
 
 ## 3. People
 - [ ] First owner account (SUPABASE-SETUP "First owner account"), two-step sign-in on

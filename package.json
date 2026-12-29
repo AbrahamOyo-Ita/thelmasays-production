@@ -6,7 +6,7 @@
   "packageManager": "pnpm@10.12.1",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/upload-sourcemaps.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:secrets": "node scripts/check-client-secrets.mjs",
+    "setup:auth": "node scripts/setup-supabase-auth.mjs",
     "check:env": "node scripts/check-env.mjs",
     "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm test:db && pnpm test:integration && pnpm check:contrast && pnpm build && pnpm check:secrets",
     "test:db": "node scripts/db/run-pgtap.mjs",
@@ -23,6 +24,7 @@
   "dependencies": {
     "@fontsource/fraunces": "^5.3.2",
     "@fontsource/manrope": "^5.3.2",
+    "@sentry/nextjs": "^11.29.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "clsx": "^2.1.1",
@@ -51,6 +53,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "prettier": "^3.10.3",
+    "sentry": "^4.9.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

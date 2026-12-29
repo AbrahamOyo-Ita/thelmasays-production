@@ -6,6 +6,7 @@ export const REAUTH_WINDOW_MS = 10 * 60 * 1000;
 export const SIGN_IN = "/admin/sign-in";
 export const MFA_CODE = "/admin/sign-in/code";
 export const MFA_SETUP = "/admin/sign-in/two-step-setup";
+export const NEW_PASSWORD = "/admin/sign-in/new-password";
 export const NO_ACCESS = "/admin/sign-in/no-access";
 
 /** Only same-site admin paths. Blocks //evil.com, /\evil.com, absolute URLs and the sign-in pages themselves. */
@@ -22,6 +23,11 @@ export function safeNext(next: string | null | undefined, fallback = "/admin"): 
   } catch {
     return fallback;
   }
+}
+
+/** Where an email link may land: any safe admin page, plus the one sign-in page a password reset needs. */
+export function emailLinkNext(next: string | null | undefined): string {
+  return next === NEW_PASSWORD ? NEW_PASSWORD : safeNext(next);
 }
 
 export function withNext(path: string, next: string): string {

@@ -1,5 +1,6 @@
 import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -62,7 +63,11 @@ const ownAddresses = () => [
 
 const config: NextConfig = {
   ...(isDev ? { allowedDevOrigins: ownAddresses() } : {}),
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" },
+    // Readable server stack traces in Sentry: scripts/upload-sourcemaps.mjs sends these maps after the build (D-076).
+    ...(process.env.SENTRY_AUTH_TOKEN ? { serverSourceMaps: true } : {}),
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
@@ -99,4 +104,18 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+/**
+ * Server-only Sentry (D-076). `injectDebugIds: false` stops the plugin adding code to every browser chunk, which would
+ * break the 150 KiB budget (D-075); server maps are uploaded by scripts/upload-sourcemaps.mjs instead.
+ */
+const withSentry = withSentryConfig(config, {
+  org: "thr3creates",
+  project: "thelmasays-production",
+  silent: true,
+  telemetry: false,
+  sourcemaps: { injectDebugIds: false },
+});
+// The plugin also asks Next to print trace <meta> tags for a browser SDK. There is none, so leave them out of the HTML.
+delete withSentry.experimental?.clientTraceMetadata;
+
+export default withSentry;
