@@ -39,6 +39,7 @@ export function emailSamples(origin: string): EmailSample[] {
     // Requests
     s("Requests", "Cleaning request received", "A customer sends the cleaning form.", E.cleaningRequestReceived({ to: TO, name: NAME, reference: "CC-7K3Q9", statusUrl: status, outOfArea: false })),
     s("Requests", "Cleaning request, outside the area", "The address is outside the service area.", E.cleaningRequestReceived({ to: TO, name: NAME, reference: "CC-7K3Q9", statusUrl: status, outOfArea: true })),
+    s("Requests", "Chat reply", "The team replies in a website chat and the visitor has left the page.", E.chatReply({ to: TO, name: NAME, reference: "MS-7K3Q9", author: "Thelma", preview: "Thank you, Ada. Saturday works. Could you send a photo of the kitchen so we can plan the team?", chatUrl: `${origin}/chat/open?t=sample` })),
     s("Requests", "Speaking request received", "An organiser asks Thelma to speak.", E.engagementRequestReceived({ to: TO, name: NAME, reference: "EN-3M7P2", unit: "speaking", eventName: "Women in Business Summit", statusUrl: status })),
     s("Requests", "Compere request received", "An organiser asks Thelma to host.", E.engagementRequestReceived({ to: TO, name: NAME, reference: "EN-3M7P2", unit: "compere", eventName: "Annual Gala", statusUrl: status })),
     s("Requests", "Production brief received", "A client sends a production brief.", E.productionBriefReceived({ to: TO, name: NAME, reference: "PR-8D2K4", statusUrl: status })),

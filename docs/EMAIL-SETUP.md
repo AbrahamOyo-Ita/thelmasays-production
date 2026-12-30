@@ -10,17 +10,17 @@ Pick one provider. You can switch later by changing environment variables only.
 
 Best while there is no domain. Gmail allows about 500 emails a day from a normal account, which is plenty to start.
 
-1. Create a Google account for the business, for example `thelmasays.team@gmail.com`. Do not use a personal inbox.
+1. Create a Google account for the business, for example `thelmasaysproductions@gmail.com`. Do not use a personal inbox.
 2. Turn on 2-Step Verification: myaccount.google.com, Security, 2-Step Verification.
 3. Create an app password: myaccount.google.com/apppasswords, name it "ThelmaSays website". Copy the 16 letters.
 4. In Vercel, Project, Settings, Environment Variables (Production and Preview), add:
 
    | Variable | Value |
    | --- | --- |
-   | `EMAIL_FROM` | `ThelmaSays <thelmasays.team@gmail.com>` (must be the same Gmail address) |
+   | `EMAIL_FROM` | `ThelmaSays <thelmasaysproductions@gmail.com>` (must be the same Gmail address) |
    | `SMTP_HOST` | `smtp.gmail.com` |
    | `SMTP_PORT` | `465` |
-   | `SMTP_USER` | `thelmasays.team@gmail.com` |
+   | `SMTP_USER` | `thelmasaysproductions@gmail.com` |
    | `SMTP_PASS` | the 16-letter app password |
    | `EMAIL_REPLY_TO` | optional: where customer replies go, if not the Gmail inbox |
 

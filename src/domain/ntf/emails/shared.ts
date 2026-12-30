@@ -12,7 +12,7 @@ import { formatDate, formatTime } from "@/lib/time";
 export const first = (name: string | null | undefined) => (name ?? "").trim().split(/\s+/)[0] || "there";
 
 export function message(to: string, subject: string, c: EmailContent): EmailMessage {
-  return { to, subject, text: renderEmailText(c), html: renderEmailHtml(c, { siteUrl: site.url }) };
+  return { to, subject, text: renderEmailText(c), html: renderEmailHtml(c, { siteUrl: site.url, contactEmail: site.email }) };
 }
 
 /** "Fri 18 Dec 2026, 2:00 PM" in Lagos time. */

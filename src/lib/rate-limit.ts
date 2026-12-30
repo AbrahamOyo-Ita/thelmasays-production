@@ -35,6 +35,8 @@ const windows = (scope: string): Limit[] => PUBLIC_FORM.map((w) => ({ scope: `${
 export function limitsFor(method: string, path: string, headers: Headers): Limit[] {
   if (method !== "POST") return [];
   if (PUBLIC_API.has(path)) return windows(path);
+  // D-078: a chat sends many short messages, so it gets its own, roomier limit.
+  if (path === "/api/chat/send") return [{ scope: "chat:60", max: 30, windowSeconds: 60 }, { scope: "chat:3600", max: 300, windowSeconds: 3600 }];
   // Browser error reports: a page in a crash loop must not flood Sentry. Separate from form limits.
   if (path === "/api/errors") return [{ scope: "errors:60", max: 20, windowSeconds: 60 }];
   if (path.startsWith("/api/") || path === "/admin" || path.startsWith("/admin/")) return [];
@@ -42,9 +44,12 @@ export function limitsFor(method: string, path: string, headers: Headers): Limit
   return [];
 }
 
-/** The client address as the hosting edge reports it. Vercel sets x-real-ip; the first x-forwarded-for hop is the client. */
+/**
+ * The client address as the hosting edge reports it. Netlify sets x-nf-client-connection-ip, Vercel x-real-ip;
+ * otherwise the first x-forwarded-for hop is the client.
+ */
 export function clientAddress(headers: Headers): string {
-  const real = headers.get("x-real-ip")?.trim();
+  const real = (headers.get("x-nf-client-connection-ip") ?? headers.get("x-real-ip"))?.trim();
   if (real) return real;
   const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return first || "unknown";

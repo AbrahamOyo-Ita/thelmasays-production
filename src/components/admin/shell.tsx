@@ -7,17 +7,19 @@ import { adminRail, adminRailFooter, adminTabs, adminTopTabs, isActivePath } fro
 import { AdminIcon, type IconName } from "./icons";
 import { NotificationBell } from "./inbox/notification-bell";
 import { QuickActions } from "./quick-actions";
+import { useMessagesUnread } from "./messages/use-unread";
 
 /**
  * D-032 dashboard shell, in glass (D-064). A soft pink and burgundy light behind everything; frosted header,
  * rail and tab bar; a segmented control whose thumb slides between sections; a floating glass tab bar on
- * phones (PRD §6: Home, Inbox, Calendar, Finance, More); Quick actions (Cmd+K) one tap away.
+ * phones (Home, Messages, Inbox, Calendar, More; D-078); Quick actions (Cmd+K) one tap away.
  */
 export function AdminShell({
   children,
   user,
   signOut,
   unread = null,
+  messagesUnread = null,
 }: {
   children: React.ReactNode;
   /** null in demo mode (no sign-in yet). */
@@ -25,8 +27,14 @@ export function AdminShell({
   signOut: () => Promise<void>;
   /** Unread notifications for the bell; null when unknown. */
   unread?: number | null;
+  /** Chats waiting for a reply (D-078); null when unknown. */
+  messagesUnread?: number | null;
 }) {
   const pathname = usePathname();
+  const waiting = useMessagesUnread(messagesUnread);
+  const badge = (href: string) => (href === "/admin/messages" && waiting ? waiting : 0);
+  // Inside one chat on a phone the composer owns the bottom of the screen, like WhatsApp: the tab bar steps aside.
+  const inChat = /^\/admin\/messages\/[^/]+/.test(pathname);
   const active = (href: string) => isActivePath(pathname, href);
   const initials = (user?.name ?? "Thelma")
     .split(/\s+/)
@@ -55,7 +63,7 @@ export function AdminShell({
           </Link>
 
           <nav aria-label="Main" className="mx-auto hidden md:block">
-            <Segmented items={adminTopTabs} active={active} />
+            <Segmented items={adminTopTabs} active={active} badge={badge} />
           </nav>
 
           <div className="ml-auto flex items-center gap-2 md:ml-0">
@@ -81,7 +89,7 @@ export function AdminShell({
           <nav aria-label="All sections">
             <ul className="glass-rail flex flex-col items-center gap-1.5 rounded-pill p-2.5">
               {adminRail.map((i) => (
-                <RailItem key={i.href} href={i.href} label={i.label} icon={i.icon} current={active(i.href)} />
+                <RailItem key={i.href} href={i.href} label={i.label} icon={i.icon} current={active(i.href)} badge={badge(i.href)} />
               ))}
             </ul>
           </nav>
@@ -102,12 +110,12 @@ export function AdminShell({
           </ul>
         </aside>
 
-        <main id="admin-main" className="relative min-w-0 flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+        <main id="admin-main" className={cn("relative min-w-0 flex-1 lg:pb-10", !inChat && "pb-[calc(6.5rem+env(safe-area-inset-bottom))]")}>
           {children}
         </main>
       </div>
 
-      <nav aria-label="Admin tabs" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden">
+      <nav aria-label="Admin tabs" className={cn("fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden", inChat && "hidden")}>
         <ul className="glass-dock relative mx-auto grid max-w-md grid-cols-5 rounded-pill p-1.5">
           <TabThumb index={adminTabs.findIndex((t) => active(t.href))} count={adminTabs.length} className="bg-burgundy-900 shadow-[0_8px_20px_-8px_rgb(63_11_28/0.7)]" />
           {adminTabs.map((t) => {
@@ -123,8 +131,12 @@ export function AdminShell({
                     on ? "text-pink-100" : "text-grey-700",
                   )}
                 >
-                  <AdminIcon name={t.icon} size={22} className={on ? "text-pink-300" : undefined} />
+                  <span className="relative">
+                    <AdminIcon name={t.icon} size={22} className={on ? "text-pink-300" : undefined} />
+                    <Count n={badge(t.href)} className="absolute -top-1.5 left-3.5" />
+                  </span>
                   {t.label}
+                  {badge(t.href) > 0 && <span className="sr-only">, {badge(t.href)} waiting</span>}
                 </Link>
               </li>
             );
@@ -147,7 +159,17 @@ function TabThumb({ index, count, className }: { index: number; count: number; c
   );
 }
 
-function Segmented({ items, active }: { items: readonly { label: string; href: string }[]; active: (href: string) => boolean }) {
+/** Unread count bubble: pink, white ring, tabular figures. Hidden at zero. */
+function Count({ n, className }: { n: number; className?: string }) {
+  if (!n) return null;
+  return (
+    <span aria-hidden="true" className={cn("grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-pill bg-burgundy-700 px-1 text-[0.625rem] leading-none font-bold text-white tabular-nums ring-2 ring-white", className)}>
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+function Segmented({ items, active, badge }: { items: readonly { label: string; href: string }[]; active: (href: string) => boolean; badge: (href: string) => number }) {
   return (
     <ul className="segmented relative grid rounded-pill p-1.5" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       <TabThumb index={items.findIndex((t) => active(t.href))} count={items.length} className="bg-white shadow-[0_1px_2px_rgb(17_17_19/0.08),0_6px_16px_-8px_rgb(63_11_28/0.3)]" />
@@ -162,6 +184,12 @@ function Segmented({ items, active }: { items: readonly { label: string; href: s
             )}
           >
             {t.label}
+            {badge(t.href) > 0 && (
+              <>
+                <Count n={badge(t.href)} className="ml-1.5" />
+                <span className="sr-only">, {badge(t.href)} waiting</span>
+              </>
+            )}
           </Link>
         </li>
       ))}
@@ -180,12 +208,12 @@ function Tip({ children }: { children: React.ReactNode }) {
   );
 }
 
-function RailItem({ href, label, icon, current }: { href: string; label: string; icon: IconName; current: boolean }) {
+function RailItem({ href, label, icon, current, badge = 0 }: { href: string; label: string; icon: IconName; current: boolean; badge?: number }) {
   return (
     <li>
       <Link
         href={href}
-        aria-label={label}
+        aria-label={badge ? `${label}, ${badge} waiting` : label}
         aria-current={current ? "page" : undefined}
         className={cn(
           "group relative grid size-11 place-items-center rounded-tile transition-colors duration-[200ms]",
@@ -193,6 +221,7 @@ function RailItem({ href, label, icon, current }: { href: string; label: string;
         )}
       >
         <AdminIcon name={icon} size={22} />
+        <Count n={badge} className="absolute top-0.5 right-0.5" />
         <Tip>{label}</Tip>
       </Link>
     </li>

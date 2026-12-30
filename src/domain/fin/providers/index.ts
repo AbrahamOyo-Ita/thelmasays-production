@@ -2,6 +2,7 @@ import "server-only";
 import { FakeProvider } from "./fake";
 import { PaystackProvider } from "./paystack";
 import type { PaymentProvider } from "./types";
+import { deployEnv } from "@/lib/deploy-env";
 
 let cached: PaymentProvider | undefined;
 
@@ -10,7 +11,7 @@ export function getPaymentProvider(): PaymentProvider | null {
   if (cached) return cached;
   const key = process.env.PAYSTACK_SECRET_KEY;
   if (key) cached = new PaystackProvider(key);
-  else if (process.env.PAYMENTS_PROVIDER === "fake" && process.env.VERCEL_ENV !== "production") cached = new FakeProvider();
+  else if (process.env.PAYMENTS_PROVIDER === "fake" && deployEnv() !== "production") cached = new FakeProvider();
   return cached ?? null;
 }
 

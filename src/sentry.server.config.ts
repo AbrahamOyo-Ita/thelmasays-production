@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { cleanEvent, cleanLog, cleanSpan } from "@/lib/sentry-privacy";
+import { deployEnv, hosted } from "@/lib/deploy-env";
 
 /**
  * Sentry on the server only (D-076): errors, traces and logs. There is no browser SDK, because public pages have
@@ -7,16 +8,16 @@ import { cleanEvent, cleanLog, cleanSpan } from "@/lib/sentry-privacy";
  * Without SENTRY_DSN nothing starts and nothing is sent.
  */
 const dsn = process.env.SENTRY_DSN;
-const onVercel = Boolean(process.env.VERCEL_ENV);
+const onHost = hosted();
 
 if (dsn) {
   Sentry.init({
     dsn,
-    environment: process.env.VERCEL_ENV ?? "development",
-    // Every request locally, one in ten on Vercel.
-    tracesSampleRate: onVercel ? 0.1 : 1,
+    environment: deployEnv(),
+    // Every request locally, one in ten on the host (Vercel or Netlify).
+    tracesSampleRate: onHost ? 0.1 : 1,
     // Hostnames identify a developer's own computer.
-    serverName: onVercel ? "vercel" : "local",
+    serverName: onHost ? "hosted" : "local",
     // Collect as little as possible, then scrub what is left.
     dataCollection: {
       userInfo: false,

@@ -28,3 +28,17 @@ export function idempotencyKey(request: Request): string {
   }
   return key.toLowerCase();
 }
+
+/** Cookie-authenticated POSTs: refuse a browser request sent from another site (belt and braces with SameSite=Lax). */
+export function requireSameOrigin(request: Request): void {
+  const origin = request.headers.get("origin");
+  if (!origin) return;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  let from: string | null = null;
+  try {
+    from = new URL(origin).host;
+  } catch {
+    from = null;
+  }
+  if (!host || from !== host) throw new DomainError("FORBIDDEN", "This request came from another site.");
+}

@@ -1,0 +1,11 @@
+# Netlify hosting (D-079). Netlify detects Next.js and runs pages, Server Actions and API routes as functions.
+# Scheduled jobs (notifications every minute, payments, quotes, the 7:00 AM digest) run from Supabase Cron, so they
+# work the same on any host: see docs/NETLIFY.md.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Next.js telemetry off in builds.
+  NEXT_TELEMETRY_DISABLED = "1"

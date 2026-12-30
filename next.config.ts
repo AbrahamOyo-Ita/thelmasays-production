@@ -85,8 +85,23 @@ const config: NextConfig = {
         source: "/admin/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          // The event door scanner (EVT-102) needs the camera. Same origin only; everywhere else it stays off.
-          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+          // The event door scanner (EVT-102) needs the camera, Messages (D-078) the microphone for voice notes. Same origin only.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
+        ],
+      },
+      {
+        // D-078: the visitor's chat records voice notes. Private to each visitor, so never indexed or cached.
+        source: "/chat/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+        ],
+      },
+      {
+        source: "/chat",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
         ],
       },
       // WEB-015 draft preview: framed only by this site's own admin, never indexed or cached. Later rules override the site-wide headers.

@@ -67,6 +67,8 @@ export type RenderOptions = {
   trustedHrefs?: boolean;
   /** Site address for the footer link. */
   siteUrl?: string;
+  /** The business inbox for the footer (D-078). */
+  contactEmail?: string;
 };
 
 const C = {
@@ -188,7 +190,8 @@ export function renderEmailHtml(c: EmailContent, o: RenderOptions = {}): string 
   ].join("");
   const footer = [
     `<p style="margin:0 0 6px;font:400 20px/1 ${SERIF};color:${C.burgundy700};">Thelma<span style="font-style:italic;color:${C.pink500};">Says</span></p>`,
-    `<p style="margin:0 0 10px;font:13px/1.6 ${SANS};color:${C.grey500};">Calabar, Nigeria<br><a href="${esc(site)}" style="color:${C.grey500};text-decoration:underline;">${esc(site.replace(/^https?:\/\//, ""))}</a></p>`,
+    `<p style="margin:0 0 10px;font:13px/1.6 ${SANS};color:${C.grey500};">Calabar, Nigeria<br><a href="${esc(site)}" style="color:${C.grey500};text-decoration:underline;">${esc(site.replace(/^https?:\/\//, ""))}</a>` +
+      (o.contactEmail ? `<br><a href="mailto:${esc(o.contactEmail)}" style="color:${C.grey500};text-decoration:underline;">${esc(o.contactEmail)}</a>` : "") + `</p>`,
     c.reason ? `<p style="margin:0 0 6px;font:12px/1.6 ${SANS};color:${C.grey500};">${esc(c.reason)}</p>` : "",
     c.unsubscribe ? `<p style="margin:0;font:12px/1.6 ${SANS};color:${C.grey500};"><a href="${hrefFor(c.unsubscribe, o)}" style="color:${C.grey500};text-decoration:underline;">Unsubscribe</a> with one tap, any time.</p>` : "",
   ].join("");

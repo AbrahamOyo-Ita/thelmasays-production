@@ -41,6 +41,10 @@ export function Footer() {
             <p className="mt-4 max-w-xs text-small text-grey-700">
               One home for Thelma Benson&apos;s businesses, her stage and her community. Calabar, Nigeria.
             </p>
+            <p className="mt-4 text-small text-grey-700">
+              <Link href="/contact" className="footer-link inline">Message us on the site</Link>, or write to{" "}
+              <a href={`mailto:${site.email}`} className="footer-link inline break-all">{site.email}</a>
+            </p>
             {site.social.length > 0 && (
               <ul className="mt-6 flex gap-2" aria-label="Follow Thelma">
                 {site.social.map((s) => (

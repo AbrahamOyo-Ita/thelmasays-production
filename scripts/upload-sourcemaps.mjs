@@ -10,7 +10,7 @@ if (!process.env.SENTRY_AUTH_TOKEN) {
   console.log("Sentry source maps: skipped, SENTRY_AUTH_TOKEN is not set.");
   process.exit(0);
 }
-const release = process.env.VERCEL_GIT_COMMIT_SHA;
+const release = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.COMMIT_REF; // Vercel or Netlify
 const { status } = spawnSync(
   "sentry",
   ["sourcemap", "upload", "thr3creates/thelmasays-production", ".next/server", ...(release ? ["--release", release] : [])],

@@ -6,7 +6,7 @@ import { formatNaira } from "@/lib/money";
 import { formatDate } from "@/lib/time";
 import {
   applicationStage, bookingCancelled, bookingConfirmed, bookingReminder, bookingRescheduled, certificateIssued, depositDue,
-  employerDecision, eventReminder, invoiceIssued, quoteSent, refundUpdate, serviceCompleted, type BookingKind, type StageMail,
+  chatReply, employerDecision, eventReminder, invoiceIssued, quoteSent, refundUpdate, serviceCompleted, type BookingKind, type StageMail,
 } from "./emails";
 
 /**
@@ -30,6 +30,7 @@ export const CUSTOMER_EMAIL_EVENTS = [
   "recruitment.application.placed", "recruitment.application.rejected",
   "recruitment.employer.verified", "recruitment.employer.rejected",
   "production.milestone_invoiced",
+  "chat.reply.sent",
 ] as const;
 
 type DomainEvent = { id: string; type: string; aggregate_id: string; payload: Record<string, unknown> };
@@ -76,6 +77,8 @@ async function eventJobs(deps: CustomerMailDeps, limit: number): Promise<Job[]> 
     (await tx.query<DomainEvent>(
       `select e.id, e.type, e.aggregate_id, e.payload from core.domain_events e
        where e.type = any($1) and e.occurred_at > now() - interval '48 hours'
+         -- D-078: give a visitor still on the chat a minute to see the reply before emailing them.
+         and (e.type <> 'chat.reply.sent' or e.occurred_at < now() - interval '1 minute')
          and not exists (select 1 from ntf.customer_emails m where m.dedupe_key = 'event:' || e.id::text
            and (m.status in ('sent', 'skipped') or m.attempts >= 3 or m.attempted_at > now() - interval '10 minutes'))
        order by e.occurred_at limit $2`,
@@ -109,6 +112,10 @@ function builderFor(e: DomainEvent, d: CustomerMailDeps): Builder | null {
     case "recruitment.employer.rejected": {
       const verified = e.type.endsWith("verified");
       return { template: verified ? "employer_verified" : "employer_rejected", recordType: "employer", run: (tx) => employerMail(tx, id, verified, d) };
+    }
+    case "chat.reply.sent": {
+      const messageId = typeof e.payload.message_id === "string" ? e.payload.message_id : null;
+      return messageId ? { template: "chat_reply", recordType: "conversation", run: (tx) => chatReplyMail(tx, id, messageId, d) } : null;
     }
     case "production.milestone_invoiced": {
       const milestone = typeof e.payload.milestone_id === "string" ? e.payload.milestone_id : null;
@@ -226,6 +233,22 @@ async function certificateMail(tx: Tx, certificateId: string, d: CustomerMailDep
   if (!c?.email || c.status !== "valid") return null;
   return certificateIssued({ to: c.email, name: c.holder_name, unit: c.unit, programme: c.programme_title, number: c.number,
     verifyUrl: `${d.origin}/verify/${encodeURIComponent(c.number)}`, accountUrl: `${d.origin}/account` });
+}
+
+/** Skipped when the visitor already read the reply on the site, or left no email. A fresh private link opens the chat. */
+async function chatReplyMail(tx: Tx, conversationId: string, messageId: string, d: CustomerMailDeps): Promise<EmailMessage | null> {
+  const c = (await tx.query<{ email: string | null; name: string; reference: string; seen: boolean; kind: string; body: string; author: string | null }>(
+    `select cu.email, cu.full_name as name, c.reference, coalesce(c.visitor_read_at >= m.created_at, false) as seen, m.kind, m.body,
+       nullif(split_part(coalesce(pr.full_name, ''), ' ', 1), '') as author
+     from crm.conversations c join crm.customers cu on cu.id = c.customer_id join crm.messages m on m.id = $2 and m.conversation_id = c.id
+     left join core.profiles pr on pr.id = m.sender_user_id where c.id = $1`, [conversationId, messageId])).rows[0];
+  if (!c?.email || c.seen) return null;
+  const { token, hash } = newGuestToken();
+  await tx.query("select crm.fn_issue_conversation_token($1, $2)", [conversationId, hash]);
+  const preview = c.kind === "text" ? (c.body.length > 280 ? `${c.body.slice(0, 277).trimEnd()}...` : c.body)
+    : { image: "Sent you a photo.", document: "Sent you a document.", voice: "Sent you a voice note." }[c.kind] ?? "";
+  return chatReply({ to: c.email, name: c.name, reference: c.reference, author: c.author ?? "The ThelmaSays team", preview,
+    chatUrl: `${d.origin}/chat/open?t=${encodeURIComponent(token)}` });
 }
 
 async function applicationMail(tx: Tx, applicationId: string, stage: StageMail, d: CustomerMailDeps): Promise<EmailMessage | null> {
