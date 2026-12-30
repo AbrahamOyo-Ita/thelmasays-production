@@ -1,5 +1,6 @@
 import "server-only";
 import { sendNotification, WebPushError } from "web-push";
+import { site } from "@/lib/site";
 
 /** Web Push behind a small interface so the worker can be tested without a push service (NTF-007). */
 export type PushMessage = {
@@ -20,7 +21,7 @@ export function pushConfigured(env: Record<string, string | undefined> = process
 export function webPushSender(): SendPush | null {
   if (!pushConfigured()) return null;
   const vapidDetails = {
-    subject: process.env.VAPID_SUBJECT ?? "mailto:tech@thelmasays.com",
+    subject: process.env.VAPID_SUBJECT || `mailto:${site.email}`,
     publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
     privateKey: process.env.VAPID_PRIVATE_KEY!,
   };

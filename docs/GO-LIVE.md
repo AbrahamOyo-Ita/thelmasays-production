@@ -7,13 +7,14 @@ The order to follow once the production Supabase project exists. Details for eac
 - [x] Create the Supabase project in the region closest to Nigeria (eu-west or eu-central)
 - [x] Apply every migration in `supabase/migrations` in order (`supabase db push`), never edited after applying
 - [ ] Run `pnpm test:db` against a fresh local copy first: all pgTAP files pass
+- [ ] Apply `20261230000000_messages.sql` (website chat, D-078) once it is merged
 - [x] Storage: bucket `private-files` (private) and bucket `public-media` (public, images only, 4 MB)
 - [x] Auth: sign-in rules, two-step sign-in, Site URL and redirect URLs (`pnpm setup:auth`, 29 Dec 2026)
 - [ ] Auth: designed email templates. Supabase's free plan accepts them only after an email provider is connected, so run `pnpm setup:auth` again then
 - [ ] Cron: the every-minute call to `/api/cron/notifications` with the `CRON_SECRET`
 
 ## 2. Vercel environment (Production)
-- [ ] Every variable in `.env.example` set; `LIVE_SITE=1`; `STAGING_NOINDEX` unset; `PAYMENTS_PROVIDER` unset
+- [ ] Every variable in `.env.example` set, including `NEXT_PUBLIC_CONTACT_EMAIL` and `NEXT_PUBLIC_WHATSAPP` (D-078); `LIVE_SITE=1`; `STAGING_NOINDEX` unset; `PAYMENTS_PROVIDER` unset
 - [ ] `vercel env pull .env.production.local` then `pnpm check:env .env.production.local` shows no ✗ (delete the file afterwards)
 - [ ] Paystack secret key entered by the owner, webhook URL `https://<domain>/api/webhooks/paystack` set in Paystack
 - [ ] Email provider connected as in `EMAIL-SETUP.md` (Gmail SMTP now, or Resend once the domain is verified), then `pnpm setup:auth` so Supabase sends with it too

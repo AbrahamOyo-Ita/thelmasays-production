@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emailSamples, sampleTicket } from "@/domain/ntf/emails/samples";
+import { site } from "@/lib/site";
 import { ticketForGuest, ticketsIssued } from "@/domain/ntf/emails";
 import { TICKET_STYLE_COLOURS, TICKET_STYLES, renderEmailHtml, renderEmailText } from "@/lib/email-template";
 
@@ -24,8 +25,10 @@ describe("email templates (D-077)", () => {
       expect(part, "no em dashes in copy").not.toContain("\u2014");
       expect(part).not.toMatch(/\bundefined\b|\bNaN\b|\[object |\bnull\b(?![-\w])/);
     }
-    // Every link in the html is https (or a Supabase template tag in the two sign-in emails).
-    for (const [, href] of m.html!.matchAll(/href="([^"]+)"/g)) expect(href).toMatch(/^(https:\/\/|\{\{ \.RedirectTo \}\})/);
+    // Every link in the html is https (or a Supabase template tag in the two sign-in emails), plus the business inbox (D-078).
+    for (const [, href] of m.html!.matchAll(/href="([^"]+)"/g)) {
+      if (href !== `mailto:${site.email}`) expect(href).toMatch(/^(https:\/\/|\{\{ \.RedirectTo \}\})/);
+    }
     // Email clients drop <script>, <form> and inline SVG; none are used.
     expect(m.html).not.toMatch(/<script|<form|<svg/i);
   });

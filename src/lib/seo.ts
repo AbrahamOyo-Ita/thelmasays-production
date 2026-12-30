@@ -40,6 +40,8 @@ export const ld = {
     logo: absoluteUrl("/icon.png"),
     founder: { "@id": PERSON_ID },
     address: { "@type": "PostalAddress", addressLocality: site.city, addressRegion: site.region, addressCountry: site.country },
+    email: site.email,
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: site.email, telephone: site.whatsapp, areaServed: "NG", availableLanguage: "en" },
     ...(site.social.length ? { sameAs: site.social.map((s) => s.href) } : {}),
   }),
   website: () => ({

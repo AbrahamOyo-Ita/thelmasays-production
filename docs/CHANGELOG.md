@@ -1,5 +1,12 @@
 # Changelog
 
+## Website chat and contact details (30 Dec 2026)
+
+- D-078: visitors message the team from the contact page and get a private chat on the site, with photos, documents and voice notes. WhatsApp and email stay available, prefilled with what they typed.
+- Admin Messages: every chat in one list, like WhatsApp, with read ticks, a waiting count, mark done and reopen. Messages is the second tab on phones.
+- The visitor is emailed when the team replies and they have left the page.
+- The business email and WhatsApp number are set in the environment and used in the footer, the contact page, search data and every email.
+
 ## Remove a cleaner from a booking (29 Dec 2026)
 
 - CLN-008: a manager can take a team member off a booking that has not started. Their time is free for another job at once.

@@ -1541,3 +1541,10 @@
   }
 }
 
+
+/* D-078: the chat background, a quiet dotted porcelain like a messaging app's wallpaper. */
+.chat-wall {
+  background-color: var(--color-porcelain);
+  background-image: radial-gradient(var(--color-pink-100) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}

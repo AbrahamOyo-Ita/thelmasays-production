@@ -141,3 +141,18 @@ export function newsletterConfirm(a: { to: string; confirmUrl: string; unsubscri
     unsubscribe: a.unsubscribeUrl,
   });
 }
+
+/** D-078: the team replied in a website chat and the visitor has not seen it yet. One email per burst of replies. */
+export function chatReply(a: { to: string; name: string; reference: string; author: string; preview: string; chatUrl: string }): EmailMessage {
+  return message(a.to, `New reply to your message (${a.reference})`, {
+    preheader: a.preview || "Open the chat to read it and reply.",
+    status: { tone: "info", label: "New reply" },
+    heading: `${a.author} replied, ${first(a.name)}.`,
+    paragraphs: a.preview ? [`“${a.preview}”`, "Open the chat to read the whole reply and answer. You can send photos, documents and voice notes too."]
+      : ["Open the chat to read it and answer. You can send photos, documents and voice notes too."],
+    facts: [["Reference", a.reference]],
+    cta: { label: "Open my chat", href: a.chatUrl },
+    footnote: PRIVATE_LINK,
+    reason: "You are getting this email because you started a chat on the ThelmaSays website.",
+  });
+}

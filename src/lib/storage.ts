@@ -7,7 +7,9 @@ export interface FileStore {
   readonly kind: "supabase" | "memory";
   put(path: string, bytes: Uint8Array, contentType: string): Promise<void>;
   /** A short-lived link for staff to view a private file. */
-  signedUrl(path: string, seconds: number): Promise<string>;
+  signedUrl(path: string, seconds: number, download?: string): Promise<string>;
+  /** Memory store only: the bytes, served by the app itself because a data: link cannot be a redirect target. */
+  read?(path: string): Promise<{ bytes: Uint8Array; type: string } | null>;
 }
 
 const BUCKET = "private-files";
@@ -26,7 +28,7 @@ export function supabaseStore(url: string, serviceKey: string): FileStore {
       }).catch(() => null);
       if (!res?.ok) throw new DomainError("SERVICE_UNAVAILABLE", "We could not save your file. Try again in a minute.");
     },
-    async signedUrl(path, seconds) {
+    async signedUrl(path, seconds, download) {
       const res = await fetch(`${url}/storage/v1/object/sign/${BUCKET}/${path}`, {
         method: "POST",
         headers: { ...auth, "content-type": "application/json" },
@@ -35,7 +37,8 @@ export function supabaseStore(url: string, serviceKey: string): FileStore {
       }).catch(() => null);
       const json = (await res?.json().catch(() => null)) as { signedURL?: string } | null;
       if (!res?.ok || !json?.signedURL) throw new DomainError("SERVICE_UNAVAILABLE", "The file could not be opened. Try again.");
-      return `${url}/storage/v1${json.signedURL}`;
+      const link = `${url}/storage/v1${json.signedURL}`;
+      return download ? `${link}${link.includes("?") ? "&" : "?"}download=${encodeURIComponent(download)}` : link;
     },
   };
 }
@@ -54,6 +57,9 @@ export function memoryStore(): FileStore & { files: Map<string, { bytes: Uint8Ar
       const f = files.get(path);
       if (!f) throw new DomainError("NOT_FOUND", "File not found.");
       return `data:${f.type};base64,${Buffer.from(f.bytes).toString("base64")}`;
+    },
+    async read(path) {
+      return files.get(path) ?? null;
     },
   };
 }

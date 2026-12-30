@@ -1,6 +1,7 @@
 import { AdminShell } from "@/components/admin/shell";
 import { requireStaff } from "@/lib/auth/staff";
 import { unreadCount } from "@/domain/ntf/inbox";
+import { staffUnread } from "@/domain/crm/messages";
 import { signOutAction } from "@/app/admin/(auth)/actions";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +17,13 @@ export default async function AdminAppLayout({ children }: { children: React.Rea
       </div>
     );
   }
-  const unread = session.mode === "live" ? await unreadCount(session.actor).catch(() => null) : 2;
+  const actor = session.mode === "live" ? session.actor : null;
+  const [unread, messagesUnread] = await Promise.all([
+    actor ? unreadCount(actor).catch(() => null) : 2,
+    staffUnread(actor).catch(() => null),
+  ]);
   return (
-    <AdminShell user={session.mode === "live" ? { name: session.name } : null} signOut={signOutAction} unread={unread}>
+    <AdminShell user={session.mode === "live" ? { name: session.name } : null} signOut={signOutAction} unread={unread} messagesUnread={messagesUnread}>
       {children}
     </AdminShell>
   );
