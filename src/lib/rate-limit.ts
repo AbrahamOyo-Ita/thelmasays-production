@@ -44,9 +44,12 @@ export function limitsFor(method: string, path: string, headers: Headers): Limit
   return [];
 }
 
-/** The client address as the hosting edge reports it. Vercel sets x-real-ip; the first x-forwarded-for hop is the client. */
+/**
+ * The client address as the hosting edge reports it. Netlify sets x-nf-client-connection-ip, Vercel x-real-ip;
+ * otherwise the first x-forwarded-for hop is the client.
+ */
 export function clientAddress(headers: Headers): string {
-  const real = headers.get("x-real-ip")?.trim();
+  const real = (headers.get("x-nf-client-connection-ip") ?? headers.get("x-real-ip"))?.trim();
   if (real) return real;
   const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return first || "unknown";

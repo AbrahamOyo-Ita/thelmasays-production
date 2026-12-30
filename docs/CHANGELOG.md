@@ -1,5 +1,9 @@
 # Changelog
 
+## Hosting on Netlify (30 Dec 2026)
+
+- D-079: the site can be hosted on Netlify. Scheduled jobs run from Supabase, so they work on any host. Steps in `docs/NETLIFY.md`.
+
 ## Website chat and contact details (30 Dec 2026)
 
 - D-078: visitors message the team from the contact page and get a private chat on the site, with photos, documents and voice notes. WhatsApp and email stay available, prefilled with what they typed.

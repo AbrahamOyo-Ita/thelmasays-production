@@ -11,9 +11,9 @@ The order to follow once the production Supabase project exists. Details for eac
 - [x] Storage: bucket `private-files` (private) and bucket `public-media` (public, images only, 4 MB)
 - [x] Auth: sign-in rules, two-step sign-in, Site URL and redirect URLs (`pnpm setup:auth`, 29 Dec 2026)
 - [ ] Auth: designed email templates. Supabase's free plan accepts them only after an email provider is connected, so run `pnpm setup:auth` again then
-- [ ] Cron: the every-minute call to `/api/cron/notifications` with the `CRON_SECRET`
+- [x] Cron: Supabase Cron jobs `ts-notifications`, `ts-payments`, `ts-quotes`, `ts-digest` (D-079). They start once `ts_site_url` is in Vault (`NETLIFY.md`)
 
-## 2. Vercel environment (Production)
+## 2. Netlify environment (Production, see `NETLIFY.md`)
 - [ ] Every variable in `.env.example` set, including `NEXT_PUBLIC_CONTACT_EMAIL` and `NEXT_PUBLIC_WHATSAPP` (D-078); `LIVE_SITE=1`; `STAGING_NOINDEX` unset; `PAYMENTS_PROVIDER` unset
 - [ ] `vercel env pull .env.production.local` then `pnpm check:env .env.production.local` shows no ✗ (delete the file afterwards)
 - [ ] Paystack secret key entered by the owner, webhook URL `https://<domain>/api/webhooks/paystack` set in Paystack
@@ -22,19 +22,19 @@ The order to follow once the production Supabase project exists. Details for eac
 
 ## 2a. Domain
 - [ ] Buy `thelmasays.com`. On 29 Dec 2026 it was not registered. Resend can only verify a domain the business owns; until then use Gmail (`EMAIL-SETUP.md`, option A)
-- [ ] Vercel, Project, Settings, Domains: add `thelmasays.com` and `www.thelmasays.com` (redirect www to the apex, or the reverse; pick one)
-- [ ] At the domain registrar, add the DNS records Vercel shows (an A record for the apex, a CNAME for www). HTTPS is issued automatically
+- [ ] Netlify, Domain management: add `thelmasays.com` and `www.thelmasays.com` (redirect www to the apex, or the reverse; pick one)
+- [ ] At the domain registrar, add the DNS records Netlify shows (an A record for the apex, a CNAME for www). HTTPS is issued automatically
 - [ ] Set `NEXT_PUBLIC_SITE_URL=https://thelmasays.com` (no trailing slash) and redeploy, so emails, pay links and the sitemap use the domain
 - [ ] Supabase, Authentication, URL configuration: Site URL and redirect URLs on the new domain (SUPABASE-SETUP)
 - [ ] Paystack webhook URL updated to the domain
 - [ ] Resend: add the domain, copy its SPF, DKIM and return-path records to the registrar, wait for Verified, then set `EMAIL_FROM`
-- [ ] Rate limits (D-060) read the visitor address from `x-real-ip`, which Vercel sets. If the site is ever served through another proxy or CDN in front of Vercel, make sure that proxy overwrites `x-real-ip` and `x-forwarded-for`
+- [ ] Rate limits (D-060) read the visitor address from `x-nf-client-connection-ip` (Netlify) or `x-real-ip` (Vercel). If another proxy or CDN is ever put in front, make sure it overwrites these and `x-forwarded-for`
 
 ## 2b. Analytics and monitoring (D-073)
-- [ ] Vercel, Project, Analytics: enable Web Analytics. Custom events (form started, checkout started and the rest) need the Pro plan; page views work on Hobby
-- [ ] Vercel, Project, Speed Insights: enable, to see real-visitor load times
+- [ ] Analytics: Vercel Web Analytics only runs on Vercel. On Netlify, add Netlify Analytics or leave it off for now
+- [ ] Real-visitor speed: Vercel Speed Insights only runs on Vercel; Lighthouse CI still checks every pull request
 - [x] Sentry project created: `thr3creates/thelmasays-production` (EU region)
-- [ ] Sentry on Vercel: set `SENTRY_DSN` (Production and Preview) and `SENTRY_AUTH_TOKEN` (build time, an organization token from Sentry, Settings, Auth Tokens), then redeploy. Errors, traces (1 in 10 requests), warnings and failed background jobs report there, scrubbed of personal data
+- [ ] Sentry on Netlify: set `SENTRY_DSN` (Production and Preview) and `SENTRY_AUTH_TOKEN` (build time, an organization token from Sentry, Settings, Auth Tokens), then redeploy. Errors, traces (1 in 10 requests), warnings and failed background jobs report there, scrubbed of personal data
 - [ ] Sentry, project settings, Security and Privacy: turn on "Prevent Storing of IP Addresses" as a second safeguard
 
 ## 3. People
@@ -62,4 +62,4 @@ The order to follow once the production Supabase project exists. Details for eac
 ## 6. Code
 - [x] Merge the Codex branches (Phase A Crystal Clean bookings, Phase B calendar and coaching) and run `pnpm ci`
 - [x] Merge the redesign (PR #5) and the CMS media work (PR #4) into `main`
-- [ ] Connect the GitHub repo in Vercel (vercel.com/new, import `thelmasays-production`); production deploys from `main` on every push
+- [ ] Connect the GitHub repo in Netlify (`NETLIFY.md`); production deploys from `main` on every push
