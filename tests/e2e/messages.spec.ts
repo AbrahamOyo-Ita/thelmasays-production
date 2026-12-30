@@ -79,9 +79,15 @@ test("D-078: Messages is second in the admin navigation, with a waiting count", 
   await page.goto("/admin/messages");
   await expect(page.getByRole("heading", { level: 1, name: "Messages" })).toBeVisible();
   await expect(page.getByText("Demo content")).toBeVisible();
-  const nav = isMobile ? page.getByRole("navigation", { name: "Admin tabs" }) : page.getByRole("navigation", { name: "Main" });
-  const links = nav.getByRole("link");
-  await expect(links.nth(1)).toHaveAccessibleName(/^Messages/);
-  if (isMobile) await expect(links).toHaveText(["Home", /Messages/, "Inbox", "Calendar", "More"]);
+  if (isMobile) {
+    // D-080: four sections in the capsule, and Messages as its own speech bubble with the waiting count inside.
+    const nav = page.getByRole("navigation", { name: "Admin tabs" });
+    const names = await nav.getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? e.textContent?.trim()));
+    expect(names.slice(0, 4)).toEqual(["Home", "Inbox", "Calendar", "More"]);
+    expect(names[4]).toMatch(/^Messages, \d+ waiting$/);
+    await expect(nav.getByRole("link", { name: /^Messages/ })).toHaveAttribute("aria-current", "page");
+  } else {
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link").nth(1)).toHaveAccessibleName(/^Messages/);
+  }
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

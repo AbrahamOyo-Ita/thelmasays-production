@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { adminRail, adminRailFooter, adminTabs, adminTopTabs, isActivePath } from "./nav";
+import { adminRail, adminRailFooter, adminTopTabs, isActivePath } from "./nav";
+import { PhoneDock } from "./phone-dock";
 import { AdminIcon, type IconName } from "./icons";
 import { NotificationBell } from "./inbox/notification-bell";
 import { QuickActions } from "./quick-actions";
@@ -12,7 +13,7 @@ import { useMessagesUnread } from "./messages/use-unread";
 /**
  * D-032 dashboard shell, in glass (D-064). A soft pink and burgundy light behind everything; frosted header,
  * rail and tab bar; a segmented control whose thumb slides between sections; a floating glass tab bar on
- * phones (Home, Messages, Inbox, Calendar, More; D-078); Quick actions (Cmd+K) one tap away.
+ * phones: a glass capsule plus the Messages speech bubble (D-080); Quick actions (Cmd+K) one tap away.
  */
 export function AdminShell({
   children,
@@ -72,7 +73,7 @@ export function AdminShell({
             )}
             <QuickActions />
             <NotificationBell initial={unread} />
-            <RoundLink href="/admin/settings" label="Settings" icon="settings" className="hidden sm:grid" />
+            <RoundLink href="/admin/settings" label="Settings" icon="settings" className="hidden md:grid" />
             <Link
               href="/admin/more"
               className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-pink-300 to-pink-500 text-small font-bold text-white ring-2 ring-white/80 shadow-[0_6px_16px_-6px_rgb(224_90_138/0.7)] transition-transform duration-[200ms] hover:scale-105"
@@ -115,34 +116,7 @@ export function AdminShell({
         </main>
       </div>
 
-      <nav aria-label="Admin tabs" className={cn("fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 lg:hidden", inChat && "hidden")}>
-        <ul className="glass-dock relative mx-auto grid max-w-md grid-cols-5 rounded-pill p-1.5">
-          <TabThumb index={adminTabs.findIndex((t) => active(t.href))} count={adminTabs.length} className="bg-burgundy-900 shadow-[0_8px_20px_-8px_rgb(63_11_28/0.7)]" />
-          {adminTabs.map((t) => {
-            const on = active(t.href);
-            return (
-              <li key={t.href} className="relative">
-                <Link
-                  href={t.href}
-                  aria-current={on ? "page" : undefined}
-                  onClick={() => navigator.vibrate?.(8)}
-                  className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-[0.6875rem] font-semibold transition-[color,transform] duration-[200ms] active:scale-90",
-                    on ? "text-pink-100" : "text-grey-700",
-                  )}
-                >
-                  <span className="relative">
-                    <AdminIcon name={t.icon} size={22} className={on ? "text-pink-300" : undefined} />
-                    <Count n={badge(t.href)} className="absolute -top-1.5 left-3.5" />
-                  </span>
-                  {t.label}
-                  {badge(t.href) > 0 && <span className="sr-only">, {badge(t.href)} waiting</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <PhoneDock active={active} waiting={waiting ?? 0} hidden={inChat} />
     </div>
   );
 }
