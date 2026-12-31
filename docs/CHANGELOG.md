@@ -1,5 +1,9 @@
 # Changelog
 
+## Admin phone navigation (30 Dec 2026)
+
+- D-080: on phones, Messages is a speech bubble beside the tab bar with the waiting count inside it. The other tabs sit in a lighter glass capsule with more room, and the current one shows its name.
+
 ## Hosting on Netlify (30 Dec 2026)
 
 - D-079: the site can be hosted on Netlify. Scheduled jobs run from Supabase, so they work on any host. Steps in `docs/NETLIFY.md`.
