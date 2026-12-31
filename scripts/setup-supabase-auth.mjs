@@ -20,8 +20,9 @@ const ref = /^https:\/\/([a-z0-9]+)\.supabase\.co/.exec(env.NEXT_PUBLIC_SUPABASE
 if (!ref) { console.error("NEXT_PUBLIC_SUPABASE_URL is missing or malformed in .env."); process.exit(2); }
 if (!token) { console.error("Add SUPABASE_ACCESS_TOKEN to .env. Create one at https://supabase.com/dashboard/account/tokens"); process.exit(2); }
 
-const LIVE = "https://thelmasays.com";
-const origins = [LIVE, "https://www.thelmasays.com", "https://thelmasays-staging.vercel.app", "http://localhost:3000"];
+// The live address: AUTH_SITE_URL when set (the Netlify address until a domain is bought, D-079), else the domain.
+const LIVE = (env.AUTH_SITE_URL || "https://thelmasays.com").replace(/\/+$/, "");
+const origins = [...new Set([LIVE, "https://thelmasays.com", "https://www.thelmasays.com", "https://thelmasays.netlify.app", "http://localhost:3000"])];
 // Supabase fills the {{ }} tags, so these links are trusted as written.
 const authHtml = (k) => renderEmailHtml(AUTH_EMAILS[k].content, { trustedHrefs: true, siteUrl: LIVE });
 
