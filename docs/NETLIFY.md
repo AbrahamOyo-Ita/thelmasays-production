@@ -16,7 +16,8 @@ Netlify builds the site from GitHub on every push to `main` and runs pages, Serv
 ## 2. Tell everything the address
 
 1. In Netlify, set `NEXT_PUBLIC_SITE_URL` to the address and redeploy (**Deploys**, **Trigger deploy**).
-2. Supabase sign-in links: put the same address in `NEXT_PUBLIC_SITE_URL` in `.env` on this Mac, then run `pnpm setup:auth`.
+2. Supabase sign-in links: put the same address in `AUTH_SITE_URL` in `.env` on this Mac (keep `NEXT_PUBLIC_SITE_URL` at
+   `http://localhost:3000` there for local work), then run `pnpm setup:auth`.
 3. Scheduled jobs: save the address in Supabase Vault as `ts_site_url` (SQL editor):
 
    ```sql
@@ -46,5 +47,5 @@ Everything in `.env.example`, with these production values:
 - One request can carry about 6 MB, so chat files are capped at 5 MB and receipts and CVs at 4 to 5 MB.
 - The free plan has a monthly allowance for function calls. Chat checks for new messages every 3 seconds only while a
   chat is active, and every 30 seconds when idle. Check **Usage** in Netlify after the first busy week.
-- A custom domain: **Domain management**, **Add a domain**. Then update `NEXT_PUBLIC_SITE_URL`, `ts_site_url` and run
+- A custom domain: **Domain management**, **Add a domain**. Then update `NEXT_PUBLIC_SITE_URL` in Netlify, `AUTH_SITE_URL` in `.env`, `ts_site_url` and run
   `pnpm setup:auth` again.

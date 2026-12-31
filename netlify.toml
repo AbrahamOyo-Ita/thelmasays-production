@@ -9,3 +9,7 @@
   NODE_VERSION = "24"
   # Next.js telemetry off in builds.
   NEXT_TELEMETRY_DISABLED = "1"
+
+# The official Next.js runtime: pages and API routes run as functions, the proxy at the edge (D-081).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

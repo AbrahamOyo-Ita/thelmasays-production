@@ -1,5 +1,9 @@
 # Changelog
 
+## Live on Netlify (31 Dec 2026)
+
+- D-081: the site runs on Netlify at thelmasays.netlify.app. Form flood protection now works at Netlify's edge, and sign-in emails link to the live address.
+
 ## Admin phone navigation (30 Dec 2026)
 
 - D-080: on phones, Messages is a speech bubble beside the tab bar with the waiting count inside it. The other tabs sit in a lighter glass capsule with more room, and the current one shows its name.
