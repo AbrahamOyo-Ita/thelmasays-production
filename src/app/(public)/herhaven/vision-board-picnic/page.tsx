@@ -9,6 +9,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { DemoLabel, SectionLabel } from "@/components/ui/labels";
 import { picnic, picnicPreviewEvent } from "@/content/vision-board-picnic";
 import { getPublicEvent, type PublicEvent } from "@/domain/evt/tickets";
+import { getPaymentProvider } from "@/domain/fin/providers";
 import { publicAccountsForEvent } from "@/domain/fin/bank-transfers";
 import { databaseConfigured } from "@/lib/db/server";
 import { demoAllowed } from "@/lib/demo";
@@ -45,6 +46,7 @@ const spaced = (n: string) => n.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
 
 /** EVT-010: the HerHaven Vision Board Picnic. Flyer, details, bank details to copy, and the standard ticket checkout (D-065). */
 export default async function VisionBoardPicnicPage() {
+  const online = getPaymentProvider() !== null;
   const { event, accounts, preview, unavailable } = await load();
   const startsAt = event?.startsAt ?? picnic.startsAt;
   const priceKobo = BigInt(event?.ticketTypes[0]?.priceKobo ?? picnic.priceKobo);
@@ -139,12 +141,12 @@ export default async function VisionBoardPicnicPage() {
                 <p className="mt-1 text-grey-700">Add the name for each ticket. We hold your spots for 10 minutes while you pay.</p>
               </li>
               <li>
-                <h3 className="text-h3 text-grey-950">Transfer {price} per person</h3>
-                <p className="mt-1 text-grey-700">Pay into the account below. Put your order reference in the transfer note so we can match it to you.</p>
+                <h3 className="text-h3 text-grey-950">{online ? "Pay" : "Transfer"} {price} per person</h3>
+                <p className="mt-1 text-grey-700">{online ? "Pay by card, USSD or bank transfer on the secure page that opens, or send it to the account below." : "Pay into the account below. Put your order reference in the transfer note so we can match it to you."}</p>
               </li>
               <li>
-                <h3 className="text-h3 text-grey-950">Upload your receipt</h3>
-                <p className="mt-1 text-grey-700">Your pay page takes a photo or PDF. Your spots stay yours while we check our bank, then your ticket arrives by email with its QR code.</p>
+                <h3 className="text-h3 text-grey-950">{online ? "Get your ticket" : "Upload your receipt"}</h3>
+                <p className="mt-1 text-grey-700">{online && "Paid online, it arrives by email straight away. Sent it to our account? Upload the receipt. "}{!online && "Your pay page takes a photo or PDF. "}Your spots stay yours while we check our bank, then your ticket arrives by email with its QR code.</p>
               </li>
             </ol>
 
@@ -189,7 +191,7 @@ export default async function VisionBoardPicnicPage() {
                 </div>
               )}
               {event && event.onSale && event.eventLeft > 0 ? (
-                <Checkout eventId={event.id} eventName={`the ${picnic.name}`} types={event.ticketTypes} eventLeft={event.eventLeft} accessCode={null} demo={preview} />
+                <Checkout eventId={event.id} eventName={`the ${picnic.name}`} types={event.ticketTypes} eventLeft={event.eventLeft} accessCode={null} demo={preview} online={online} />
               ) : event && event.onSale ? (
                 <p className="text-grey-700">Every spot is taken. Spots held by others free up after 10 minutes if they do not pay, so check back shortly.</p>
               ) : event ? (

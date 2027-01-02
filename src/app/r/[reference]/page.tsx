@@ -15,7 +15,10 @@ import { formatDate, formatTime } from "@/lib/time";
 import { buttonClass } from "@/components/ui/button";
 import { formatNaira } from "@/lib/money";
 import { AcceptQuote, ChangeRequest, GuestDispute, GuestReview } from "@/components/public/guest-booking-actions";
-import { GuestPaymentButton } from "@/components/public/guest-payment-button";
+import { PayOnline } from "@/components/pay/pay-online";
+import { PaymentReturn } from "@/components/pay/payment-return";
+import { confirmReturn } from "@/domain/fin/payments";
+import { getPaymentProvider } from "@/domain/fin/providers";
 
 // The token is in the URL: never index, never send it on as a referrer.
 export const metadata: Metadata = { title: "Request status", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -39,9 +42,9 @@ function demoStatus(reference: string): GuestEnquiryStatus {
 }
 
 /** FND-ID-02 / SEC-06: a reference alone never opens a record. The token in ?t= must belong to it. */
-export default async function StatusPage({ params, searchParams }: { params: Promise<{ reference: string }>; searchParams: Promise<{ t?: string; state?: string }> }) {
+export default async function StatusPage({ params, searchParams }: { params: Promise<{ reference: string }>; searchParams: Promise<{ t?: string; state?: string; reference?: string }> }) {
   const { reference } = await params;
-  const { t, state } = await searchParams;
+  const { t, state, reference: paidWith } = await searchParams;
   const ref = decodeURIComponent(reference).toUpperCase();
   const now = new Date();
 
@@ -58,7 +61,7 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
   }
   if (!data || data.status === "spam") notFound();
 
-  const booking: GuestBookingStatus | null = databaseConfigured()
+  let booking: GuestBookingStatus | null = databaseConfigured()
     ? await getGuestBookingStatus(ref, t)
     : demo && ["quoted", "awaiting_payment", "confirmed", "completed"].includes(state ?? "")
       ? {
@@ -70,6 +73,11 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
           scheduledStartAt: null, scheduledEndAt: null, completedAt: state === "completed" ? new Date() : null,
           reviewSubmitted: false, changeRequested: false,
         } : null;
+
+  const provider = demo ? null : getPaymentProvider();
+  // Back from Paystack: settle from Verify now, then read the booking again (D-082).
+  const returned = provider && booking?.depositInvoiceId && typeof paidWith === "string" ? await confirmReturn(provider, booking.depositInvoiceId, paidWith) : null;
+  if (returned) booking = (await getGuestBookingStatus(ref, t)) ?? booking;
 
   const g = GUEST[data.status];
   const service = CLEANING_SERVICES.find((s) => s.value === data.serviceKey)?.title ?? "Cleaning";
@@ -136,6 +144,7 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
             </ol>
           )}
           <p className="mt-6 rounded-card bg-pink-50 p-4 text-small text-grey-950">{g.next}</p>
+          {returned && <PaymentReturn result={returned} reference={paidWith!} />}
           {booking && <div className="mt-8 space-y-6">
             <section aria-labelledby="booking-progress" className="border-t hairline pt-6">
               <h2 id="booking-progress" className="font-display text-h3">Your booking</h2>
@@ -165,8 +174,9 @@ export default async function StatusPage({ params, searchParams }: { params: Pro
               </dl>
               {booking.terms && <p className="mt-3 whitespace-pre-wrap text-small text-grey-700">{booking.terms}</p>}
               {!demo && t && ["sent","viewed"].includes(booking.quoteStatus ?? "") && <div className="mt-5"><AcceptQuote reference={ref} token={t} keyValue={randomUUID()} /></div>}
-              {!demo && t && booking.status === "awaiting_payment" && booking.depositInvoiceId && booking.depositKobo !== null && <div className="mt-5">
-                <GuestPaymentButton reference={ref} token={t} invoiceId={booking.depositInvoiceId}
+              {!demo && t && booking.status === "awaiting_payment" && booking.depositInvoiceId && booking.depositKobo !== null && returned !== "checking" && returned !== "review" && <div className="mt-5">
+                {provider?.testMode && <p className="mb-3 text-small font-semibold text-warning-700">Test mode: no real money moves.</p>}
+                <PayOnline endpoint="/api/payments/guest" payload={{ reference: ref, token: t, invoiceId: booking.depositInvoiceId }}
                   label={`Pay ${formatNaira(booking.depositKobo)} deposit`} />
               </div>}
             </section>}

@@ -3,6 +3,7 @@ import { Checkout } from "@/components/public/events/checkout";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { DemoLabel } from "@/components/ui/labels";
+import { getPaymentProvider } from "@/domain/fin/providers";
 import type { PublicEvent } from "@/domain/evt/tickets";
 import { eventWhen, formatDate, formatTime } from "@/lib/time";
 
@@ -48,7 +49,7 @@ export function EventView({ event: e, accessCode, demo, eyebrow, vendorsOpen = f
           ) : e.eventLeft === 0 ? (
             <p className="rounded-media bg-porcelain p-8 text-grey-700">Sold out. Tickets held by others free up after 10 minutes if they do not pay, so check back shortly.</p>
           ) : (
-            <Checkout eventId={e.id} eventName={e.name} types={e.ticketTypes} eventLeft={e.eventLeft} accessCode={accessCode} demo={demo} />
+            <Checkout eventId={e.id} eventName={e.name} types={e.ticketTypes} eventLeft={e.eventLeft} accessCode={accessCode} demo={demo} online={getPaymentProvider() !== null} />
           )}
           {e.onSale && !accessCode && (
             <details className="mt-8">

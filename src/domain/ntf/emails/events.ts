@@ -28,12 +28,12 @@ export function ticketsHeld(a: { to: string; name: string; host: string; event: 
     unit: a.host,
     status: { tone: "warning", label: "Payment needed" },
     heading: `Your tickets are held, ${first(a.name)}.`,
-    paragraphs: [`We are holding your tickets for ${a.event} on ${when(a.startsAt)}. Pay by bank transfer and upload your receipt to keep them.`],
+    paragraphs: [`We are holding your tickets for ${a.event} on ${when(a.startsAt)}. Pay from the button below to keep them.`],
     notice: { tone: "warning", text: a.expiresAt ? `Held until ${formatDate(a.expiresAt)} at ${formatTime(a.expiresAt)}. After that they go back on sale.` : "Held for a short time only. After that they go back on sale." },
     items: { lines: [{ label: `Tickets for ${a.event}`, amount: a.total }], totals: [["To pay", a.total]] },
     facts: [["Order", a.reference]],
     cta: { label: `Pay ${a.total}`, href: a.payUrl },
-    footnote: `Once your receipt is uploaded, the tickets stay yours while we confirm the payment. ${HELP}`,
+    footnote: `Paying by bank transfer? Upload your receipt on the same page and the tickets stay yours while we confirm it. ${HELP}`,
     reason: REASON.ticket,
   });
 }
@@ -116,7 +116,7 @@ export function vendorApproved(a: VendorMailFacts & { payUrl: string }): EmailMe
     items: a.fee ? { lines: [{ label: `Vendor space${a.space ? ` ${a.space}` : ""}`, detail: a.event, amount: a.fee }], totals: [["To pay", a.fee]] } : undefined,
     facts: [["Reference", a.reference], ["Event", `${a.event}, ${formatDate(a.startsAt)}`]],
     cta: { label: a.fee ? `Pay ${a.fee}` : "Pay for my space", href: a.payUrl },
-    footnote: `Pay by bank transfer and upload your receipt on the same page. ${HELP}`,
+    footnote: `If you pay by bank transfer, upload your receipt on the same page. ${HELP}`,
     reason: REASON.application,
   });
 }

@@ -15,6 +15,7 @@ const EXCEPTION_LABEL: Record<string, string> = {
   unknown_reference: "Unknown payment reference",
   paid_after_expiry: "Paid after the link expired",
   invoice_void: "Paid on a void invoice",
+  overpayment: "Paid more than was owed",
   client_amount_ignored: "Client sent its own amount",
 };
 

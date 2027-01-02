@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "VAPID_PRIVATE_KEY", "PAYSTACK_SECRET_KEY", "RESEND_API_KEY", "GUEST_TOKEN_SECRET", "DATABASE_URL", "CRON_SECRET", "SENTRY_AUTH_TOKEN", "SMTP_PASS"];
+const SERVER_ONLY = ["SUPABASE_SERVICE_ROLE_KEY", "VAPID_PRIVATE_KEY", "PAYSTACK_SECRET_KEY", "PAYSTACK_WEBHOOK_SECRET", "RESEND_API_KEY", "GUEST_TOKEN_SECRET", "DATABASE_URL", "CRON_SECRET", "SENTRY_AUTH_TOKEN", "SMTP_PASS"];
 const PATTERNS = [
   { name: "Paystack secret key", re: /sk_(live|test)_[0-9a-zA-Z]{20,}/ },
   { name: "Resend API key", re: /re_[0-9a-zA-Z]{8,}_[0-9a-zA-Z]{16,}/ },

@@ -1,5 +1,13 @@
 # Changelog
 
+## Card payments ready for Paystack keys (2 Jan 2027)
+
+- D-082: with a Paystack key set, every pay link (tickets, training, HerHaven, vendors, productions, deposits) takes card, USSD or transfer and confirms by itself. Bank transfer with a receipt stays as the second choice.
+- Customers see the real result when they come back from Paystack.
+- Finance lists online payments and anything that needs a person, with what to do.
+- Approved card refunds are sent to Paystack and followed until done. Chargebacks alert the team.
+- Paying twice no longer over-credits an invoice. Setup: `docs/PAYSTACK-SETUP.md`.
+
 ## Live on Netlify (31 Dec 2026)
 
 - D-081: the site runs on Netlify at thelmasays.netlify.app. Form flood protection now works at Netlify's edge, and sign-in emails link to the live address.

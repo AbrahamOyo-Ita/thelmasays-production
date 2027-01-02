@@ -52,7 +52,12 @@ export async function startCluster({ port = 54329 + Math.floor(Math.random() * 4
   }
   const stop = async () => {
     await server.stop().catch(() => {});
-    rmSync(dir, { recursive: true, force: true });
+    // Windows can hold the files for a while after the server stops. A leftover temp folder must not fail the tests.
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch (e) {
+      console.warn(`Could not remove ${dir}: ${e.code}`);
+    }
   };
   return { url, port, stop };
 }
