@@ -18,9 +18,9 @@ export function registrationUpdate(a: { to: string; name: string | null; status:
     return message(a.to, `Your seat is held (${a.reference})`, {
       preheader: `Pay to keep your seat on ${what}.`, unit: a.c.unit, status: { tone: "warning", label: "Seat held" },
       heading: `Your seat is held${hello}.`,
-      paragraphs: [`We are holding your seat on ${what}. Pay by bank transfer and upload your receipt to keep it.`],
+      paragraphs: [`We are holding your seat on ${what}. Pay from the button below to keep it.`],
       notice: { tone: "warning", text: until ? `Held until ${until}. After that the seat goes to the next person.` : "Held for a short time only." },
-      facts, cta: pay, footnote: `Once your receipt is uploaded, the seat stays yours while we confirm the payment. ${HELP}`, reason: REASON.application,
+      facts, cta: pay, footnote: `Paying by bank transfer? Upload your receipt on the same page and the seat stays yours while we confirm it. ${HELP}`, reason: REASON.application,
     });
   }
   if (a.status === "offered") {
@@ -79,7 +79,7 @@ export function applicationDecision(a: { to: string; name: string | null; decisi
       paragraphs: [`You are accepted to ${what}.`, a.payUrl ? "Your place is confirmed once the fee is paid." : "We will send joining details before the start."],
       notice: a.payUrl ? { tone: "info", text: "The pay link works for 7 days." } : undefined,
       facts, cta: a.payUrl ? { label: "Pay and confirm my place", href: a.payUrl } : undefined,
-      footnote: a.payUrl ? `Pay by bank transfer and upload your receipt on the same page. ${HELP}` : HELP, reason: REASON.application,
+      footnote: a.payUrl ? `If you pay by bank transfer, upload your receipt on the same page. ${HELP}` : HELP, reason: REASON.application,
     });
   }
   if (a.decision === "waitlisted") {
@@ -105,7 +105,7 @@ export function placeFeeDue(a: { to: string; reference: string; unit: string; pa
     unit: a.unit,
     status: { tone: "warning", label: "Payment due" },
     heading: "Confirm your place.",
-    paragraphs: ["Your place is confirmed once the fee is paid. Pay by bank transfer and upload your receipt on the pay page."],
+    paragraphs: ["Your place is confirmed once the fee is paid. If you pay by bank transfer, upload your receipt on the pay page."],
     notice: { tone: "info", text: "The pay link works for 7 days." },
     facts: [["Reference", a.reference]],
     cta: { label: "Pay and confirm my place", href: a.payUrl },

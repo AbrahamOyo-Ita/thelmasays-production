@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 export const BLANK = Object.fromEntries(
   [
     "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ACCESS_TOKEN", "DATABASE_URL", "DIRECT_URL",
-    "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "PAYSTACK_SECRET_KEY", "SENTRY_DSN", "SENTRY_AUTH_TOKEN",
+    "RESEND_API_KEY", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "PAYSTACK_SECRET_KEY", "PAYSTACK_WEBHOOK_SECRET", "SENTRY_DSN", "SENTRY_AUTH_TOKEN",
   ].map((key) => [key, ""]),
 );
 
@@ -39,7 +39,7 @@ function main([command, ...args]) {
       process.exit(1);
     }
   }
-  const child = spawn("next", [command, ...args], { stdio: "inherit", env: { ...process.env, ...BLANK } });
+  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", command, ...args], { stdio: "inherit", env: { ...process.env, ...BLANK } });
   for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
   child.on("error", (e) => { console.error(e.message); process.exit(1); });
   child.on("exit", (code) => process.exit(code ?? 1));

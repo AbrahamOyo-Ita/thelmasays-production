@@ -1,11 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "@/lib/zod";
 import { getStaffSession } from "@/lib/auth/staff";
 import { isRecentAuth, SIGN_IN, withNext } from "@/lib/auth/gate";
 import { fromDatabaseError } from "@/lib/db/errors";
 import { withTx } from "@/lib/db/server";
+import { runRefunds } from "@/domain/fin/payments";
+import { getPaymentProvider } from "@/domain/fin/providers";
+import { alertTech } from "@/lib/alert";
 import { kickNotifications } from "@/domain/ntf/kick";
 
 export type DecideResult = { ok: true; message: string } | { ok: false; message: string; reauth?: string };
@@ -22,10 +26,19 @@ export async function decideNeedsYou(id: string): Promise<DecideResult> {
     return { ok: false, message: "For your safety, sign in again before approving money.", reauth: withNext(SIGN_IN, "/admin") };
   }
   try {
-    await withTx(session.actor, (tx) => tx.query("select fin.fn_decide_refund($1, true)", [parsed.data.slice("refund:".length)]));
+    const refundId = parsed.data.slice("refund:".length);
+    const paidWith = await withTx(session.actor, async (tx) => {
+      await tx.query("select fin.fn_decide_refund($1, true)", [refundId]);
+      const { rows } = await tx.query<{ provider: string }>(
+        "select t.provider from fin.refunds r join fin.payment_transactions t on t.id = r.transaction_id where r.id = $1", [refundId]);
+      return rows[0]?.provider;
+    });
+    const provider = getPaymentProvider();
+    // Sent right after the answer; the 15 minute job picks up anything that did not go through.
+    if (provider && paidWith === provider.name) after(() => runRefunds(provider).then(() => {}, (e) => alertTech("refund_send", e)));
     kickNotifications();
     revalidatePath("/admin");
-    return { ok: true, message: "Refund approved. It goes to Paystack next." };
+    return { ok: true, message: paidWith === "bank_transfer" ? "Refund approved. Send the money from your bank app." : "Refund approved. Paystack is sending it now." };
   } catch (error) {
     return { ok: false, message: fromDatabaseError(error).message };
   }

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
+import { PayOnline } from "@/components/pay/pay-online";
+import { PaymentReturn } from "@/components/pay/payment-return";
 import { PayByTransfer } from "@/components/pay/pay-by-transfer";
 import { Wordmark } from "@/components/public/wordmark";
 import { DemoLabel, StatusBadge, type Status } from "@/components/ui/labels";
+import { kickTickets } from "@/domain/evt/kick";
 import { orderForInvoice } from "@/domain/evt/tickets";
 import { getGuestInvoice, type GuestInvoice } from "@/domain/fin/bank-transfers";
+import { confirmReturn } from "@/domain/fin/payments";
+import { getPaymentProvider } from "@/domain/fin/providers";
 import { formatDay, registrationForInvoice } from "@/domain/ops/training";
 import { databaseConfigured } from "@/lib/db/server";
 import { demoAllowed } from "@/lib/demo";
@@ -34,9 +39,9 @@ function demoInvoice(number: string): GuestInvoice {
 }
 
 /** FND-PAY-10 guest pay page: the invoice number alone never opens it; the token in ?t= must belong to it. */
-export default async function PayPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ t?: string; open?: string }> }) {
+export default async function PayPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ t?: string; open?: string; reference?: string }> }) {
   const { number: raw } = await params;
-  const { t, open } = await searchParams;
+  const { t, open, reference } = await searchParams;
   const number = decodeURIComponent(raw).toUpperCase();
   let inv: GuestInvoice | null = null;
   let demo = false;
@@ -46,12 +51,24 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     demo = true;
   }
   if (!inv || inv.invoiceStatus === "void") notFound();
+  const provider = demo ? null : getPaymentProvider();
+  // Back from Paystack: settle from Verify now, then read the invoice again so the page shows the truth.
+  const returned = provider && typeof reference === "string" ? await confirmReturn(provider, inv.invoiceId, reference) : null;
+  if (returned) {
+    if (returned === "paid") kickTickets();
+    inv = (await getGuestInvoice(number, t)) ?? inv;
+  }
   const pay = PAYMENT[inv.paymentStatus] ?? { tone: "neutral" as const, label: inv.paymentStatus };
   const paid = BigInt(inv.totalKobo) - BigInt(inv.outstandingKobo);
   // Training (TRN-002): say how long the seat is held, so nobody pays for a seat that is gone.
   const seat = demo ? null : await registrationForInvoice(inv.invoiceId).catch(() => null);
   // Tickets (EVT-003): the same, for a 10 minute ticket hold.
   const order = demo || seat ? null : await orderForInvoice(inv.invoiceId).catch(() => null);
+
+  const holdGone = [seat?.status, order?.status].some((s) => s === "expired" || s === "cancelled")
+    || (order?.status === "reserved" && order.expiresAt !== null && order.expiresAt <= new Date());
+  const transferWaiting = inv.transfers.some((x) => x.status === "submitted");
+  const online = provider !== null && !holdGone && BigInt(inv.outstandingKobo) > 0n && returned !== "checking" && returned !== "review";
 
   return (
     <main className="min-h-svh bg-porcelain py-10">
@@ -69,8 +86,9 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           <div className="mt-5">
             <StatusBadge status={pay.tone}>{pay.label}</StatusBadge>
           </div>
-          {seat && <SeatNotice seat={seat} />}
-          {order && <TicketNotice order={order} />}
+          {returned && <PaymentReturn result={returned} reference={reference!} />}
+          {seat && <SeatNotice seat={seat} online={online} />}
+          {order && <TicketNotice order={order} online={online} />}
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t hairline pt-6">
             <div>
               <dt className="text-small text-grey-500">To pay now</dt>
@@ -82,13 +100,27 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               {paid > 0n && <dd className="tabular text-small text-grey-500">{formatNaira(paid)} paid</dd>}
             </div>
           </dl>
+          {online && (
+            <div className="mt-8">
+              {provider.testMode && <p className="mb-3 rounded-card bg-warning-50 p-3 text-small font-semibold text-warning-700">Test mode: no real money moves.</p>}
+              {transferWaiting ? (
+                <p className="rounded-card bg-pink-50 p-4 text-small text-grey-950">We are checking your transfer. You do not need to pay again.</p>
+              ) : (
+                <>
+                  <PayOnline endpoint="/api/payments/invoice" payload={{ number: inv.number, token: t ?? "" }} label={`Pay ${formatNaira(BigInt(inv.outstandingKobo))} now`} size="lg" />
+                  <p className="mt-2 text-center text-small text-grey-500">Card, bank transfer or USSD on Paystack&apos;s secure page. Confirmed straight away.</p>
+                </>
+              )}
+            </div>
+          )}
           <PayByTransfer
+            secondary={online}
             number={inv.number}
             token={t ?? ""}
             outstandingKobo={inv.outstandingKobo}
             accounts={inv.accounts}
             transfers={inv.transfers}
-            autoOpen={open === "1" && seat?.status !== "expired" && seat?.status !== "cancelled" && order?.status !== "expired" && order?.status !== "cancelled"}
+            autoOpen={open === "1" && !online && !returned && !holdGone}
           />
           <a href={whatsappLink(`Hello ${inv.unitName}, I have a question about invoice ${inv.number}.`)} target="_blank" rel="noopener noreferrer" className="link-soft mt-6">
             Questions? Message us on WhatsApp
@@ -100,10 +132,10 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   );
 }
 
-function SeatNotice({ seat }: { seat: NonNullable<Awaited<ReturnType<typeof registrationForInvoice>>> }) {
+function SeatNotice({ seat, online }: { seat: NonNullable<Awaited<ReturnType<typeof registrationForInvoice>>>; online: boolean }) {
   const what = `${seat.programmeTitle}, ${seat.cohortName}, starts ${formatDay(seat.startsOn)}`;
   const text: Record<string, string> = {
-    held: seat.holdExpiresAt ? `Your seat is held until ${formatTime(seat.holdExpiresAt)}. Upload your receipt before then and it stays yours while we check.` : "Your seat is held.",
+    held: seat.holdExpiresAt ? `Your seat is held until ${formatTime(seat.holdExpiresAt)}. ${online ? "Pay now, or upload" : "Upload"} your ${online ? "transfer receipt" : "receipt"} before then and it stays yours${online ? "" : " while we check"}.` : "Your seat is held.",
     offered: seat.holdExpiresAt ? `A seat is yours until ${formatDate(seat.holdExpiresAt)} at ${formatTime(seat.holdExpiresAt)}.` : "A seat is yours for 24 hours.",
     awaiting_review: "Your seat is kept while we confirm your payment.",
     confirmed: "You are registered. We will send joining details before the start.",
@@ -119,10 +151,10 @@ function SeatNotice({ seat }: { seat: NonNullable<Awaited<ReturnType<typeof regi
   );
 }
 
-function TicketNotice({ order }: { order: NonNullable<Awaited<ReturnType<typeof orderForInvoice>>> }) {
+function TicketNotice({ order, online }: { order: NonNullable<Awaited<ReturnType<typeof orderForInvoice>>>; online: boolean }) {
   const what = `${order.tickets} ${order.tickets === 1 ? "ticket" : "tickets"} for ${order.eventName}, ${formatDate(order.startsAt)}`;
   const text: Record<string, string> = {
-    reserved: order.expiresAt ? `Your tickets are held until ${formatTime(order.expiresAt)}. Upload your receipt before then and they stay yours while we check.` : "Your tickets are held.",
+    reserved: order.expiresAt ? `Your tickets are held until ${formatTime(order.expiresAt)}. ${online ? "Pay now, or upload" : "Upload"} your ${online ? "transfer receipt" : "receipt"} before then and they stay yours${online ? "" : " while we check"}.` : "Your tickets are held.",
     awaiting_review: "Your tickets are kept while we confirm your payment.",
     confirmed: "Paid. Your tickets are in your email.",
     expired: "The hold on these tickets ran out. Message us before paying so we can check tickets are still available.",

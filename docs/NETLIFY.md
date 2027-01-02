@@ -39,6 +39,7 @@ Everything in `.env.example`, with these production values:
 | `NEXT_PUBLIC_SITE_URL` | the Netlify address (or the domain later) |
 | `LIVE_SITE` | `1`: nothing ever falls back to demo content |
 | `PAYMENTS_PROVIDER`, `STAGING_NOINDEX` | not set |
+| `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET` | the live key and signing secret (`PAYSTACK-SETUP.md`). `PAYSTACK_ALLOW_TEST` not set |
 | `SMTP_PASS` | the Google app password (`EMAIL-SETUP.md`) |
 | `SUPABASE_ACCESS_TOKEN`, `DIRECT_URL` | not set: only scripts on this Mac use them |
 

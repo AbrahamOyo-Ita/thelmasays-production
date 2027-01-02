@@ -18,8 +18,10 @@ const err = (id: string, e?: string) => (e ? { "aria-invalid": true as const, "a
  * EVT-003/004: choose tickets, name each attendee, then hold for 10 minutes and pay, or confirm at once when free.
  * The total shown here is a preview. The server prices the order from the database and ignores any amount we could send.
  */
-export function Checkout({ eventId, eventName, types, eventLeft, accessCode, demo }: {
+export function Checkout({ eventId, eventName, types, eventLeft, accessCode, demo, online = false }: {
   eventId: string; eventName: string; types: PublicTicketType[]; eventLeft: number; accessCode: string | null; demo: boolean;
+  /** Card payment is on, so a transfer receipt is not the only way to keep the tickets. */
+  online?: boolean;
 }) {
   const router = useRouter();
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -73,7 +75,7 @@ export function Checkout({ eventId, eventName, types, eventLeft, accessCode, dem
       if (res.ok) {
         void track("form_submitted", { form_id: "ticket_order", unit: "events" });
         if (body.payPath && body.status === "reserved") {
-          void track("checkout_started", { unit: "events", channel: "transfer" });
+          void track("checkout_started", { unit: "events", channel: online ? "card" : "transfer" });
           router.push(`${body.payPath}&open=1`);
           return;
         }
@@ -193,7 +195,7 @@ export function Checkout({ eventId, eventName, types, eventLeft, accessCode, dem
           {error && <p id="checkout-error" role="alert" className="rounded-input bg-danger-50 px-4 py-3 text-small text-danger-700">{error}</p>}
           <div className="flex flex-col gap-3">
             <Button type="submit" size="lg" loading={pending}>{subtotal === 0n ? `Get my ${count === 1 ? "ticket" : "tickets"}` : `Hold my ${count === 1 ? "ticket" : "tickets"} and pay`}</Button>
-            {subtotal > 0n && <p className="text-small text-grey-500">We hold your tickets for 10 minutes while you pay by bank transfer. Once your receipt is uploaded they stay yours while we check.</p>}
+            {subtotal > 0n && <p className="text-small text-grey-500">We hold your tickets for 10 minutes while you pay{online ? " by card, USSD or bank transfer." : " by bank transfer. Once your receipt is uploaded they stay yours while we check."}</p>}
             {demo && <p className="text-small text-grey-500">Demo content: nothing is stored or charged.</p>}
           </div>
         </>

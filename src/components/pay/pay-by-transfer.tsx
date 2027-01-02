@@ -44,6 +44,7 @@ export function PayByTransfer({
   accounts,
   transfers,
   autoOpen = false,
+  secondary = false,
 }: {
   number: string;
   token: string;
@@ -52,6 +53,8 @@ export function PayByTransfer({
   transfers: Transfer[];
   /** Open the bank details at once (arriving from a registration or checkout form). */
   autoOpen?: boolean;
+  /** Online payment is the main button; this one is the quieter choice. */
+  secondary?: boolean;
 }) {
   const due = BigInt(outstandingKobo);
   const plainNaira = `${due / 100n}${due % 100n ? `.${(due % 100n).toString().padStart(2, "0")}` : ""}`;
@@ -136,8 +139,8 @@ export function PayByTransfer({
       )}
 
       {due > 0n ? (
-        <Button size="lg" className="mt-8 w-full" onClick={open}>
-          {waiting ? "Upload another receipt" : `Pay ${formatNaira(due)} by bank transfer`}
+        <Button size="lg" variant={secondary ? "secondary" : "primary"} className={secondary ? "mt-4 w-full" : "mt-8 w-full"} onClick={open}>
+          {waiting ? "Upload another receipt" : secondary ? "Transfer to our account instead" : `Pay ${formatNaira(due)} by bank transfer`}
         </Button>
       ) : (
         <p className="mt-8 rounded-card bg-success-50 p-4 text-small font-semibold text-success-700">Paid in full. Thank you.</p>

@@ -25,7 +25,8 @@ const checks = [
   ["LIVE_SITE", (v) => v === "1", "must be 1 on the live site"],
 ];
 const optional = [
-  ["PAYSTACK_SECRET_KEY", (v) => /^sk_(live|test)_/.test(v), "only if card payments are on"],
+  ["PAYSTACK_SECRET_KEY", (v) => /^sk_live_/.test(v), "only if card payments are on; the live site needs sk_live_"],
+  ["PAYSTACK_WEBHOOK_SECRET", (v) => v.split(",").every((s) => s.trim().startsWith("whsec_")), "recommended once card payments are on; starts with whsec_"],
   ["SENTRY_DSN", (v) => /^https:\/\//.test(v), "recommended for failure alerts"],
   ["EMAIL_REPLY_TO", (v) => /^[^@\s]+@[^@\s]+$/.test(v), "where customer replies go, if not EMAIL_FROM"],
 ];
@@ -55,6 +56,7 @@ for (const [k, ok, hint] of optional) {
 if (emailBad.length) { for (const m of emailBad) console.log(m); bad += emailBad.length; }
 else console.log(`✓ Email provider: ${smtp.length === 3 ? `SMTP (${env.SMTP_HOST})` : "Resend"}`);
 if (env.PAYMENTS_PROVIDER === "fake") { console.log("✗ PAYMENTS_PROVIDER=fake must not be set in production"); bad++; }
+if (env.PAYSTACK_ALLOW_TEST === "1") { console.log("✗ PAYSTACK_ALLOW_TEST=1 lets public test cards buy real tickets"); bad++; }
 if (env.STAGING_NOINDEX === "1") { console.log("✗ STAGING_NOINDEX=1 would hide the live site from search"); bad++; }
 console.log(bad ? `\n${bad} setting(s) need attention.` : "\nAll required settings are present.");
 process.exit(bad ? 1 : 0);

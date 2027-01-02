@@ -16,7 +16,8 @@ The order to follow once the production Supabase project exists. Details for eac
 ## 2. Netlify environment (Production, see `NETLIFY.md`)
 - [ ] Every variable in `.env.example` set, including `NEXT_PUBLIC_CONTACT_EMAIL` and `NEXT_PUBLIC_WHATSAPP` (D-078); `LIVE_SITE=1`; `STAGING_NOINDEX` unset; `PAYMENTS_PROVIDER` unset
 - [ ] `vercel env pull .env.production.local` then `pnpm check:env .env.production.local` shows no ✗ (delete the file afterwards)
-- [ ] Paystack secret key entered by the owner, webhook URL `https://<domain>/api/webhooks/paystack` set in Paystack
+- [ ] Apply `20270102000000_card_payments.sql` before deploying card payments (D-082)
+- [ ] Paystack live key, webhook signing secret and webhook URL, as in `PAYSTACK-SETUP.md`
 - [ ] Email provider connected as in `EMAIL-SETUP.md` (Gmail SMTP now, or Resend once the domain is verified), then `pnpm setup:auth` so Supabase sends with it too
 - [ ] Send one of each email to yourself: request a clean, send it a quote, book a free ticket, and check `/design/emails` against what arrived
 

@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { InitializeInput, InitializeResult, PaymentProvider, RefundResult, VerifiedTransaction, WebhookEvent } from "./types";
+import { ProviderError, type DisputeResult, type InitializeInput, type InitializeResult, type PaymentProvider, type RefundResult, type VerifiedTransaction, type WebhookEvent } from "./types";
 
 /**
  * In-memory provider for tests and local demos. Behaves like Paystack: signed webhooks, verify by reference.
@@ -7,10 +7,18 @@ import type { InitializeInput, InitializeResult, PaymentProvider, RefundResult, 
  */
 export class FakeProvider implements PaymentProvider {
   readonly name = "fake" as const;
+  readonly testMode = true;
   readonly initialized = new Map<string, InitializeInput>();
   /** What Verify returns per reference. Tests set this to simulate the provider's truth. */
   readonly truth = new Map<string, VerifiedTransaction>();
   verifyCalls = 0;
+  /** Refunds by our reference, as the provider knows them. Tests change `status` to simulate progress. */
+  readonly refunds = new Map<string, RefundResult & { amountKobo: bigint }>();
+  readonly disputes = new Map<string, DisputeResult>();
+  nextRefundStatus: RefundResult["status"] = "processed";
+  /** When set, the next refund call reaches the provider but its answer is lost (a timeout). */
+  loseNextRefundAnswer = false;
+  refundError: Error | null = null;
 
   constructor(readonly secret = "fake_secret") {}
 
@@ -62,11 +70,35 @@ export class FakeProvider implements PaymentProvider {
   }
 
   parseWebhook(rawBody: string): WebhookEvent {
-    const body = JSON.parse(rawBody) as { event?: string; data?: { id?: number; reference?: string } };
-    return { eventKey: `${body.event}:${body.data?.id}`, eventType: body.event ?? "unknown", reference: body.data?.reference ?? null };
+    const body = JSON.parse(rawBody) as { event?: string; data?: { id?: number; reference?: string; transaction_reference?: string } };
+    return {
+      eventKey: `${body.event}:${body.data?.id ?? rawBody}`, eventType: body.event ?? "unknown",
+      reference: body.data?.reference ?? body.data?.transaction_reference ?? null,
+      disputeId: body.event?.startsWith("charge.dispute.") ? String(body.data?.id) : null,
+    };
   }
 
-  async refund(providerTransactionId: string): Promise<RefundResult> {
-    return { providerRefundId: `rf_${providerTransactionId}`, status: "processed" };
+  async refund(_providerTransactionId: string, amountKobo: bigint, refundReference: string): Promise<RefundResult> {
+    if (this.refundError) throw this.refundError;
+    if (!this.refunds.has(refundReference)) {
+      this.refunds.set(refundReference, { providerRefundId: `${this.refunds.size + 1}-${refundReference}`, status: this.nextRefundStatus, amountKobo });
+    }
+    if (this.loseNextRefundAnswer) {
+      this.loseNextRefundAnswer = false;
+      throw new ProviderError("timeout", true);
+    }
+    return this.refunds.get(refundReference)!;
+  }
+
+  async fetchRefund(providerRefundId: string): Promise<RefundResult> {
+    const found = [...this.refunds.values()].find((r) => r.providerRefundId === providerRefundId);
+    if (!found) throw new ProviderError("not found", false, 404);
+    return found;
+  }
+
+  async fetchDispute(disputeId: string): Promise<DisputeResult> {
+    const d = this.disputes.get(disputeId);
+    if (!d) throw new ProviderError("not found", false, 404);
+    return d;
   }
 }

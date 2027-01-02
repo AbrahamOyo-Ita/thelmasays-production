@@ -1,5 +1,6 @@
 import { PageHero } from "@/components/public/page-hero";
 import { JsonLd } from "@/components/public/json-ld";
+import { getPaymentProvider } from "@/domain/fin/providers";
 import { RegisterDialog } from "@/components/public/training/register-dialog";
 import { DemoLabel } from "@/components/ui/labels";
 import { demoCohorts } from "@/content/demo-training";
@@ -90,7 +91,7 @@ export default async function TrainingPage() {
                 </dl>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-7">
                   <p className={c.seatsLeft === 0 ? "text-small font-semibold text-burgundy-700" : "text-small font-semibold text-grey-950"}>{seatsText(c)}</p>
-                  <RegisterDialog cohortId={c.cohortId} title={c.programmeTitle} feeKobo={c.feeKobo} full={c.seatsLeft === 0} />
+                  <RegisterDialog cohortId={c.cohortId} title={c.programmeTitle} feeKobo={c.feeKobo} full={c.seatsLeft === 0} online={getPaymentProvider() !== null} />
                 </div>
               </li>
             ))}

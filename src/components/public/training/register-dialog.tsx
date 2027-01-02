@@ -12,7 +12,7 @@ import { track } from "@/lib/analytics";
 const err = (id: string, e?: string) => (e ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` } : {});
 
 /** TRN-002: name, email, phone. Paid cohorts go straight to the pay page with the bank details open. */
-export function RegisterDialog({ cohortId, title, feeKobo, full }: { cohortId: string; title: string; feeKobo: string; full: boolean }) {
+export function RegisterDialog({ cohortId, title, feeKobo, full, online = false }: { cohortId: string; title: string; feeKobo: string; full: boolean; online?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export function RegisterDialog({ cohortId, title, feeKobo, full }: { cohortId: s
     setResult(r);
     if (r.ok) void track("form_submitted", { form_id: "training_registration", unit: "training" });
     if (r.ok && r.payPath) {
-      void track("checkout_started", { unit: "training", channel: "transfer" });
+      void track("checkout_started", { unit: "training", channel: online ? "card" : "transfer" });
       router.push(`${r.payPath}&open=1`);
       return;
     }
@@ -84,7 +84,7 @@ export function RegisterDialog({ cohortId, title, feeKobo, full }: { cohortId: s
                   ? "This cohort is full. Join the waitlist and we will email you if a seat opens."
                   : fee === 0n
                     ? "Free. Your seat is confirmed straight away."
-                    : "We hold your seat for 30 minutes while you pay by bank transfer."}
+                    : `We hold your seat for 30 minutes while you pay by ${online ? "card, USSD or bank transfer" : "bank transfer"}.`}
               </p>
               <Field id={`${titleId}-name`} label="Full name" error={fields.fullName}>
                 <Input id={`${titleId}-name`} name="fullName" autoComplete="name" required maxLength={120} {...err(`${titleId}-name`, fields.fullName)} />

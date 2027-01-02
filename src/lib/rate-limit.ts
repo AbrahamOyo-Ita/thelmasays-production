@@ -22,6 +22,7 @@ const PUBLIC_API = new Set([
   "/api/tickets/orders",
   "/api/payments/guest",
   "/api/payments/initialize",
+  "/api/payments/invoice",
   "/api/payments/transfers",
   "/api/productions/brief-files",
 ]);
